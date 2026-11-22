@@ -3,7 +3,7 @@ title: "How Much Human Review Is Enough When Agents Write the Code?"
 excerpt: "Agents write code faster than a team can read it, so on most teams some changes already merge without a careful review. This post describes how I'd decide which changes need a person to read every line, which need a lighter check, and which can rely on tests and CI. It also covers how to check that the system is working."
 date: "2026-11-22"
 tags: ["code-review", "agentic-engineering", "artificial-intelligence", "engineering-leadership", "developer-tools"]
-published: false
+published: true
 ---
 
 A careful reviewer can read fewer than 500 lines of code an hour. If they go faster than that, or keep reviewing for much longer than an hour, they start to miss more defects. These limits come from SmartBear's study of code review at a Cisco programming team, which was done long before coding agents existed.
