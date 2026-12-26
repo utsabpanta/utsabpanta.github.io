@@ -33,17 +33,17 @@ export const claims: { label: string; claim: string; more: string }[] = [
   {
     label: 'Systems',
     claim: 'I turn hard problems into simple systems, and engineers into leaders.',
-    more: 'I set the direction, stay close to the architecture, and raise the bar for how software gets built.',
+    more: 'I set the direction and raise the bar for how software gets built. When the work calls for it, I step in as a principal engineer or architect.',
   },
   {
     label: 'People',
     claim: 'Great software starts with the people who build it.',
-    more: 'I help those people grow, shape the architecture with them, and stay close to the code.',
+    more: 'I build teams, help people grow, and trust them with real ownership. I stay close to the code, but I don’t micromanage.',
   },
   {
     label: 'Direction',
     claim: 'Clear direction. Strong engineers. Software that holds up.',
-    more: 'In 12+ years I’ve gone from writing code to leading the teams that write it, and I’ve never stopped being an engineer.',
+    more: 'I make the goals clear, then give people room to reach them. After 12+ years, I’ve never stopped being an engineer.',
   },
 ];
 

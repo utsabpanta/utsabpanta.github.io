@@ -166,7 +166,9 @@ function Contact() {
       <div className="wrap contact__inner" data-reveal="">
         <div>
           <h2 id="contact-title">Say hello</h2>
-          <p>Building something hard, or disagreeing with a post? I’d like to hear about it.</p>
+          <p>
+            Want to collaborate on a project, or just have a coffee chat? I’d like to hear from you.
+          </p>
         </div>
         <div>
           <p className="contact__address">
