@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import portrait from '../assets/utsab.webp';
+import Claims from '../components/Claims';
 import EventFigure from '../components/EventFigure';
 import Lanes from '../components/Lanes';
 import SEO from '../components/SEO';
@@ -40,14 +41,7 @@ function Intro() {
           <div className="intro__words" data-solid-parts>
             <h1>Utsab Pant</h1>
             <p className="intro__role">Leader, engineer, architect</p>
-            <p className="intro__claim">
-              I build <em>teams</em> the way I build <em>systems</em>:{' '}
-              <span>to perform when the stakes are highest.</span>
-            </p>
-            <p className="intro__more">
-              At one end, an AP exam. At the other, a student waiting for the score. My teams build
-              the scoring systems in between.
-            </p>
+            <Claims />
             <p className="actions">
               <a className="button" href={`mailto:${EMAIL}`}>
                 Email me

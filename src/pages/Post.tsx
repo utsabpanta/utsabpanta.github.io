@@ -91,7 +91,7 @@ const components: Components = {
   // An empty corner cell isn't the heading of anything.
   th: ({ children }) => (children ? <th scope="col">{children}</th> : <td />),
   table: ({ children }) => (
-    <div className="table" tabIndex={0} role="group" aria-label="Table">
+    <div className="post-table" tabIndex={0} role="group" aria-label="Table">
       <table>{children}</table>
     </div>
   ),
@@ -112,7 +112,7 @@ function Outline({ items }: { items: { id: string; text: string }[] }) {
   );
   return (
     <>
-      <nav className="outline" aria-label="In this post">
+      <nav className="contents-list" aria-label="In this post">
         {list}
       </nav>
       <details className="outline-small">

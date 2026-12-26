@@ -28,6 +28,25 @@ export const personSchema = {
   sameAs: [LINKEDIN, GITHUB],
 };
 
+/** They take turns under my name. */
+export const claims: { label: string; claim: string; more: string }[] = [
+  {
+    label: 'Systems',
+    claim: 'I turn hard problems into simple systems, and engineers into leaders.',
+    more: 'I set the direction, stay close to the architecture, and raise the bar for how software gets built.',
+  },
+  {
+    label: 'People',
+    claim: 'Great software starts with the people who build it.',
+    more: 'I help those people grow, shape the architecture with them, and stay close to the code.',
+  },
+  {
+    label: 'Direction',
+    claim: 'Clear direction. Strong engineers. Software that holds up.',
+    more: 'In 12+ years I’ve gone from writing code to leading the teams that write it, and I’ve never stopped being an engineer.',
+  },
+];
+
 /** Newest first, drawn as a line that starts where I am now. */
 export const career: { title: string; text: string }[] = [
   {

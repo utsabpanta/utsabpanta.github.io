@@ -30,12 +30,12 @@ export type Pipe = keyof typeof pipes;
 
 /** Whole routes for the customers' requests to run along, behind the parts. */
 export const routes = {
-  buy: 'M218 25V154H66V369',
+  buy: 'M218 25V111H190V154H66V369',
   /** There and back: the answer a customer gets when the payment fails. */
-  paymentsAndBack: 'M218 25V154H66V258V154H218V25',
-  processorAndBack: 'M218 25V154H66V344V154H218V25',
-  browse: 'M218 25V154H294V197H336V283',
-  browseWithoutCache: 'M218 25V154H294V197H256V283',
+  paymentsAndBack: 'M218 25V111H190V154H66V258V154H190V111H218V25',
+  processorAndBack: 'M218 25V111H190V154H66V344V154H190V111H218V25',
+  browse: 'M218 25V111H246V154H294V197H336V283',
+  browseWithoutCache: 'M218 25V111H246V154H294V197H256V283',
 } as const;
 
 export interface Fault {
