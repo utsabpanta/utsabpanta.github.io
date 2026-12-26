@@ -48,6 +48,13 @@ function loadRoutes() {
   return [
     { url: '/', outPaths: [path.join(DIST_DIR, 'index.html')] },
     {
+      url: '/projects',
+      outPaths: [
+        path.join(DIST_DIR, 'projects', 'index.html'),
+        path.join(DIST_DIR, 'projects.html'),
+      ],
+    },
+    {
       url: '/blog',
       outPaths: [
         path.join(DIST_DIR, 'blog', 'index.html'),

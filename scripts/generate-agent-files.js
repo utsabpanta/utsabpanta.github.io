@@ -9,7 +9,7 @@ const DIST_DIR = path.join(__dirname, '../dist');
 const SITE_URL = 'https://utsabpant.com';
 const SITE_TITLE = 'Utsab Pant';
 const SITE_DESCRIPTION =
-  'Engineering Manager with 12+ years of experience. Writing about software architecture, engineering leadership, and AI-assisted development.';
+  'Senior Software Engineering Manager at College Board, leading the engineering teams behind AP scoring. Writing about software architecture, engineering leadership and agentic engineering.';
 
 function parseFrontmatter(raw) {
   const match = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
@@ -77,8 +77,9 @@ function writeLlmsTxt(posts) {
     '',
     '## Site Pages',
     '',
-    `- [Home](${SITE_URL}/): Personal site and about page`,
+    `- [Home](${SITE_URL}/): Current role, open-source projects, how I work, and contact details`,
     `- [Blog](${SITE_URL}/blog): All blog posts`,
+    `- [Projects](${SITE_URL}/projects): Open-source projects`,
     `- [RSS Feed](${SITE_URL}/rss.xml): Subscribe to new posts`,
     '',
   ];

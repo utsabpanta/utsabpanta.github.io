@@ -1,104 +1,64 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="en" class="light">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <script>
-      (function() {
-        const saved = localStorage.getItem('theme');
-        if (saved === 'light') {
-          document.documentElement.classList.remove('dark');
-          document.documentElement.classList.add('light');
-        }
+      // Before first paint: the reader's last choice, or their system setting.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.className = dark ? 'dark' : 'light';
+        try {
+          if (localStorage.getItem('still')) document.documentElement.setAttribute('data-still', '');
+        } catch (e) {}
       })();
     </script>
-    <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Utsab Pant - Engineering Manager with 12+ years of experience building scalable systems and leading high-performing teams." />
-    <meta name="keywords" content="Utsab Pant, Engineering Manager, Software Architect, Tech Leader, AWS, React, TypeScript" />
+    <!--
+      Fonts are self-hosted. The site makes no request to any third-party origin. A corporate
+      proxy that silently held the old Google Fonts stylesheet blocked the HTML parser at this
+      point in the head, and the page stayed blank until that request timed out.
+    -->
+    <link
+      rel="preload"
+      href="/src/assets/fonts/source-serif-4-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/src/assets/fonts/hanken-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <title>Utsab Pant | Senior Software Engineering Manager</title>
     <meta name="author" content="Utsab Pant" />
-    <meta property="og:title" content="Utsab Pant | Engineering Leader" />
-    <meta property="og:description" content="Engineering Manager with 12+ years of experience building scalable systems and leading high-performing teams." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://utsabpant.com/" />
-    <meta property="og:site_name" content="Utsab Pant" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Utsab Pant | Engineering Leader" />
-    <meta name="twitter:description" content="Engineering Manager with 12+ years of experience building scalable systems and leading high-performing teams." />
-    <meta name="theme-color" content="#0a0d14" />
+    <meta name="theme-color" content="#10243e" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#15345a" media="(prefers-color-scheme: dark)" />
     <meta name="google-site-verification" content="xqllr6iSuQWFT3nKtoiEVepb94X8nWdGAQ8nHxawe3A" />
-    <link rel="canonical" href="https://utsabpant.com/" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="alternate" type="application/rss+xml" title="Utsab Pant's Blog" href="/rss.xml" />
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Utsab Pant",
-      "url": "https://utsabpant.com",
-      "jobTitle": "Engineering Manager",
-      "description": "Engineering Manager with 12+ years of experience building scalable systems and leading high-performing teams.",
-      "knowsAbout": ["AWS", "Serverless", "React", "TypeScript", "Software Architecture", "Engineering Leadership"],
-      "sameAs": [
-        "https://www.linkedin.com/in/utsab-pant-00415b71",
-        "https://github.com/utsabpanta"
-      ]
-    }
-    </script>
-    <!--
-      Fonts are self-hosted (see src/index.css). The site makes no request to any
-      third-party origin. A corporate proxy that silently held the old Google Fonts
-      stylesheet blocked the HTML parser at this point in the head, and the page
-      stayed blank until that request timed out.
-    -->
-    <title>Utsab Pant | Engineering Leader</title>
-    <!--
-      Pages are prerendered, but framer-motion ships its entry animations at
-      style="opacity:0" and waits for the bundle to fade them in. If the bundle
-      never arrives the text is all there and all invisible, leaving what looks
-      like a bare header. That happens two different ways, so there are two
-      guards: <noscript> covers scripting being switched off, and the error
-      listener covers a bundle that 404s or gets swapped for a filter's block
-      page. An author !important rule outranks the inline style in both cases.
-    -->
-    <noscript>
-      <style>
-        [style*='opacity:0'] { opacity: 1 !important; transform: none !important; }
-      </style>
-    </noscript>
-    <script>
-      (function () {
-        function reveal() {
-          if (document.getElementById('reveal')) return;
-          var s = document.createElement('style');
-          s.id = 'reveal';
-          s.textContent = "[style*='opacity:0']{opacity:1!important;transform:none!important}";
-          document.head.appendChild(s);
-        }
-        // A script that fails to load: a 404, a filter's block page, a dropped connection.
-        addEventListener('error', function (e) {
-          var el = e.target;
-          if (el && el.tagName === 'SCRIPT' && el.src) reveal();
-        }, true);
-        // Everything else: a bundle the browser cannot parse, a crash during hydration,
-        // a proxy that stalls the request. If the app has not marked itself hydrated
-        // within three seconds, show the prerendered text as it is.
-        setTimeout(function () {
-          if (!document.documentElement.hasAttribute('data-hydrated')) reveal();
-        }, 3000);
-      })();
-    </script>
+    <!-- Titles, descriptions, social tags and schema come from src/components/SEO.tsx at prerender. -->
     <!-- Single Page Apps for GitHub Pages - redirect script -->
     <script type="text/javascript">
-      (function(l) {
-        if (l.search[1] === '/' ) {
-          var decoded = l.search.slice(1).split('&').map(function(s) {
-            return s.replace(/~and~/g, '&')
-          }).join('?');
-          window.history.replaceState(null, null,
-              l.pathname.slice(0, -1) + decoded + l.hash
-          );
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search
+            .slice(1)
+            .split('&')
+            .map(function (s) {
+              return s.replace(/~and~/g, '&');
+            })
+            .join('?');
+          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
         }
-      }(window.location))
+      })(window.location);
     </script>
   </head>
   <body>

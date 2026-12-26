@@ -1,13 +1,12 @@
-export interface BlogPost {
+export interface PostMeta {
   slug: string;
   title: string;
   excerpt: string;
-  content: string;
+  /** YYYY-MM-DD */
   date: string;
   readTime: number;
+  words: number;
   tags: string[];
   published: boolean;
   coverImage?: string;
 }
-
-export type BlogPostMeta = Omit<BlogPost, 'content'>;

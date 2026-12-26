@@ -1,28 +1,24 @@
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
+import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
 import { StaticRouter } from 'react-router-dom';
-import { HelmetProvider, HelmetServerState } from 'react-helmet-async';
-import { ThemeProvider } from './context/ThemeContext';
 import App from './App';
+import { allPosts, loadBody } from './lib/posts';
+import Post from './pages/Post';
 
-interface HelmetContext {
-  helmet?: HelmetServerState;
-}
+// The browser fetches one post at a time. The prerender needs them all.
+await Promise.all(allPosts.map((post) => loadBody(post.slug)));
 
 export function render(url: string): { html: string; helmet: HelmetServerState } {
-  const helmetContext: HelmetContext = {};
-
+  const context: { helmet?: HelmetServerState } = {};
   const html = renderToString(
     <StrictMode>
-      <HelmetProvider context={helmetContext}>
+      <HelmetProvider context={context}>
         <StaticRouter location={url}>
-          <ThemeProvider>
-            <App />
-          </ThemeProvider>
+          <App Post={Post} />
         </StaticRouter>
       </HelmetProvider>
     </StrictMode>
   );
-
-  return { html, helmet: helmetContext.helmet! };
+  return { html, helmet: context.helmet! };
 }

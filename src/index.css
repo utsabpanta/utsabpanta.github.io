@@ -1,124 +1,2675 @@
-/* Self-hosted fonts. These used to come from fonts.googleapis.com, and a proxy that
-   stalled that request left the page blank. Now every byte comes from this origin. */
-@import '@fontsource-variable/inter/wght.css';
-@import '@fontsource-variable/newsreader/opsz.css';
-@import '@fontsource-variable/newsreader/opsz-italic.css';
-@import '@fontsource-variable/jetbrains-mono/index.css';
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Navy and white. A serif speaks for the person: the name, the headings, the principles. A plain
+  sans does the work around it. A lighter blue means you can act on something, or that it is where
+  things are now. Square corners, and rules only where a list needs them.
+*/
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('./assets/fonts/source-serif-4-latin.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('./assets/fonts/hanken-grotesk-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./assets/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --panel: #f1f5f9;
+  --card: #ffffff;
+  --ink: #10243e;
+  --soft: #4a5b72;
+  --line: #d5deea;
+  --edge: #6f829b;
+  --accent: #0f4c81;
+  --on-accent: #ffffff;
+  --fault: #c22f1b;
+  --band: #10243e;
+  --code-word: #8a3d00;
+  --code-text: #1c6b3c;
+  --code-number: #7a2e6b;
+  --code-name: #0f4c81;
+  --code-note: #55657a;
+  --margin: clamp(1.25rem, 5.55vw, 5rem);
+  --gap: clamp(3.5rem, 6vw, 5.5rem);
+  --display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+
+.dark {
+  color-scheme: dark;
+  --page: #0b1626;
+  --panel: #112034;
+  --card: #19304c;
+  --ink: #edf3fa;
+  --soft: #a9bacf;
+  --line: #263c58;
+  --edge: #7d92ad;
+  --accent: #92c1f5;
+  --on-accent: #0b1626;
+  --fault: #ff8b78;
+  --band: #15345a;
+  --code-word: #ffc27a;
+  --code-text: #9bddae;
+  --code-number: #efb2e3;
+  --code-name: #92c1f5;
+  --code-note: #93a5bb;
+}
+
 @layer base {
   html {
-    scroll-behavior: smooth;
-    font-family: 'Inter Variable', 'Inter', system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
   }
-
   body {
-    @apply antialiased transition-colors duration-300;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    text-rendering: optimizeLegibility;
+    background: var(--page);
+    color: var(--ink);
+    font:
+      400 1rem/1.55 'Hanken Grotesk',
+      'Helvetica Neue',
+      Arial,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-
-  .light,
-  .light body {
-    @apply bg-[#fafaf9];
+  #root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
   }
-
-  .light body {
-    @apply text-slate-900;
+  #root > main {
+    flex: 1;
   }
-
-  .dark,
-  .dark body {
-    @apply bg-slate-950;
-  }
-
-  .dark body {
-    @apply text-slate-100;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-semibold tracking-tight;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--display);
+    font-optical-sizing: auto;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
-
-  section[id] {
-    scroll-margin-top: 5rem;
+  /* Large type goes light and small type goes bold, so levels differ without shouting. */
+  h1,
+  h2 {
+    font-weight: 400;
   }
-
-  ::selection {
-    @apply bg-blue-600/90 text-white;
+  h2 {
+    font-size: clamp(1.625rem, 1.5rem + 0.5vw, 1.9375rem);
+    letter-spacing: -0.018em;
   }
-
+  h3 {
+    font-size: 1.1875rem;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+  /* A title that links stays quiet until it's pointed at. */
+  h3 a {
+    color: inherit;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.12s;
+  }
+  h3 a:hover,
+  h3 a:focus-visible {
+    text-decoration-color: currentColor;
+  }
   :focus-visible {
-    @apply outline-none ring-2 ring-blue-500/70 ring-offset-2 ring-offset-white dark:ring-offset-slate-950 rounded-sm;
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
+  /* Focus moves here with the page, not because someone tabbed to it. */
+  main:focus,
+  main [id][tabindex='-1']:not([role]):focus {
+    outline: none;
   }
-}
-
-@layer components {
-  /* Small-caps eyebrow label used above section headings */
-  .eyebrow {
-    @apply font-mono text-[0.6875rem] font-medium uppercase tracking-[0.25em] text-slate-500 dark:text-slate-400;
+  summary {
+    cursor: pointer;
   }
-
-  /* Hairline rule that fades at both ends */
-  .hairline {
-    @apply h-px border-0;
-    background: linear-gradient(90deg, transparent, theme('colors.slate.300'), transparent);
-  }
-
-  .dark .hairline {
-    background: linear-gradient(90deg, transparent, theme('colors.slate.700'), transparent);
-  }
-
-  /* In-article rules share the hairline language */
-  .prose hr {
-    @apply h-px border-0;
-    background: linear-gradient(90deg, transparent, theme('colors.slate.300'), transparent);
-  }
-
-  .dark .prose hr {
-    background: linear-gradient(90deg, transparent, theme('colors.slate.700'), transparent);
-  }
-
-  /* Animated underline for links */
-  .fancy-link {
-    text-decoration: none;
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 0% 1.5px;
-    background-position: left bottom;
-    background-repeat: no-repeat;
-    transition: background-size 0.3s ease;
-    padding-bottom: 2px;
-  }
-
-  .fancy-link:hover {
-    background-size: 100% 1.5px;
+  ::selection {
+    background: var(--ink);
+    color: var(--page);
   }
 }
 
-/* Noise/grain texture overlay for a subtle print-like feel */
-body::after {
-  content: '';
+/* ---------- Shared parts ---------- */
+
+.wrap {
+  width: 100%;
+  max-width: calc(72rem + 2 * var(--margin));
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+.section {
+  margin-top: var(--gap);
+}
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.section__head a {
+  padding-block: 0.6rem;
+}
+.skip {
   position: fixed;
+  z-index: 60;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.7rem 1.1rem;
+  background: var(--ink);
+  color: var(--page);
+  transform: translateY(-5rem);
+}
+.skip:focus {
+  transform: none;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.25rem;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  --fill: var(--accent);
+  --on-fill: var(--on-accent);
+  background-image: linear-gradient(var(--fill), var(--fill));
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 0;
+  transition:
+    background-size 0.2s ease-out,
+    color 0.2s,
+    transform 0.1s;
+}
+/* The other color fills it from below. */
+.button:hover {
+  background-size: 100% 100%;
+  color: var(--on-fill);
+}
+.button:active {
+  transform: translateY(2px);
+}
+.button--next {
+  --fill: var(--ink);
+  --on-fill: var(--page);
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.375rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.actions a:not(.button) {
+  padding-block: 0.6rem;
+}
+.meta {
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.after {
+  margin-top: 2rem;
+  font-weight: 500;
+}
+
+/* Radio buttons drawn as a row of plain boxes. */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.picker label {
+  position: relative;
+}
+.picker input {
+  position: absolute;
   inset: 0;
-  z-index: 9999;
+  opacity: 0;
+  cursor: pointer;
+}
+.picker span {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.12s;
+}
+.picker label:hover span {
+  border-color: var(--ink);
+}
+.picker input:checked + span {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--page);
+}
+.picker input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Header and footer ---------- */
+
+/* On navy, the same names point at colors that read on it. */
+.masthead,
+.intro,
+.page-head,
+.stage,
+.contact,
+.colophon {
+  --page: var(--band);
+  --panel: var(--band);
+  --card: #1b3554;
+  --ink: #ffffff;
+  --soft: #b9c8da;
+  --line: #34506f;
+  --edge: #7d92ad;
+  --accent: #a5cdfb;
+  --fault: #ff8b78;
+  --on-accent: #10243e;
+  background: var(--band);
+  color: var(--ink);
+}
+
+/* In the dark the bands are a step lighter than the page, so their boxes are too. */
+.dark :is(.masthead, .intro, .page-head, .stage, .contact, .colophon) {
+  --card: #21466f;
+  --line: #3d5f86;
+  --edge: #8ba1bd;
+}
+
+/* The header stays in reach. */
+.masthead {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+}
+.masthead__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  height: 3.75rem;
+}
+.masthead__name {
+  margin-right: auto;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.masthead nav {
+  display: flex;
+  gap: 1rem;
+}
+.masthead nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration-color: transparent;
+}
+.masthead nav a:hover {
+  text-decoration-color: currentColor;
+}
+/* A bar under the page, or the part of the home page, that the reader is on. */
+.masthead__bar nav a {
+  position: relative;
+}
+.masthead__bar nav a::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0.4rem;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease-out;
+}
+.masthead__bar nav a.is-here::after,
+.masthead__bar nav a[aria-current]::after {
+  transform: none;
+}
+.masthead__menu {
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+/* A phone has room for the first two. The rest are in its menu. */
+.masthead__bar nav a:nth-child(n + 3),
+.masthead__bar .motion-switch,
+.masthead__bar .theme-switch {
+  display: none;
+}
+.motion-switch,
+.theme-switch {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.75rem;
+}
+.motion-switch svg,
+.theme-switch svg {
+  width: 1.125rem;
+}
+.menu:not([hidden]) {
+  display: grid;
+  max-height: calc(100dvh - 3.75rem);
+  overflow-y: auto;
+  padding-block: 0.25rem 1.25rem;
+}
+.menu nav {
+  display: grid;
+  gap: 0;
+}
+.menu nav a {
+  min-height: 3rem;
+  border-top: 1px solid var(--line);
+  font-size: 1.0625rem;
+}
+.menu__switches {
+  display: flex;
+  gap: 1rem;
+  margin-left: -0.75rem;
+}
+/* Closes the navy band that the contact details open. */
+.colophon {
+  font-size: 0.875rem;
+}
+.colophon .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 1.25rem 1.75rem;
+  color: var(--soft);
+}
+.contact + .colophon .wrap,
+main:has(.contact) + .colophon .wrap {
+  padding-top: 0;
+}
+.colophon ul {
+  display: flex;
+  gap: 1.5rem;
+}
+.colophon a {
+  display: inline-block;
+  margin-block: -0.45rem;
+  padding-block: 0.7rem;
+  color: inherit;
+}
+
+/* ---------- Introduction ---------- */
+
+.intro {
+  position: relative;
+  /* On a phone the words take the whole width, so the traffic gets a strip below them. */
+  padding-block: 1rem 6rem;
+}
+.traffic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.intro > .wrap,
+.page-head > .wrap {
+  position: relative;
+}
+.intro__top {
+  display: grid;
+  gap: 1.25rem;
+}
+/* Cropped a little closer and toned down, so the photo sits with the navy. */
+.intro__photo {
+  display: block;
+  align-self: start;
+  width: 6.5rem;
+  height: 6.5rem;
+  overflow: hidden;
+}
+.intro__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.72) contrast(1.03);
+  transform: scale(1.12);
+  transform-origin: 50% 35%;
+}
+.intro__words {
+  display: grid;
+}
+.intro h1 {
+  font-size: clamp(2.625rem, 2.3rem + 1.3vw, 3.375rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+.intro__role {
+  margin-top: 0.6rem;
+  color: var(--soft);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.intro__claim {
+  max-width: 38rem;
+  margin-top: 1.5rem;
+  font-family: var(--display);
+  font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2.0625rem);
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+/* The two words that are the same idea. A box closes around each as the page opens, then lets go. */
+.intro__claim em {
+  font-style: normal;
+  outline: 1.5px solid transparent;
+  outline-offset: 3px;
+}
+.intro__more {
+  max-width: 33rem;
+  margin-top: 0.75rem;
+  color: var(--soft);
+}
+.intro .actions {
+  margin-top: 1.5rem;
+}
+/* A career drawn the way the systems below are: stops on a line, the current one lit. */
+.career {
+  margin-top: 1.25rem;
+}
+.career li {
+  position: relative;
+  padding: 0 0 1.375rem 1.75rem;
+}
+.career li:last-child {
+  padding-bottom: 0;
+}
+.career li::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0.3rem;
+  left: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--band);
+  border: 1.5px solid var(--accent);
+}
+.career li:first-child::before {
+  background: var(--accent);
+}
+.career li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.05rem;
+  bottom: -0.3rem;
+  left: 0.3125rem;
+  width: 1.5px;
+  background: var(--accent);
+  opacity: 0.55;
+  transform-origin: top;
+}
+.career h3 {
+  font-size: 1rem;
+}
+.career p {
+  max-width: 19rem;
+  margin-top: 0.15rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* ---------- Leading and building ---------- */
+
+.duo {
+  display: grid;
+}
+.duo > section {
+  padding: 2.75rem var(--margin);
+}
+.duo__lead {
+  background: var(--panel);
+}
+.duo h2 + p {
+  max-width: 30rem;
+  margin-top: 0.5rem;
+  color: var(--soft);
+}
+.duo ul {
+  margin-top: 1.5rem;
+}
+.duo li {
+  padding-block: 0.875rem;
+  border-top: 1px solid var(--line);
+}
+.duo li p {
+  margin-top: 0.15rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+/* Each of these opens a post or a project, so the link shows. */
+.duo h3 a {
+  text-decoration-color: var(--edge);
+  text-underline-offset: 5px;
+}
+.duo h3 a:hover,
+.duo h3 a:focus-visible {
+  text-decoration-color: currentColor;
+}
+/* The principles speak loudest here. */
+.duo__lead h3 {
+  font-size: clamp(1.3125rem, 1.2rem + 0.5vw, 1.5625rem);
+  font-weight: 400;
+  letter-spacing: -0.014em;
+}
+.duo__lead li p {
+  max-width: 34rem;
+  margin-top: 0.3rem;
+  font-size: 1rem;
+}
+.duo__build h3 {
+  font-size: 1.0625rem;
+}
+.duo__skills {
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.duo__skills .meta {
+  margin-top: 0.35rem;
+  font-weight: 400;
+}
+/* A request runs down the line where leading and building meet, as far as the reader has read. */
+.duo__seam {
+  display: none;
+}
+
+/* ---------- A decision to try ---------- */
+
+.lanes {
+  border-top: 1px solid var(--line);
+  padding-block: 2.75rem;
+}
+.lanes__inner {
+  display: grid;
+  gap: 1.75rem;
+}
+.lanes__words > p {
+  max-width: 34rem;
+  margin-block: 0.5rem 1.25rem;
+  color: var(--soft);
+}
+.lanes__source {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.lanes li {
+  padding-block: 0.75rem 1rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+  transition: color 0.2s;
+}
+.lanes li > span {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+.lanes .is-open {
+  color: var(--ink);
+}
+.lanes__track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  /* The line that every change runs along, as far as the last gate. */
+  background: linear-gradient(var(--line), var(--line)) 0 50% / 87.5% 1.5px no-repeat;
+}
+.lanes .is-open .lanes__track {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 87.5% 2px;
+}
+.lanes__track b {
+  position: relative;
+  justify-self: center;
+  width: calc(100% - 1rem);
+  max-width: 6.5rem;
+  padding-block: 0.45rem;
+  background: var(--page);
+  border: 1.5px solid var(--edge);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.lanes .is-open b {
+  border-color: var(--accent);
+}
+.lanes .is-open b:last-child {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.lanes__track b.is-skipped {
+  visibility: hidden;
+}
+/* As wide as the track, with the change at its left end, so that only a transform has to move. */
+.lanes__run {
+  position: absolute;
+  top: calc(50% - 5px);
+  left: 0;
+  width: 100%;
+  transform: translateX(87.5%);
+}
+.lanes__run::before {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+}
+.lanes__caption {
+  min-height: 8.5rem;
+  margin-top: 1rem;
+}
+
+/* ---------- Three projects on one stage ---------- */
+
+.stage {
+  overflow-x: clip;
+  padding-block: 2.5rem;
+  background: var(--band);
+  color: var(--ink);
+}
+.stage__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.stage__head h2 {
+  font-size: 1.625rem;
+}
+/* A link can open one of them, with the heading still in view. */
+.stage__tabs button {
+  scroll-margin-top: 10rem;
+}
+.stage__tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.stage__tabs button {
+  display: block;
+  padding: 0.75rem 0.5rem 0.75rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  text-align: left;
+  transition: color 0.2s;
+}
+/* One bar for all three, which slides to the open one. */
+.stage__tabs::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / 3);
+  height: 3px;
+  background: var(--accent);
+  transform: translateX(calc(var(--open) * 100%));
+  transition: transform 0.42s cubic-bezier(0.3, 0, 0.1, 1);
+}
+.stage__tabs button:hover {
+  color: var(--ink);
+}
+.stage__tabs button[aria-selected='true'] {
+  color: var(--ink);
+}
+.stage__verb {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 0.9rem + 1.6vw, 2.125rem);
+  line-height: 1.15;
+  letter-spacing: -0.018em;
+}
+.stage__tabs .stage__about {
+  display: none;
+}
+.stage__about {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.stage__about strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+.stage__act:not([hidden]) {
+  display: grid;
+  gap: 1.5rem;
+  padding-top: 0.75rem;
+}
+/* The other projects stay drawn, only out of sight, so that coming back doesn't start their
+   entrances again. */
+.stage__act[hidden] {
+  display: grid;
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+.stage__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.stage__links > span {
+  color: var(--soft);
+  font-weight: 400;
+}
+.stage__links > *,
+.stage__head a {
+  padding-block: 0.6rem;
+}
+
+/* Every project on the stage has the same parts: a picture, and words beside it. */
+.demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.demo h3 {
+  font-size: 1.3125rem;
+}
+.demo__picture {
+  width: 100%;
+  max-width: 33rem;
+}
+.demo__caption {
+  min-height: 10.5rem;
+}
+.demo__story {
+  margin-top: 0.25rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.demo__lead {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+.demo__caption * + .demo__lead,
+.demo__lead + p {
+  margin-top: 0.5rem;
+}
+/* How far through it is, drawn like the career line. */
+.steps {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.steps i {
+  position: relative;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1.5px solid var(--edge);
+  transition: background-color 0.2s;
+}
+.steps i + i::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 1.5px);
+  width: 1.5rem;
+  height: 1.5px;
+  margin-top: -0.75px;
+  background: var(--edge);
+}
+.steps :is(.is-done, .is-now) {
+  border-color: var(--accent);
+}
+.steps .is-now {
+  background: var(--accent);
+}
+.steps i:is(.is-done, .is-now)::before {
+  background: var(--accent);
+}
+.demo__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.demo__buttons .button {
+  min-width: 7rem;
+}
+.trace__back {
+  min-height: 2.75rem;
+  padding-inline: 0.9rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.trace__back:hover {
+  text-decoration: underline;
+}
+.trace__words {
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+.trace__words summary {
+  width: fit-content;
+  padding-block: 0.7rem;
+}
+.trace__words ol {
+  display: grid;
+  gap: 0.3rem;
+  margin-block: 0.5rem;
+  padding-left: 1.3rem;
+  list-style: decimal;
+}
+.trace__words p + p {
+  margin-top: 0.5rem;
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.map--mid {
+  display: none;
+}
+.edge {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1.5;
+}
+.edge--nightly {
+  stroke-dasharray: 3 5;
+}
+.edge.is-seen {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.edge.is-fault {
+  stroke: var(--fault);
+  stroke-width: 3;
+}
+.edge--moving {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 1 1;
+}
+.request {
+  fill: var(--ink);
+}
+.is-fault > .edge--moving {
+  stroke: var(--fault);
+}
+.is-fault > .request {
+  fill: var(--fault);
+}
+.node__box {
+  fill: var(--card);
+  stroke: var(--edge);
+  stroke-width: 1.5;
+  transition: fill 0.14s ease-out;
+}
+.node--outside .node__box {
+  fill: var(--panel);
+}
+.node__bar {
+  fill: var(--edge);
+}
+.node__name {
+  fill: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.map--tall .node__name {
+  font-size: 12.5px;
+}
+.node__sub {
+  fill: var(--soft);
+  font-size: 11px;
+}
+.node.is-seen .node__box {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.node.is-fault .node__box {
+  stroke: var(--fault);
+  stroke-width: 2.5;
+}
+.node.is-current .node__box {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.node.is-current.is-fault .node__box {
+  fill: var(--fault);
+  stroke: var(--fault);
+}
+.node.is-current text,
+.node.is-current .node__bar {
+  fill: var(--on-accent);
+}
+
+/* The phone that should ring in alarmdrill's shop. */
+.pager rect {
+  fill: transparent;
+  stroke: var(--edge);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+.pager.is-ringing rect {
+  fill: var(--accent);
+  stroke: var(--accent);
+  stroke-dasharray: none;
+}
+.pager.is-ringing text {
+  fill: var(--on-accent);
+}
+
+/* What each fault did, filled in as it is tried. */
+.tally {
+  align-self: start;
+  max-width: 24rem;
+  font-size: 0.875rem;
+}
+.tally li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.45rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+}
+.tally :is(.is-heard, .is-missed) {
+  color: var(--ink);
+}
+.tally .is-heard span {
+  color: var(--accent);
+}
+.tally .is-missed span {
+  color: var(--fault);
+}
+
+/* tracebird's tape: one row for each step, a head that runs across them, and a slider to drag it. */
+.tape,
+.tape__said {
+  --names: 6.5rem;
+}
+.tape {
+  align-self: start;
+  padding-top: 0.25rem;
+}
+.tape__rows {
+  position: relative;
+}
+.tape li {
+  display: grid;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+  align-items: center;
+  min-height: 4rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.8125rem;
+  transition: opacity 0.2s;
+}
+.tape li strong {
+  display: block;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.tape li button {
+  align-self: stretch;
+  text-align: left;
+}
+.tape li button > span:last-child {
+  display: block;
+}
+.tape li button:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tape .is-ahead > button {
+  opacity: 0.72;
+}
+.tape__track {
+  position: relative;
+  height: 1.5rem;
+  margin-inline: 0.625rem;
+}
+/* The outline is the whole step. It fills as the head passes. */
+.tape li i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 0.625rem;
+  border: 1.5px solid var(--edge);
+}
+.tape li b {
+  position: absolute;
+  inset: 0;
+  background: var(--edge);
+  transform-origin: left;
+}
+.tape .is-now b {
+  background: var(--accent);
+}
+.tape .is-now i {
+  border-color: var(--accent);
+}
+.tape .is-failed:not(.is-ahead) i {
+  border-color: var(--fault);
+}
+.tape .is-failed:not(.is-ahead) b {
+  background: var(--fault);
+}
+.tape__head {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--names);
+  height: auto;
   pointer-events: none;
-  opacity: 0.015;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 256px;
+}
+.tape__head i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--at) * 100%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+.tape__head i::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  background: var(--ink);
+}
+.tape ~ .demo__caption {
+  min-height: 7.5rem;
+}
+/* Everything said up to this moment, and nothing after it. */
+.tape__said {
+  min-height: 9.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.tape__said > div {
+  display: grid;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+  padding-block: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.tape__said dt {
+  color: var(--soft);
+}
+.tape__said .is-failed dd {
+  color: var(--fault);
+}
+.tape__scrub {
+  display: grid;
+  grid-template-columns: var(--names) minmax(0, 1fr);
+  align-items: center;
+  height: 3.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.tape input {
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(var(--edge), var(--edge)) 50% 50% / calc(100% - 1.25rem) 2px no-repeat;
+  cursor: grab;
+}
+.tape input:active {
+  cursor: grabbing;
+}
+.tape input::-webkit-slider-thumb {
+  width: 1.25rem;
+  height: 1.75rem;
+  appearance: none;
+  background: var(--accent);
+  border: 0;
+  border-radius: 0;
+}
+.tape input::-moz-range-thumb {
+  width: 1.25rem;
+  height: 1.75rem;
+  background: var(--accent);
+  border: 0;
+  border-radius: 0;
+}
+
+/* ---------- Writing ---------- */
+
+.stories {
+  display: grid;
+  gap: 1.75rem;
+}
+.stories h3 + p {
+  margin-top: 0.3rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.stories li h3 + p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.stories .meta {
+  margin-top: 0.4rem;
+}
+.figure {
+  display: block;
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+.figure text {
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.figure .is-source {
+  fill: var(--on-accent);
+}
+.figure__box {
+  fill: var(--panel);
+  stroke: var(--edge);
+  stroke-width: 1.5;
+}
+.figure__box.is-source {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.figure .request {
+  fill: var(--accent);
+}
+.stories li {
+  padding-block: 1.125rem;
+  border-top: 1px solid var(--line);
+}
+.stories li:last-child {
+  padding-bottom: 0;
+}
+.stories__lead h3 {
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9375rem);
+  font-weight: 400;
+  letter-spacing: -0.018em;
+}
+.stories__lead h3 + p {
+  max-width: 30rem;
+  margin-top: 0.75rem;
+  font-size: 1.0625rem;
+}
+.post-grid {
+  display: grid;
+  gap: 1.25rem 3rem;
+}
+.post-grid .meta {
+  margin-top: 0.25rem;
+}
+
+/* ---------- Contact ---------- */
+
+.contact {
+  margin-top: var(--gap);
+  padding-block: 2.5rem;
+}
+.contact__inner {
+  display: grid;
+  gap: 1.5rem;
+}
+.contact h2 + p {
+  max-width: 26rem;
+  margin-top: 0.4rem;
+  color: var(--soft);
+}
+.contact__address {
+  margin-bottom: 0.5rem;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+  font-weight: 400;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+.text-button {
+  padding-block: 0.6rem;
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.text-button:hover {
+  text-decoration-thickness: 2px;
+}
+.contact__address a {
+  color: inherit;
+  text-decoration-color: transparent;
+}
+.contact__address a:hover,
+.contact__address a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Inner pages ---------- */
+
+.page-head {
+  position: relative;
+  padding-block: 1.25rem 2.25rem;
+}
+.page-head h1 {
+  max-width: 48rem;
+  font-size: clamp(2rem, 1.8rem + 0.9vw, 2.625rem);
+  line-height: 1.12;
+  letter-spacing: -0.018em;
+}
+.page-head h1 + p {
+  max-width: 40rem;
+  margin-top: 0.75rem;
+  color: var(--soft);
+  font-size: 1.0625rem;
+}
+.page {
+  padding-block: 0.5rem var(--gap);
+}
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem 1.5rem;
+  margin-top: 3rem;
+}
+.group h2 {
+  align-self: start;
+  font-size: 1.4375rem;
+}
+.latest > div {
+  padding-block: 1.125rem 0;
+  border-top: 1px solid var(--line);
+}
+.group h2 .mark {
+  width: 2.75rem;
+  margin-bottom: 0.75rem;
+}
+.latest .mark {
+  width: 3.5rem;
+}
+/* Drawn larger, with a line of the same weight. */
+.latest .mark,
+.latest .mark__run {
+  stroke-width: 1;
+}
+.latest h3 {
+  font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.6875rem);
+  font-weight: 400;
+  letter-spacing: -0.014em;
+}
+.latest h3 + p {
+  max-width: 40rem;
+  margin-block: 0.4rem;
+  color: var(--soft);
+}
+.project-row {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.25rem 1.125rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.project-row > * {
+  grid-column: 2;
+}
+.project-row > .mark {
+  grid-row: 1 / span 3;
+  grid-column: 1;
+  margin-top: 0.2rem;
+}
+.project-row > .catalog {
+  grid-column: 1 / -1;
+}
+.mark {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1.75;
+}
+.mark__box {
+  fill: var(--page);
+}
+.mark .is-on {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.mark .is-broken {
+  fill: var(--page);
+  stroke: var(--fault);
+  stroke-dasharray: 3 2.5;
+}
+.mark__run {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-dasharray: 0.3 2;
+  stroke-dashoffset: 0.35;
+}
+.project-row > h3 {
+  overflow-wrap: anywhere;
+}
+.is-major > h3 {
+  font-size: 1.4375rem;
+  font-weight: 400;
+  letter-spacing: -0.014em;
+}
+.project-row > p {
+  max-width: 44rem;
+}
+.project-row .meta a {
+  margin-block: -0.6rem;
+  padding-block: 0.6rem;
+}
+.project-row .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+/* A look at what the other two find, in the same panel. */
+.evidence {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  background: var(--panel);
+}
+.project-row > .evidence {
+  grid-column: 1 / -1;
+}
+.evidence > p {
+  margin-bottom: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.evidence .tally {
+  max-width: none;
+}
+.evidence .tape li {
+  min-height: 3.5rem;
+}
+
+/* What's inside aws-system-design. */
+.catalog {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  background: var(--panel);
+}
+.catalog__tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+.catalog__tabs label {
+  position: relative;
+}
+.catalog__tabs input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.catalog__tabs span {
+  display: block;
+  height: 100%;
+  padding-block: 0.6rem;
+  border-top: 3px solid var(--line);
+  color: var(--soft);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.catalog__tabs strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.catalog__tabs label:hover span {
+  border-color: var(--edge);
+  color: var(--ink);
+}
+.catalog__tabs input:checked + span {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.catalog__tabs input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.catalog__shelf {
+  margin-top: 0.75rem;
+  column-gap: 2rem;
+}
+.catalog__shelf--services:not(.is-all) section:nth-child(n + 4) {
+  display: none;
+}
+.catalog__shelf section {
+  break-inside: avoid;
+  padding-bottom: 1rem;
+}
+.catalog__shelf h3 {
+  font-family: inherit;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+}
+.catalog__shelf ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.8rem;
+  font-size: 0.875rem;
+}
+.catalog__shelf a {
+  display: inline-block;
+  padding-block: 0.15rem;
+  color: var(--soft);
+  text-decoration-color: transparent;
+}
+.catalog__shelf a:hover,
+.catalog__shelf a:focus-visible {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+.catalog__shelf:not(.catalog__shelf--services) ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: 0.9375rem;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 1.75rem;
+}
+.search {
+  flex: 0 1 16rem;
+}
+.search span {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.search input {
+  width: 100%;
+  height: 2.75rem;
+  padding-inline: 0.7rem;
+  background: var(--page);
+  border: 1px solid var(--edge);
+  border-radius: 0;
+  font-size: 1rem;
+}
+.found {
+  margin-block: 2rem 0.75rem;
+  font-weight: 600;
+}
+.post-row {
+  display: grid;
+  gap: 0.1rem 2rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.post-row h3 {
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+.post-row .meta {
+  display: flex;
+  gap: 1.25rem;
+  white-space: nowrap;
+}
+.not-found {
+  display: grid;
+  gap: 1.25rem;
+}
+.loading {
+  min-height: 100vh;
+}
+
+/* ---------- Post ---------- */
+
+.post__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  margin-top: 1rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.byline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.byline img {
+  width: 2rem;
+  height: 2rem;
+}
+.post__body {
+  padding-top: 2.25rem;
+}
+.post__text {
+  max-width: 41rem;
+}
+.outline {
+  display: none;
+}
+.outline a,
+.outline-small a {
+  display: block;
+  position: relative;
+  padding-block: 0.3rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-decoration-color: transparent;
+}
+.outline a:hover,
+.outline-small a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+.outline a[aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.outline a[aria-current]::before {
+  content: '';
+  position: absolute;
+  top: 0.7rem;
+  left: -1rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--accent);
+}
+.outline-small {
+  margin-bottom: 2rem;
+  padding: 0.75rem 1rem;
+  background: var(--panel);
+}
+.outline-small summary {
+  font-weight: 600;
+}
+.outline-small ol {
+  margin-top: 0.5rem;
+}
+.author {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: 3.5rem;
+}
+.author img {
+  width: 4rem;
+  height: 4rem;
+}
+.author p + p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.4rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.related {
+  margin-top: var(--gap);
+  padding-bottom: 3rem;
+}
+.related h2 {
+  margin-bottom: 1.25rem;
+}
+
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+.prose > * + * {
+  margin-top: 1.1em;
+}
+.prose h2 {
+  margin-top: 2.75rem;
+  font-size: 1.5625rem;
+}
+.prose h2 + * {
+  margin-top: 0.7rem;
+}
+.prose h3 {
+  margin-top: 1.9rem;
+  font-size: 1.25rem;
+}
+.prose h3 + * {
+  margin-top: 0.45rem;
+}
+.prose h4 {
+  margin-top: 1.5rem;
+  font-family: inherit;
+  letter-spacing: 0;
+}
+.prose ul,
+.prose ol {
+  display: grid;
+  gap: 0.45rem;
+  padding-left: 1.4rem;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+.prose li > * + * {
+  margin-top: 0.5rem;
+}
+.prose blockquote {
+  padding-left: 1.75rem;
+  font-family: var(--display);
+  font-size: 1.3125rem;
+  line-height: 1.45;
+}
+.prose blockquote p + p {
+  margin-top: 0.75rem;
+}
+.prose hr {
+  margin-block: 2.25rem;
+  border-top: 1px solid var(--line);
+}
+.prose a {
+  overflow-wrap: anywhere;
+}
+code,
+pre {
+  font-variant-ligatures: none;
+}
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+.prose code {
+  padding: 2px 5px;
+  background: var(--panel);
+  font-family: var(--mono);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+.code {
+  position: relative;
+}
+.code pre {
+  overflow-x: auto;
+  padding: 2.75rem 1.25rem 1.25rem;
+  background: var(--panel);
+  line-height: 1.6;
+}
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: 0.875rem;
+  overflow-wrap: normal;
+}
+.code button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  color: var(--soft);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.code button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.table {
+  overflow-x: auto;
+}
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+.table th,
+.table td {
+  min-width: 8rem;
+  padding: 0.6rem 1.25rem 0.6rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+.table th {
+  font-weight: 600;
+}
+.table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--code-note);
+}
+.hljs-keyword,
+.hljs-literal,
+.hljs-selector-tag,
+.hljs-section,
+.hljs-tag,
+.hljs-name,
+.hljs-meta {
+  color: var(--code-word);
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-bullet {
+  color: var(--code-text);
+}
+.hljs-number,
+.hljs-attr,
+.hljs-attribute,
+.hljs-symbol {
+  color: var(--code-number);
+}
+.hljs-title,
+.hljs-built_in,
+.hljs-type {
+  color: var(--code-name);
+}
+
+/* ---------- Motion ---------- */
+
+/*
+  One idea runs through all of it: work moving through a system. Lines draw, requests travel along
+  them, and things arrive in the order you would read them. The switch in the header stops it, and
+  so does the reader's own system setting.
+*/
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* The introduction arrives line by line, then the career line runs back through the years. */
+  .intro h1 {
+    animation: write 0.7s 0.1s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+  }
+  .intro__photo {
+    animation: open-up 0.6s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+  }
+  .intro__words > :nth-child(n + 2) {
+    animation: rise 0.45s calc(0.2s + var(--i, 0) * 0.09s) ease-out backwards;
+  }
+  .intro__words > :nth-child(3) {
+    --i: 1;
+  }
+  .intro__words > :nth-child(4) {
+    --i: 2;
+  }
+  .intro__words > :nth-child(5) {
+    --i: 3;
+  }
+  .intro__claim em {
+    animation: built 1.9s 0.95s cubic-bezier(0.3, 0, 0.1, 1) backwards;
+  }
+  .intro__claim em + em {
+    animation-delay: 1.3s;
+  }
+  .career li {
+    animation: rise 0.4s 0.55s ease-out backwards;
+  }
+  .career li:nth-child(2) {
+    animation-delay: 0.85s;
+  }
+  .career li:nth-child(3) {
+    animation-delay: 1.15s;
+  }
+  .career li:not(:last-child)::after {
+    animation: draw-down 0.3s 0.65s ease-out backwards;
+  }
+  .career li:nth-child(2)::after {
+    animation-delay: 0.95s;
+  }
+  .career li:first-child::before {
+    animation: beacon 2.4s 1.8s ease-out 3;
+  }
+
+  /* Pages after the first one slide in. */
+  .arrive {
+    animation: arrive 0.35s ease-out backwards;
+  }
+
+  /* Below the window, waiting to scroll into view. Rows open the way they are read. */
+  [data-motion='wait'] {
+    opacity: 0;
+  }
+  [data-motion='wait']:focus-within {
+    opacity: 1;
+  }
+  [data-motion='play']:not(.demo__picture) {
+    animation: rise 0.45s calc(var(--n, 0) * 0.09s) ease-out backwards;
+  }
+  li[data-motion='play'] {
+    animation: open-right 0.5s calc(var(--n, 0) * 0.09s) cubic-bezier(0.3, 0, 0.1, 1) backwards;
+  }
+
+  /* The stage: each system puts itself together. */
+  :is(.project-row, .group h2)[data-motion='play'] .mark__run {
+    animation: run-once 0.9s 0.35s ease-in-out;
+  }
+  .lanes .is-running b {
+    animation: gate 0.2s var(--at) ease-out backwards;
+  }
+  .swap {
+    animation: rise 0.22s ease-out backwards;
+  }
+  .lanes__run--1 {
+    animation: lane-1 1.6s ease-in-out;
+  }
+  .lanes__run--2 {
+    animation: lane-2 2.6s ease-in-out;
+  }
+  .lanes__run--3 {
+    animation: lane-3 3.8s ease-in-out;
+  }
+  .lanes__caption > div {
+    animation: rise 0.22s 0.06s ease-out backwards;
+  }
+  .tape .is-hint .tape__track {
+    animation: hint 0.7s 0.4s ease-in-out 2;
+  }
+  .stage__act[data-from]:not([hidden]) {
+    animation: from-side 0.38s cubic-bezier(0.2, 0, 0.1, 1) backwards;
+  }
+  .stage .node > * {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: pop 0.3s calc(0.1s + var(--i, 0) * 0.045s) ease-out backwards;
+  }
+  /* Listed after pop, so that only the shake starts and ends with the fault. */
+  .stage .map:not(.map--shop) .node.is-current.is-fault > * {
+    animation:
+      pop 0.3s calc(0.1s + var(--i, 0) * 0.045s) ease-out backwards,
+      shake 0.45s linear;
+  }
+  .stage .is-shaken {
+    animation: shake 0.45s linear;
+  }
+  .tape__said > div {
+    animation: rise 0.22s ease-out backwards;
+  }
+  .stage .edge--line {
+    animation: draw-line 0.5s calc(0.2s + var(--i, 0) * 0.05s) ease-out backwards;
+  }
+  .stage .requests {
+    animation: appear 0.4s 0.7s backwards;
+  }
+  .stage .demo__picture[data-motion='wait'] :is(.node > *, .edge--line, .requests) {
+    animation: none;
+  }
+  .demo__caption > div {
+    animation: rise 0.22s 0.06s ease-out backwards;
+  }
+  .pager.is-ringing > * {
+    animation: shake 0.45s 0.5s linear 3;
+  }
+
+  /* Coming back to the home page, only the page itself arrives. */
+  .arrive
+    .intro
+    :is(
+      h1,
+      .intro__photo,
+      .intro__words > *,
+      .intro__claim em,
+      .career li,
+      .career li::before,
+      .career li::after
+    ) {
+    animation: none;
+  }
+  .arrive .career li:is(:first-child, :nth-child(2))::after,
+  .arrive .career li:first-child::before {
+    animation: none;
+  }
+
+  /* What scrolling itself moves, where the browser can tie an animation to it. */
+  @supports (animation-timeline: scroll()) {
+    .duo {
+      view-timeline: --duo block;
+    }
+    .duo__seam::before {
+      animation: draw-down linear both;
+      animation-timeline: --duo;
+      animation-range: entry 45% exit 25%;
+    }
+    .duo__seam::after {
+      animation: down linear both;
+      animation-timeline: --duo;
+      animation-range: entry 45% exit 25%;
+    }
+    .post::before {
+      content: '';
+      position: fixed;
+      z-index: 41;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 3px;
+      background: #a5cdfb;
+      transform-origin: left;
+      animation: read linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+:root[data-still] {
+  /* Everything ends at once. Taking the animations away instead would start them all over again
+     when the switch is pressed a second time. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+  .duo__seam::before {
+    animation: none !important;
+  }
+  .post::before,
+  .duo__seam::after {
+    display: none;
+  }
+}
+
+@keyframes write {
+  from {
+    clip-path: inset(-10% 100% -25% 0);
+  }
+  to {
+    clip-path: inset(-10% -5% -25% 0);
+  }
+}
+@keyframes open-up {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes open-right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes from-side {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--from, 1) * 36px));
+  }
+}
+@keyframes draw-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes draw-line {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes beacon {
+  from {
+    box-shadow: 0 0 0 0 rgb(165 205 251 / 0.7);
+  }
+  to {
+    box-shadow: 0 0 0 14px rgb(165 205 251 / 0);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+@keyframes run {
+  from {
+    stroke-dashoffset: 0.35;
+  }
+  to {
+    stroke-dashoffset: -1.05;
+  }
+}
+@keyframes down {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(100cqh);
+  }
+}
+/* The same as run, under its own name, so that pointing at the row still plays it again. */
+@keyframes run-once {
+  from {
+    stroke-dashoffset: 0.35;
+  }
+  to {
+    stroke-dashoffset: -1.05;
+  }
+}
+/* A change waits behind each gate that its lane has. */
+@keyframes lane-1 {
+  from {
+    transform: none;
+  }
+  25%,
+  45% {
+    transform: translateX(12.5%);
+  }
+}
+@keyframes lane-2 {
+  from {
+    transform: none;
+  }
+  15%,
+  30% {
+    transform: translateX(12.5%);
+  }
+  45%,
+  72% {
+    transform: translateX(37.5%);
+  }
+}
+@keyframes lane-3 {
+  from {
+    transform: none;
+  }
+  10%,
+  20% {
+    transform: translateX(12.5%);
+  }
+  30%,
+  50% {
+    transform: translateX(37.5%);
+  }
+  60%,
+  85% {
+    transform: translateX(62.5%);
+  }
+}
+/* The box closes around the word, waits, and goes. */
+@keyframes built {
+  0% {
+    outline-color: transparent;
+    outline-offset: 12px;
+  }
+  30%,
+  70% {
+    outline-color: var(--accent);
+    outline-offset: 3px;
+  }
+}
+@keyframes gate {
+  from {
+    background: var(--page);
+    border-color: var(--edge);
+    color: var(--soft);
+  }
+}
+@keyframes hint {
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes read {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* The theme switch opens the new theme as a circle, so the browser's own fade is off. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* The whole row opens the post, and it answers the pointer with a marker beside the title. */
+.post-row,
+.stories li,
+.stories__lead,
+.latest > div,
+.duo li,
+.project-row {
+  position: relative;
+}
+:is(.post-row, .stories li, .stories__lead, .latest, .duo) h3 a::after,
+.project-row > h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+:is(.post-row, .stories li) h3 a > span {
+  position: relative;
+  display: inline-block;
+  transition: transform 0.22s ease-out;
+}
+:is(.post-row, .stories li) h3 a > span::before {
+  content: '';
+  position: absolute;
+  top: 0.42em;
+  left: -1.1rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform 0.22s ease-out;
+}
+/* Except for the links and lists inside a project's row. */
+.project-row :is(.meta a, .catalog) {
+  position: relative;
+  z-index: 1;
+}
+@media (hover: hover) {
+  :is(.project-row, .latest):hover .mark__run {
+    animation: run 0.9s ease-in-out;
+  }
+  .duo li:hover h3 a {
+    text-decoration-color: currentColor;
+  }
+  .project-row:not(:has(.catalog:hover)):hover > h3 a {
+    text-decoration-color: currentColor;
+  }
+  :is(.post-row, .stories li):hover h3 a > span {
+    transform: translateX(1.1rem);
+  }
+  :is(.post-row, .stories li):hover h3 a > span::before {
+    transform: none;
+  }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 39.99rem) {
+  /* The shop is drawn for a wider screen, so here it keeps only the names, and larger. */
+  .map--shop .node .node__sub {
+    display: none;
+  }
+  .map--shop .node__name {
+    font-size: 16.5px;
+  }
+  .map--shop .node .node__name {
+    translate: -2px 9px;
+  }
+  .map--shop .pager .node__sub {
+    font-size: 14.5px;
+  }
+  .catalog__shelf a,
+  .outline-small a {
+    padding-block: 0.65rem;
+  }
+}
+@media (max-width: 23.99rem) {
+  .masthead__bar nav {
+    display: none;
+  }
+}
+
+/* ---------- Wider screens ---------- */
+
+@media (min-width: 40rem) {
+  .masthead__bar {
+    height: 4rem;
+    gap: 1.75rem;
+  }
+  .masthead nav {
+    gap: 1.75rem;
+  }
+  .masthead__menu,
+  .menu:not([hidden]) {
+    display: none;
+  }
+  .masthead__bar nav a:nth-child(n + 3) {
+    display: inline-flex;
+  }
+  .masthead__bar .motion-switch,
+  .masthead__bar .theme-switch {
+    display: grid;
+  }
+  .masthead__bar .motion-switch {
+    margin-right: -1.75rem;
+  }
+
+  .intro {
+    padding-block: 2rem 3rem;
+  }
+  .page-head {
+    padding-block: 2rem 2.75rem;
+  }
+  @media (pointer: fine) {
+    .picker span {
+      min-height: 2.25rem;
+    }
+  }
+  .demo__caption {
+    min-height: 7.5rem;
+  }
+  .tape,
+  .tape__said {
+    --names: 7.5rem;
+  }
+  .map--mid {
+    display: block;
+  }
+  .map--tall {
+    display: none;
+  }
+  .intro__top {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    column-gap: 2.25rem;
+  }
+  .intro__claim span {
+    display: block;
+  }
+  .intro__photo {
+    width: 8.5rem;
+    height: 8.5rem;
+  }
+  .career {
+    grid-column: 2;
+  }
+  .stage {
+    padding-block: 3.5rem;
+  }
+  .stage__tabs button {
+    padding: 1rem 2rem 1.25rem 0;
+  }
+  .stage__tabs .stage__about {
+    display: block;
+    margin-top: 0.5rem;
+    color: inherit;
+  }
+  .stage__act > .stage__about {
+    display: none;
+  }
+  .post-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .related .post-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  .post-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+  .contact {
+    padding-block: 3rem;
+  }
+  .contact__inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .catalog__tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .catalog__shelf--services {
+    columns: 2;
+  }
+  .catalog__shelf:not(.catalog__shelf--services) ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 56rem) {
+  /* Two sides on the same seven rows, with text in line with the page. A share of the window
+     (half of it, less half the page) is written as a share of each column, since 100vw would count
+     the scrollbar too. */
+  .duo {
+    position: relative;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: repeat(7, auto);
+  }
+  .duo > section {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+    padding-block: 3.25rem;
+  }
+  .duo ul {
+    display: grid;
+    grid-row: 3 / span 4;
+    grid-template-rows: subgrid;
+  }
+  .duo > .duo__lead {
+    padding-left: max(var(--margin), calc(100% * 6 / 7 - 36rem));
+    padding-right: 3.5rem;
+  }
+  .duo > .duo__build {
+    padding-left: 3.5rem;
+    padding-right: max(var(--margin), calc(100% * 6 / 5 - 36rem));
+  }
+  .duo__seam {
+    container-type: size;
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(100% * 7 / 12);
+  }
+  .duo__seam::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    width: 2px;
+    background: var(--accent);
+    transform-origin: top;
+  }
+  .duo__seam::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -5px;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    background: var(--accent);
+    transform: translateY(100cqh);
+  }
+
+  .tape__said {
+    grid-row: 5;
+    align-self: start;
+  }
+  .demo {
+    grid-template-columns: minmax(0, min(33rem, 48%)) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: clamp(2rem, 4.5vw, 4rem);
+  }
+  .demo > * {
+    grid-column: 2;
+  }
+  .demo > .demo__picture {
+    grid-area: 1 / 1 / -1 / 2;
+  }
+  .demo .tape li {
+    min-height: 6rem;
+  }
+  .demo .tape--roomy li {
+    min-height: 7.75rem;
+  }
+  .demo__story {
+    font-size: 1.25rem;
+  }
+  .lanes {
+    padding-block: 3.25rem;
+  }
+  .lanes__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    gap: 1.25rem 4.5rem;
+  }
+  .lanes__figure {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+  .lanes li {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    align-items: center;
+    font-size: 0.9375rem;
+  }
+  .lanes li > span {
+    margin: 0;
+  }
+  .lanes__caption {
+    min-height: 6.5rem;
+    padding-left: 8.5rem;
+  }
+  .tape li .tape__track {
+    height: 2rem;
+  }
+  .latest > div {
+    padding-right: 11rem;
+  }
+  .latest .mark {
+    position: absolute;
+    top: 1.5rem;
+    right: 0;
+    width: 7.5rem;
+  }
+  .project-row {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+  /* Tall enough for the longest answer, so that switching never moves the page. */
+  .stage__act:not([hidden]) {
+    grid-template-rows: minmax(30.5rem, auto) auto;
+    padding-top: 1.5rem;
+  }
+  .stories {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 4.5rem;
+  }
+  .stories__lead {
+    align-self: start;
+    position: sticky;
+    top: 6rem;
+  }
+  .stories li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .group {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    margin-top: 3.5rem;
+  }
+  .group h2 {
+    position: sticky;
+    top: 4.5rem;
+    padding-top: 1rem;
+  }
+  .catalog__shelf--services {
+    columns: 3;
+  }
+}
+
+@media (min-width: 66rem) {
+  .intro__top {
+    grid-template-columns: 8.5rem minmax(0, 1fr) 16.5rem;
+  }
+  .career {
+    grid-column: 3;
+    margin: 0.35rem 0 0;
+  }
+}
+
+@media (min-width: 75rem) {
+  .post__body {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 4.5rem;
+  }
+  .post__text {
+    grid-column: 2;
+  }
+  .outline {
+    display: block;
+    position: sticky;
+    top: 6rem;
+    align-self: start;
+    max-height: calc(100vh - 7.5rem);
+    margin-left: -1.25rem;
+    padding-left: 1.25rem;
+    overflow-y: auto;
+  }
+  .outline-small {
+    display: none;
+  }
+  /* Code can run past the text column, since a wrapped line is worse than a wide block. */
+  .prose > .code {
+    width: min(51rem, 100vw - 30rem);
+  }
+}
+
+@media (forced-colors: active) {
+  .edge,
+  .node__box {
+    stroke: CanvasText;
+  }
+  .node.is-current .node__box {
+    stroke-width: 6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .masthead nav,
+  .theme-switch,
+  .masthead__menu,
+  .outline,
+  .outline-small,
+  .code button,
+  .demo__buttons,
+  .related {
+    display: none;
+  }
 }
