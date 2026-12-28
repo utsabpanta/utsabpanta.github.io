@@ -878,9 +878,13 @@ main:has(.contact) + .colophon .wrap {
 
 /* ---------- For everyone ---------- */
 
+.open {
+  margin-bottom: var(--gap);
+}
+/* A full row of its own, with the text still kept to a readable width. */
 .open .section__head p {
-  flex-basis: 100%;
-  max-width: 40rem;
+  flex: 0 0 100%;
+  padding-inline-end: max(0px, calc(100% - 40rem));
   color: var(--soft);
   font-size: 1rem;
   font-weight: 400;
