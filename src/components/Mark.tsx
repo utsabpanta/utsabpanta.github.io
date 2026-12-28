@@ -127,6 +127,35 @@ const marks: Record<string, Mark> = {
     boxes: [[5, 7, 32, 18]],
     on: [[18, 32, 33, 17]],
   },
+  // The sun’s way over a day.
+  sunlap: {
+    way: 'M5 44V36H14V22H42V36H51V44',
+    lines: 'M3 50H53',
+    on: [[21, 8, 14, 14]],
+  },
+  // A bell, and its clapper.
+  stormbell: {
+    way: 'M28 12V5',
+    lines: 'M8 40H48',
+    boxes: [[15, 12, 26, 28]],
+    on: [[23, 43, 10, 9]],
+  },
+  // Two worlds, side by side.
+  'interactive-learning': {
+    way: 'M17 34V44H39V34',
+    boxes: [[5, 10, 21, 24]],
+    on: [[30, 10, 21, 24]],
+  },
+  // A story, a mark where you stopped, and what is new.
+  news: {
+    way: 'M3 28H53',
+    lines: 'M31 8V48',
+    boxes: [
+      [4, 23, 10, 10],
+      [18, 23, 10, 10],
+    ],
+    on: [[40, 23, 10, 10]],
+  },
   // Beams on columns.
   Architecture: {
     way: 'M9 44V18H47V44',

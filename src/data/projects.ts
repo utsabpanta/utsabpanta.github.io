@@ -1,7 +1,11 @@
+import { learning, news, stormbell, sunlap } from './open';
 import { GITHUB } from './site';
 
 export interface Project {
+  /** The repo, and where the row is on the page. */
   name: string;
+  /** What it calls itself, when that isn’t the repo’s name. */
+  title?: string;
   href: string;
   live?: string;
   /** The post that explains it. */
@@ -64,6 +68,10 @@ export const projectGroups: { title: string; projects: Project[] }[] = [
   {
     title: 'Architecture and infrastructure',
     projects: [awsSystemDesign, prototypes, expressway, alarmdrill],
+  },
+  {
+    title: 'For everyone',
+    projects: [sunlap, stormbell, learning, news],
   },
   {
     title: 'Testing and code quality',

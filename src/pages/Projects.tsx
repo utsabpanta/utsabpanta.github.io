@@ -4,25 +4,36 @@ import { DrillResults, RunTape } from '../components/Evidence';
 import Mark from '../components/Mark';
 import PageHead from '../components/PageHead';
 import SEO from '../components/SEO';
-import { alarmdrill, awsSystemDesign, projectGroups, tracebird } from '../data/projects';
+import { openProjects, type OpenProject } from '../data/open';
+import {
+  alarmdrill,
+  awsSystemDesign,
+  projectGroups,
+  tracebird,
+  type Project,
+} from '../data/projects';
 import { GITHUB } from '../data/site';
 
 /** These have a demo on the home page. */
 const demos = [awsSystemDesign, alarmdrill, tracebird];
+
+/** These have pictures, and a button that opens them. */
+const isOpen = (project: Project): project is OpenProject =>
+  openProjects.some(({ name }) => name === project.name);
 
 export default function Projects() {
   return (
     <>
       <SEO
         title="Projects"
-        description="Open-source projects by Utsab Pant: an AWS system design reference, a runnable multi-tenant architecture, a router for AWS Lambda, and tools for testing and for working with agents."
+        description="Open-source projects by Utsab Pant: an AWS system design reference, a runnable multi-tenant architecture, two browser games, a learning app for kids, a news page, and tools for testing and for working with agents."
         path="/projects"
       />
       <PageHead>
         <h1>Projects</h1>
         <p>
-          Open-source work, from an AWS reference to testing tools. Three have a demo on the home
-          page, and everything is on <a href={GITHUB}>GitHub</a>.
+          Open-source work, from an AWS reference to a racing game. Everything is on{' '}
+          <a href={GITHUB}>GitHub</a>, and several run right in your browser.
         </p>
       </PageHead>
       <div className="wrap page">
@@ -39,13 +50,18 @@ export default function Projects() {
                   <Mark name={project.name} />
                   <h3>
                     <a href={project.href}>
-                      <span>{project.name}</span>
+                      <span>{project.title ?? project.name}</span>
                     </a>
                   </h3>
                   <p>{project.text}</p>
+                  {isOpen(project) && <p className="project-row__built">{project.built}</p>}
                   <p className="meta">
                     <span>{project.stack.join(', ')}</span>
-                    {project.live && <a href={project.live}>Try it in your browser</a>}
+                    {project.live && (
+                      <a href={project.live}>
+                        {isOpen(project) ? project.verb : 'Try it in your browser'}
+                      </a>
+                    )}
                     {project.post && (
                       <Link to={`/blog/${project.post.slug}`}>{project.post.label}</Link>
                     )}
@@ -53,6 +69,13 @@ export default function Projects() {
                       <Link to={`/#try-${project.name}`}>Try it on the home page</Link>
                     )}
                   </p>
+                  {isOpen(project) && project.frames.length > 0 && (
+                    <div className="film" aria-hidden>
+                      {project.frames.map(({ src, name }) => (
+                        <img key={name} src={src} alt="" width={960} height={540} loading="lazy" />
+                      ))}
+                    </div>
+                  )}
                   {project === awsSystemDesign && <Catalog />}
                   {project === alarmdrill && <DrillResults />}
                   {project === tracebird && <RunTape />}

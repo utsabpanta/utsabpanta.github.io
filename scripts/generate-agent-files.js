@@ -79,7 +79,7 @@ function writeLlmsTxt(posts) {
     '',
     `- [Home](${SITE_URL}/): Current role, open-source projects, how I work, and contact details`,
     `- [Blog](${SITE_URL}/blog): All blog posts`,
-    `- [Projects](${SITE_URL}/projects): Open-source projects`,
+    `- [Projects](${SITE_URL}/projects): Open-source projects, from an AWS system design reference to two browser games, a learning app for kids and a news page`,
     `- [RSS Feed](${SITE_URL}/rss.xml): Subscribe to new posts`,
     '',
   ];

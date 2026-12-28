@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import portrait from '../assets/utsab.webp';
+import Calls from '../components/Calls';
 import Claims from '../components/Claims';
 import EventFigure from '../components/EventFigure';
-import Lanes from '../components/Lanes';
+import Open from '../components/Open';
 import SEO from '../components/SEO';
 import Stage from '../components/Stage';
 import Traffic from '../components/Traffic';
@@ -193,7 +194,8 @@ export default function Home() {
       <SEO path="/" schema={personSchema} />
       <Intro />
       <LeadAndBuild />
-      <Lanes />
+      <Calls />
+      <Open />
       <Stage />
       <Writing />
       <Contact />

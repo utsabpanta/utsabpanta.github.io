@@ -34,10 +34,10 @@ export default function Lanes() {
   };
 
   return (
-    <section className="lanes" aria-labelledby="lanes-title">
-      <div className="wrap lanes__inner" data-reveal="">
+    <div className="lanes">
+      <div className="lanes__inner">
         <div className="lanes__words">
-          <h2 id="lanes-title">How much review does a change need?</h2>
+          <h3>How much review does a change need?</h3>
           <p>
             A team runs out of careful reading long before it runs out of code. I’d spend that time
             where a mistake costs the most. Pick a change and see who reads it.
@@ -98,6 +98,6 @@ export default function Lanes() {
           <Link to="/blog/how-much-human-review-is-enough">my post on review</Link>.
         </p>
       </div>
-    </section>
+    </div>
   );
 }
