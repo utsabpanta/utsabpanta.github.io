@@ -14,7 +14,7 @@ import {
   tracebird,
   type Project,
 } from '../data/projects';
-import { GITHUB } from '../data/site';
+import { GITHUB, tools } from '../data/site';
 
 /** These have something to try. */
 const demos = [awsSystemDesign, alarmdrill, tracebird];
@@ -37,6 +37,7 @@ export default function Projects() {
           Open-source work, from an AWS reference to a racing game. Everything is on{' '}
           <a href={GITHUB}>GitHub</a>, and several run right in your browser.
         </p>
+        <p>I mostly work with {tools}.</p>
       </PageHead>
       <div className="wrap page">
         {projectGroups.map(({ title, projects }) => (

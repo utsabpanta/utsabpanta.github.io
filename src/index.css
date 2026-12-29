@@ -640,11 +640,23 @@ main:has(.contact) ~ .part .colophon .wrap {
   font-size: 0.9375rem;
   line-height: 1.45;
 }
+.intro .actions > span {
+  display: flex;
+  gap: 1.375rem;
+}
+.intro__dare {
+  margin-top: 0.75rem;
+  color: var(--soft);
+}
 .intro__facts {
   max-width: 34rem;
   margin-top: 1.125rem;
   color: var(--soft);
   font-size: 0.9375rem;
+}
+/* The photo alone still needs its band. */
+.intro__top:has(.intro__photo) {
+  min-height: 5.25rem;
 }
 /* With all three parts of it down, so is the band they stood on. */
 .intro:not(:has([data-part])) {
@@ -660,7 +672,7 @@ main:has(.contact) ~ .part .colophon .wrap {
 /* One of my three introductions, at the head of what it is about. */
 .say h2 {
   font-family: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
-  color: var(--accent);
+  color: var(--soft);
   font-size: 1.0625rem;
   font-weight: 600;
   letter-spacing: 0;
@@ -736,7 +748,7 @@ main:has(.contact) ~ .part .colophon .wrap {
   align-items: center;
   gap: 0.75rem;
   margin-block: 0.4rem 0.5rem;
-  color: var(--accent);
+  color: var(--ink);
   font-weight: 600;
 }
 .moments__place span {
@@ -759,17 +771,6 @@ main:has(.contact) ~ .part .colophon .wrap {
 .build__sides {
   display: grid;
   gap: 2rem;
-}
-.build__day {
-  margin-top: 1.75rem;
-  font-size: 1.0625rem;
-}
-.build__day .text-button {
-  padding-block: 0.25rem;
-}
-.build .meta {
-  max-width: 44rem;
-  margin-top: 0.5rem;
 }
 .teaser {
   position: relative;
@@ -807,6 +808,26 @@ main:has(.contact) ~ .part .colophon .wrap {
 .part--header.part {
   position: sticky;
 }
+.part__gap {
+  margin: 0.75rem var(--margin);
+  padding: 0.75rem 1rem;
+  border: 1.5px dashed var(--edge);
+  color: var(--soft);
+}
+.intro__photo:has(> .part__hit) {
+  z-index: 4;
+}
+/* The end of the page can scroll clear of the bar and what lies on it. */
+#root:has(.breakbar) {
+  padding-bottom: calc(var(--bar, 5rem) + 3rem);
+}
+#root {
+  overflow-x: clip;
+}
+/* Parts above the window can go too, and the page stays where the glide has put it. */
+body:has(.part__hit) {
+  overflow-anchor: none;
+}
 .part__hit {
   position: absolute;
   z-index: 3;
@@ -828,6 +849,9 @@ main:has(.contact) ~ .part .colophon .wrap {
   background: color-mix(in srgb, var(--fault) 14%, transparent);
   outline: 2.5px solid var(--fault);
 }
+.part__hit:active {
+  background: color-mix(in srgb, var(--fault) 45%, transparent);
+}
 .part__hit:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -5px;
@@ -837,8 +861,10 @@ main:has(.contact) ~ .part .colophon .wrap {
 }
 /* My name and the email button, while the part that had them is down. */
 .lifeline {
-  position: relative;
+  background: var(--page);
+  position: sticky;
   z-index: 5;
+  top: 0.5rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -846,7 +872,7 @@ main:has(.contact) ~ .part .colophon .wrap {
   width: fit-content;
   max-width: calc(100% - 2 * var(--margin));
   margin: 0 auto 0 max(var(--margin), calc(50% - 36rem));
-  padding-block: 1.5rem;
+  padding-block: 1.5rem 0.75rem;
   font-family: var(--display);
   font-size: 1.75rem;
   letter-spacing: -0.02em;
@@ -864,6 +890,7 @@ main:has(.contact) ~ .part .colophon .wrap {
   left: 7rem;
   height: 100%;
   padding: 0;
+  background: none;
 }
 .part--header .lifeline span {
   display: none;
@@ -919,6 +946,19 @@ main:has(.contact) ~ .part .colophon .wrap {
   color: var(--soft);
   font-size: 0.9375rem;
 }
+.breakbar kbd {
+  display: none;
+}
+@media (hover: hover) {
+  .breakbar kbd {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--edge);
+    color: var(--soft);
+    font: 500 0.75rem/1.5 var(--mono);
+  }
+}
 .breakbar .button {
   min-height: 2.75rem;
 }
@@ -938,8 +978,7 @@ main:has(.contact) ~ .part .colophon .wrap {
 .rubble__piece {
   position: absolute;
   overflow: hidden;
-  outline: 1px solid color-mix(in srgb, var(--edge) 40%, transparent);
-  outline-offset: -1px;
+  box-shadow: 0 2px 7px rgb(0 0 0 / 0.35);
   white-space: nowrap;
 }
 .gone {
@@ -1625,8 +1664,6 @@ main:has(.contact) ~ .part .colophon .wrap {
   margin-block: 0.625rem 1rem;
 }
 .open__built {
-  padding-left: 0.875rem;
-  border-left: 2px solid var(--accent);
   color: var(--ink);
 }
 
@@ -2350,6 +2387,12 @@ main:has(.contact) ~ .part .colophon .wrap {
   font-size: clamp(2rem, 1.8rem + 0.9vw, 2.625rem);
   line-height: 1.12;
   letter-spacing: -0.018em;
+}
+.page-head p + p {
+  max-width: 40rem;
+  margin-top: 0.5rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
 }
 .page-head h1 + p {
   max-width: 40rem;
@@ -3175,6 +3218,10 @@ pre {
   z-index: 1;
 }
 @media (hover: hover) {
+  a.reel__picture:hover {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
   :is(.project-row, .latest):hover .mark__run {
     animation: run 0.9s ease-in-out;
   }
@@ -3276,6 +3323,7 @@ pre {
     padding-left: 0;
   }
   .intro__top:has(.intro__photo) {
+    min-height: 8.5rem;
     padding-left: calc(var(--margin) + 10.75rem);
   }
   .part--header .lifeline {
@@ -3789,6 +3837,9 @@ pre {
 }
 
 @media print {
+  .breakbar,
+  .part__hit,
+  .rubble,
   .masthead,
   .contents-list,
   .outline-small,

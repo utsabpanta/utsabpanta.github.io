@@ -16,8 +16,9 @@ export default function PayTeaser() {
         <Link to="/payments">Try to charge a customer twice</Link>
       </h3>
       <p>
-        One payment can go {answer.ways} ways here, and {answer.waysTwice} of them charge the card
-        twice. Cause it yourself, and then find what prevents it.
+        In this model, one payment with a weak spot can go {answer.ways} ways, and{' '}
+        {answer.waysTwice} of them charge the card twice. Find one yourself, and then find what
+        prevents it.
       </p>
     </div>
   );

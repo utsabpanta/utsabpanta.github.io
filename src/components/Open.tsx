@@ -9,7 +9,7 @@ export default function Open() {
   return (
     <section className="wrap section open" id="projects" aria-labelledby="projects-title">
       <header className="section__head">
-        <h2 id="projects-title">Not just for engineers</h2>
+        <h2 id="projects-title">Things anyone can try</h2>
         <Link to="/projects">All {projectCount} projects</Link>
         <p>
           Two games, a learning app for kids and a news page. They open in your browser, with no
@@ -31,7 +31,7 @@ export default function Open() {
               <p className="open__kind">{kind}</p>
               <p>{text}</p>
               <p className="open__built">
-                <strong>How it’s built</strong> {built}
+                <strong>How it’s built:</strong> {built}
               </p>
               <p className="actions">
                 <a className="button" href={live}>

@@ -111,6 +111,40 @@ function Header() {
   );
 }
 
+function Footer({ said }: { said: boolean }) {
+  return (
+    <footer className="colophon">
+      <div className="wrap">
+        {/* The page may have been made last year. */}
+        <p suppressHydrationWarning>
+          © {new Date().getFullYear()} Utsab Pant, Milwaukee, Wisconsin
+        </p>
+        <ul>
+          {!said && (
+            <>
+              <li>
+                <a href={`mailto:${EMAIL}`}>Email</a>
+              </li>
+              <li>
+                <a href={GITHUB}>GitHub</a>
+              </li>
+              <li>
+                <a href={LINKEDIN}>LinkedIn</a>
+              </li>
+            </>
+          )}
+          <li>
+            <a href="/rss.xml">RSS</a>
+          </li>
+          <li>
+            <MotionSwitch named />
+          </li>
+        </ul>
+      </div>
+    </footer>
+  );
+}
+
 export default function Layout() {
   useNavigation();
   const { pathname } = useLocation();
@@ -140,35 +174,7 @@ export default function Layout() {
       </main>
 
       <Part id="footer">
-        <footer className="colophon">
-          <div className="wrap">
-            {/* The page may have been made last year. */}
-            <p suppressHydrationWarning>
-              © {new Date().getFullYear()} Utsab Pant, Milwaukee, Wisconsin
-            </p>
-            <ul>
-              {!said && (
-                <>
-                  <li>
-                    <a href={`mailto:${EMAIL}`}>Email</a>
-                  </li>
-                  <li>
-                    <a href={GITHUB}>GitHub</a>
-                  </li>
-                  <li>
-                    <a href={LINKEDIN}>LinkedIn</a>
-                  </li>
-                </>
-              )}
-              <li>
-                <a href="/rss.xml">RSS</a>
-              </li>
-              <li>
-                <MotionSwitch named />
-              </li>
-            </ul>
-          </div>
-        </footer>
+        <Footer said={said} />
       </Part>
     </>
   );

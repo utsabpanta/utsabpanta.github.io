@@ -48,7 +48,7 @@ export const claims = {
 export const career: { title: string; text: string }[] = [
   {
     title: 'Senior engineering manager',
-    text: 'Today, at College Board, I lead the teams that run Advanced Placement scoring.',
+    text: 'Today, at College Board, I lead the engineering teams behind Advanced Placement scoring.',
   },
   {
     title: 'Engineering manager',
@@ -64,7 +64,7 @@ export const career: { title: string; text: string }[] = [
 export const leading: { title: string; text: string; slug: string }[] = [
   {
     title: 'You can’t coach what you don’t understand.',
-    text: 'I read pull requests to see how the system is changing. Before one framework decision, I built the proof of concept myself.',
+    text: 'I read pull requests to see how the system is changing, and not to approve them.',
     slug: 'technically-sharp-engineering-manager',
   },
   {
@@ -103,7 +103,7 @@ export const building: { title: string; text: string; project: string }[] = [
   },
   {
     title: 'Agentic engineering',
-    text: 'A factory for AI agents. None ships until it passes tests it was never tuned on.',
+    text: 'A factory for AI agents. None ships until it passes tests it hasn’t seen before.',
     project: 'agent-factory',
   },
 ];
@@ -114,7 +114,7 @@ export const tools =
 /** The posts on the home page: chosen for range, not the latest four. The first one leads. */
 export const chosenPosts = [
   'how-much-human-review-is-enough',
-  'technical-debt-as-leadership',
+  'ai-in-edtech-teaching-not-shortcuts',
   'the-art-of-good-abstractions',
   'api-design-principles',
 ];
@@ -125,8 +125,8 @@ export const blurbs: Record<string, string> = {
     'When code wants to be unified, and when duplication is the right choice.',
   'how-much-human-review-is-enough':
     'I set up a rule that a person has to approve certain edits. When I tested it, software had given the approval.',
-  'technical-debt-as-leadership':
-    'Deciding what to fix, when to fix it, and how to make the case to people who would rather see features.',
+  'ai-in-edtech-teaching-not-shortcuts':
+    'What I want from AI in the classroom, also as a parent: that it teaches, and doesn’t hand out answers.',
   'api-design-principles':
     'An API is a contract, and the people who build on it notice every inconsistency.',
 };

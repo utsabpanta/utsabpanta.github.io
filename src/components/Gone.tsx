@@ -1,10 +1,9 @@
 import EmailMe from './EmailMe';
-import { total, useDay } from '../lib/day';
+import { useDay } from '../lib/day';
 
 /** What is left when every part is down. */
 export default function Gone() {
-  const { down } = useDay();
-  if (down.length < total) return null;
+  if (useDay().home) return null;
   return (
     <section className="gone">
       <div>

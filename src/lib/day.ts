@@ -35,6 +35,8 @@ export interface Day {
   home: PartId | null;
   /** Whether the last failure made them move. */
   moved: boolean;
+  /** The rest is going down by itself. */
+  rest: boolean;
   /** How the last one ended: how many parts were down, and how long the page took to repair. */
   last: { broke: number; ms: number };
 }
@@ -44,6 +46,7 @@ const CALM: Day = {
   down: [],
   home: 'intro',
   moved: false,
+  rest: false,
   last: { broke: 0, ms: 0 },
 };
 
@@ -70,14 +73,31 @@ export const useDay = () =>
 const all = () => [...document.querySelectorAll<HTMLElement>('[data-part]')];
 const find = (id: string) => document.querySelector<HTMLElement>(`[data-part="${id}"]`);
 
-/** The first part that can hold the way to reach me, and best of all one that can be seen. */
+/** The button that started it falls too, and comes back. */
+const START = 'start';
+let starter: HTMLElement | null = null;
+/** Where the page was scrolled to then. */
+let place = 0;
+/** Presses that come sooner than this were meant for what was there before. */
+let quietUntil = 0;
+export const isQuiet = () => performance.now() < quietUntil;
+const hush = (ms: number) => {
+  quietUntil = performance.now() + ms;
+};
+
+/** The header first, since it is always in view. Then the first part with its top in sight. */
 function nextHome(down: PartId[]): PartId | null {
   const up = all().filter(({ dataset }) => !down.includes(dataset.part as PartId));
-  const seen = up.find((el) => {
-    const { top, bottom } = el.getBoundingClientRect();
-    return bottom > 90 && top < window.innerHeight - 220;
-  });
-  return ((seen ?? up[0])?.dataset.part as PartId | undefined) ?? null;
+  // The photo is too small to hold anything.
+  const able = up.filter(({ dataset }) => dataset.part !== 'photo');
+  const best =
+    able.find(({ dataset }) => dataset.part === 'header') ??
+    able.find((el) => {
+      const { top } = el.getBoundingClientRect();
+      return top > -40 && top < window.innerHeight - 260;
+    }) ??
+    able[0];
+  return (best?.dataset.part as PartId | undefined) ?? null;
 }
 
 /** A boundary reports what it caught. That, and not the press, is what counts. */
@@ -86,13 +106,14 @@ export function report(id: PartId) {
   const down = [...day.down, id];
   const home = day.home && !down.includes(day.home) ? day.home : nextHome(down);
   set({ down, home, moved: home !== day.home });
-  if (down.length < total) return;
+  if (day.phase !== 'breaking' || down.length < total) return;
   window.clearTimeout(timer);
   timer = window.setTimeout(comeBack, isStill() ? 1800 : 3200);
 }
 
 type Places = Map<string, DOMRect>;
 const LIFE = 'life';
+const GLIDE = 460;
 const placesNow = (): Places =>
   new Map([
     ...all().map((el): [string, DOMRect] => [el.dataset.part!, el.getBoundingClientRect()]),
@@ -101,6 +122,8 @@ const placesNow = (): Places =>
       el.getBoundingClientRect(),
     ]),
   ]);
+
+let gliding: Animation[] = [];
 
 /** What is still up closes the gap, and the email button flies to its new place. */
 function glide(before: Places) {
@@ -111,12 +134,14 @@ function glide(before: Places) {
       return was ? [[id, { x: was.left - now.left, y: was.top - now.top }] as const] : [];
     })
   );
-  const go = (el: Element, x: number, y: number) =>
-    (x || y) &&
-    animate(el, [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], {
-      duration: 460,
+  const go = (el: Element, x: number, y: number) => {
+    if (!x && !y) return;
+    const one = animate(el, [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], {
+      duration: GLIDE,
       easing: 'cubic-bezier(0.3, 0, 0.1, 1)',
     });
+    if (one) gliding.push(one);
+  };
   for (const el of all()) {
     const way = ways.get(el.dataset.part!);
     if (way) go(el, way.x, way.y);
@@ -144,8 +169,12 @@ export function breakPart(id: PartId, hit?: Point) {
       sweep();
     }
   }
+  // A glide that was still going on starts again from where it had got to.
+  gliding.forEach((one) => one.cancel());
+  gliding = [];
   flushSync(() => set({ broken: [...day.broken, id] }));
   if (before) glide(before);
+  hush(200);
 }
 
 /** One after the other, from the top. The rest of the page comes up to meet it. */
@@ -153,34 +182,64 @@ export function breakRest() {
   window.clearTimeout(timer);
   const next = all().find(({ dataset }) => !day.broken.includes(dataset.part as PartId));
   if (!next || day.phase !== 'breaking') return;
+  if (!day.rest) set({ rest: true });
   breakPart(next.dataset.part as PartId);
   if (day.down.length < total) timer = window.setTimeout(breakRest, isStill() ? 60 : 260);
 }
 
-export function startBreaking() {
+/** It starts where the visitor is, and the first thing to fall is the button they pressed. */
+export function startBreaking(button?: HTMLElement) {
   window.clearTimeout(timer);
   sweep();
-  window.scrollTo({ top: 0, behavior: isStill() ? 'auto' : 'smooth' });
-  set({ ...CALM, phase: 'breaking' });
+  if (button) starter = button;
+  place = window.scrollY;
+  hush(450);
+  flushSync(() => set({ ...CALM, phase: 'breaking' }));
+  if (isStill() || !button) return;
+  const { left, top, width, height } = button.getBoundingClientRect();
+  try {
+    drop(START, button, { x: left + width / 2, y: top + height });
+    button.style.visibility = 'hidden';
+  } catch {
+    sweep();
+  }
+}
+
+/** The button is there again. It may have been drawn anew with the part that it's in. */
+function showStarter() {
+  if (!starter?.isConnected) starter = document.querySelector<HTMLElement>('.break-it');
+  starter?.style.removeProperty('visibility');
 }
 
 /** Puts back what is down, and measures it. What never failed is left alone. */
 export function comeBack() {
   window.clearTimeout(timer);
-  const broke = day.down.length;
   if (day.phase !== 'breaking') return;
+  const broke = day.down.length;
   if (!broke) return leave();
+  const last = day.down.at(-1)!;
   const start = performance.now();
-  flushSync(() => set({ broken: [], down: [], home: 'intro' }));
+  flushSync(() => set({ broken: [], down: [], home: 'intro', rest: false }));
   const ms = performance.now() - start;
-  window.scrollTo({ top: 0, behavior: 'auto' });
-  set({ phase: 'back', last: { broke, ms } });
+  flushSync(() => set({ phase: 'back', last: { broke, ms } }));
+  hush(700);
+  // Back to where it started, or to the part that fell last if that would be out of sight.
+  window.scrollTo({ top: place, behavior: 'auto' });
+  const box = find(last)?.getBoundingClientRect();
+  if (broke < total && box && (box.bottom < 120 || box.top > window.innerHeight - 260)) {
+    window.scrollBy({ top: box.top - 100, behavior: 'auto' });
+  }
+  showStarter();
   if (isStill()) sweep();
-  else putBack(find);
+  else putBack((id) => (id === START ? starter : find(id)));
 }
 
 export function leave() {
   window.clearTimeout(timer);
   sweep();
-  if (day.phase !== 'off') set(CALM);
+  if (day.phase === 'off') return;
+  set(CALM);
+  showStarter();
+  // The keyboard goes back to where it came from.
+  starter?.focus({ preventScroll: true });
 }

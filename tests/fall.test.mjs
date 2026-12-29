@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runnerImport } from 'vite';
 
-const { fall, fold, HIGHEST, newHeap } = (
+const { fall, fold, highest, newHeap } = (
   await runnerImport('./src/lib/fall.ts', { configFile: false })
 ).module;
 
@@ -46,8 +46,8 @@ for (const [width, height] of [
       steps.slice(1).forEach(({ at }, n) => assert.ok(at >= steps[n].at));
       assert.ok(end.at < 1.8, `it takes ${end.at} s`);
       assert.ok(end.y + thick / 2 <= heap.floor + 0.01);
-      assert.ok(end.y - thick / 2 >= heap.floor - HIGHEST - thick);
+      assert.ok(end.y - thick / 2 >= heap.floor - highest(width) - thick);
     }
-    assert.ok(Math.max(...heap.tops) <= HIGHEST);
+    assert.ok(Math.max(...heap.tops) <= highest(width));
   });
 }

@@ -26,7 +26,7 @@ export interface Heap {
 const GRAVITY = 2600;
 const STRIP = 12;
 /** It never gets so high that it covers what is still up. */
-export const HIGHEST = 120;
+export const highest = (width: number) => (width < 640 ? 64 : 120);
 
 export const newHeap = (width: number, floor: number): Heap => ({
   width,
@@ -75,9 +75,10 @@ export function fall(box: Box, hit: Point, heap: Heap, random: () => number = Ma
     .map((_, i) => i)
     .filter((i) => (i + 1) * STRIP > guess - long / 2 && i * STRIP < guess + long / 2);
   // It sinks in between whatever sticks out.
+  const most = highest(heap.width);
   const under = strips.reduce((sum, i) => sum + heap.tops[i], 0) / (strips.length || 1);
-  for (const i of strips) heap.tops[i] = Math.min(HIGHEST, under + thick * 0.55);
-  const lies = heap.floor - Math.min(under, HIGHEST - thick * 0.5) - thick / 2;
+  for (const i of strips) heap.tops[i] = Math.min(most, under + thick * 0.55);
+  const lies = heap.floor - Math.min(under, most - thick * 0.5) - thick / 2;
   const time = timeTo(lies);
 
   const wait = Math.min(0.22, far / 4200);

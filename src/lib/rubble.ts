@@ -11,7 +11,8 @@ interface Piece {
   box: Box;
   /** From the corner of its part. */
   inPart: Point;
-  end: Step;
+  /** How tall the window was. Its bottom is where everything is counted from. */
+  tall: number;
 }
 interface Fallen {
   id: string;
@@ -21,6 +22,8 @@ interface Fallen {
 let layer: HTMLElement | null = null;
 let heap: Heap | null = null;
 let fallen: Fallen[] = [];
+/** What is on its way back, so that it can be called off. */
+let returning: { pile: HTMLElement; running: Animation[] } | null = null;
 
 /** Not every browser has it, and without it things are simply where they belong. */
 export const animate = (
@@ -202,6 +205,7 @@ function piecesOf(part: HTMLElement, room: number): [Box, HTMLElement][] {
     if (!inView(node.getBoundingClientRect()) && getComputedStyle(node).display !== 'contents') {
       return;
     }
+    if (getComputedStyle(node).visibility === 'hidden') return;
     if (node instanceof HTMLImageElement) found.push(...tilesOf(node));
     else if (node.matches(WHOLE)) found.push(wholeOf(node));
     else node.childNodes.forEach(walk);
@@ -220,6 +224,10 @@ function piecesOf(part: HTMLElement, room: number): [Box, HTMLElement][] {
 const transformTo = ({ x, y, turn }: Step, { left, top, width, height }: Box) =>
   `translate(${(x - left - width / 2).toFixed(1)}px, ${(y - top - height / 2).toFixed(1)}px) rotate(${turn.toFixed(1)}deg)`;
 
+/** Where the part's own words start, below the email button if it holds that. */
+const cornerOf = (part: HTMLElement) =>
+  (part.querySelector(':scope > .part__in') ?? part).getBoundingClientRect();
+
 /** The part itself is about to go. What can be seen of it falls. */
 export function drop(id: string, part: HTMLElement, hit: Point) {
   if (!layer) {
@@ -230,7 +238,8 @@ export function drop(id: string, part: HTMLElement, hit: Point) {
     heap = newHeap(document.documentElement.clientWidth, barTop() + 6);
   }
   const used = fallen.reduce((sum, { pieces }) => sum + pieces.length, 0);
-  const corner = part.getBoundingClientRect();
+  heap!.floor = barTop() + 6;
+  const corner = cornerOf(part);
   const made = piecesOf(part, Math.min(EACH, Math.max(10, ALL - used)));
   layer.append(...made.map(([, el]) => el));
   const pieces = made.map(([box, el]): Piece => {
@@ -238,8 +247,11 @@ export function drop(id: string, part: HTMLElement, hit: Point) {
     const end = way.at(-1)!;
     animate(
       el,
-      way.map((step) => ({ transform: transformTo(step, box), offset: step.at / end.at })),
-      // Until its turn comes it hangs on where it was.
+      [
+        // Until its turn comes it hangs on where it was.
+        { transform: transformTo(way[0], box), offset: 0 },
+        ...way.map((step) => ({ transform: transformTo(step, box), offset: step.at / end.at })),
+      ],
       { duration: end.at * 1000, fill: 'backwards' }
     );
     // And from there on it simply lies where it fell.
@@ -247,7 +259,7 @@ export function drop(id: string, part: HTMLElement, hit: Point) {
     return {
       el,
       box,
-      end,
+      tall: window.innerHeight,
       inPart: { x: box.left - corner.left, y: box.top - corner.top },
     };
   });
@@ -257,13 +269,18 @@ export function drop(id: string, part: HTMLElement, hit: Point) {
 /** Everything flies back to its place, and the real thing is there when it lands. */
 export function putBack(find: (id: string) => HTMLElement | null) {
   const pile = layer;
+  const running: Animation[] = [];
+  const go = (...args: Parameters<typeof animate>) => {
+    const one = animate(...args);
+    if (one) running.push(one);
+  };
   let longest = 0;
   fallen.forEach(({ id, pieces }, nth) => {
     const part = find(id);
     if (!part || pieces.length === 0) return;
-    const corner = part.getBoundingClientRect();
+    const corner = cornerOf(part);
     const wait = nth * 90;
-    pieces.forEach(({ el, box, end, inPart }) => {
+    pieces.forEach(({ el, box, inPart, tall }) => {
       const home = {
         left: corner.left + inPart.x,
         top: corner.top + inPart.y,
@@ -273,28 +290,27 @@ export function putBack(find: (id: string) => HTMLElement | null) {
       const delay = wait + Math.random() * 160;
       const there = {
         x: home.left + box.width / 2,
-        y: home.top + box.height / 2,
+        y: home.top + box.height / 2 + tall - window.innerHeight,
         turn: 0,
         at: 0,
       };
+      // It may still be falling.
+      const now = getComputedStyle(el).transform;
       el.getAnimations?.().forEach((one) => one.cancel());
-      animate(
+      go(
         el,
         inView(home)
           ? [
-              { transform: transformTo(end, box) },
+              { transform: now },
               { transform: transformTo(there, box), opacity: 1, offset: 0.9 },
               { transform: transformTo(there, box), opacity: 0 },
             ]
-          : [
-              { transform: transformTo(end, box) },
-              { transform: transformTo(end, box), opacity: 0 },
-            ],
+          : [{ transform: now }, { transform: now, opacity: 0 }],
         { duration: BACK, delay, fill: 'both', easing: 'cubic-bezier(0.3, 0, 0.1, 1)' }
       );
       longest = Math.max(longest, delay + BACK);
     });
-    animate(part, [{ opacity: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }], {
+    go(part, [{ opacity: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }], {
       duration: BACK + 160,
       delay: wait,
       fill: 'backwards',
@@ -303,11 +319,18 @@ export function putBack(find: (id: string) => HTMLElement | null) {
   layer = null;
   heap = null;
   fallen = [];
-  window.setTimeout(() => pile?.remove(), longest + 60);
+  returning = pile && { pile, running };
+  window.setTimeout(() => {
+    pile?.remove();
+    if (returning?.pile === pile) returning = null;
+  }, longest + 60);
 }
 
 /** Gone at once, for when nothing should move. */
 export function sweep() {
+  returning?.running.forEach((one) => one.cancel());
+  returning?.pile.remove();
+  returning = null;
   layer?.remove();
   layer = null;
   heap = null;

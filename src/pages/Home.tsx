@@ -21,55 +21,75 @@ import {
   leading,
   LINKEDIN,
   personSchema,
-  tools,
 } from '../data/site';
 import { getPost, tidy, topicOf } from '../lib/posts';
 import type { PostMeta } from '../types/blog';
 
+const Photo = () => (
+  <img
+    src={portrait}
+    width={136}
+    height={136}
+    alt="Utsab Pant"
+    // React 18 passes this one through only in lower case.
+    {...{ fetchpriority: 'high' }}
+  />
+);
+
+const Words = () => (
+  <>
+    <div className="intro__name">
+      <h1>Utsab Pant</h1>
+      <p className="intro__role">Leader, engineer, architect</p>
+    </div>
+    <p className="intro__claim">{claims.top.claim}</p>
+    <p className="intro__more">{claims.top.more}</p>
+    <div className="actions">
+      <a className="button" href={`mailto:${EMAIL}`} data-life="">
+        Email me
+      </a>
+      <BreakButton>Break this page</BreakButton>
+      <span>
+        <a href={LINKEDIN}>LinkedIn</a>
+        <a href={GITHUB}>GitHub</a>
+      </span>
+    </div>
+    <p className="intro__dare">
+      I care most about what happens when one part fails. Go on, break one.
+    </p>
+    <p className="intro__facts">
+      12+ years in software. AWS Certified Solutions Architect and Certified Scrum Product Owner.
+    </p>
+  </>
+);
+
+const Career = () => (
+  <>
+    <h2 className="sr-only">Career</h2>
+    <ol>
+      {career.map(({ title, text }) => (
+        <li key={title}>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
+  </>
+);
+
+/** What is drawn inside a part has to be a component of its own, or its mistakes are the page's. */
 function Intro() {
   return (
     <section className="intro" id="about">
       <div className="wrap intro__top">
         <Part id="photo" className="intro__photo">
-          <img
-            src={portrait}
-            width={136}
-            height={136}
-            alt="Utsab Pant"
-            // React 18 passes this one through only in lower case.
-            {...{ fetchpriority: 'high' }}
-          />
+          <Photo />
         </Part>
         <Part id="intro" className="intro__words">
-          <div className="intro__name">
-            <h1>Utsab Pant</h1>
-            <p className="intro__role">Leader, engineer, architect</p>
-          </div>
-          <p className="intro__claim">{claims.top.claim}</p>
-          <p className="intro__more">{claims.top.more}</p>
-          <div className="actions">
-            <a className="button" href={`mailto:${EMAIL}`} data-life="">
-              Email me
-            </a>
-            <BreakButton>Break this page</BreakButton>
-            <a href={LINKEDIN}>LinkedIn</a>
-            <a href={GITHUB}>GitHub</a>
-          </div>
-          <p className="intro__facts">
-            12+ years in software. AWS Certified Solutions Architect and Certified Scrum Product
-            Owner.
-          </p>
+          <Words />
         </Part>
         <Part id="career" className="career">
-          <h2 className="sr-only">Career</h2>
-          <ol>
-            {career.map(({ title, text }) => (
-              <li key={title}>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </li>
-            ))}
-          </ol>
+          <Career />
         </Part>
       </div>
     </section>
@@ -124,11 +144,6 @@ function Build() {
         </ul>
         <PayTeaser />
       </div>
-      <p className="build__day">
-        I care most about what happens when one part fails. This page is built that way too.{' '}
-        <BreakButton plain>Break it and see</BreakButton>
-      </p>
-      <p className="meta">{tools}</p>
     </section>
   );
 }
@@ -182,11 +197,11 @@ export default function Home() {
       <SEO path="/" image="/social-home.png" schema={personSchema} />
       <Gone />
       <Intro />
-      <Part id="apps">
-        <Open />
-      </Part>
       <Part id="lead">
         <Lead />
+      </Part>
+      <Part id="apps">
+        <Open />
       </Part>
       <Part id="build">
         <Build />

@@ -135,7 +135,7 @@ export const learning: OpenProject = {
   live: `${SITE_URL}/interactive-learning/`,
   kind: 'Interactive learning for kids',
   verb: 'Start learning',
-  text: 'Reading, math and games for kindergarten and 2nd grade, read aloud, and as hard as each child is ready for.',
+  text: 'Reading, math and games for kindergarten and 2nd grade, read aloud. It adjusts to each child.',
   built:
     'It makes up its questions as you go. Tests make over 180,000 of them and work out every answer a second way.',
   stack: ['JavaScript', 'No dependencies'],

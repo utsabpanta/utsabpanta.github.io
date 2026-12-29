@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { stepIn, type Place } from '../data/calls';
 
 /** From far off to close to the work. */
@@ -14,10 +13,7 @@ export default function Moments() {
     <div className="moments">
       <header>
         <h3>What I do when…</h3>
-        <p>
-          Sometimes I step back, sometimes I coach, and sometimes I join in.{' '}
-          <Link to="/blog/technically-sharp-engineering-manager">Why I stay technical</Link>
-        </p>
+        <p>Sometimes I step back, sometimes I coach, and sometimes I join in.</p>
       </header>
       <dl>
         {stepIn.map(({ label, place, lead, reason }) => (
