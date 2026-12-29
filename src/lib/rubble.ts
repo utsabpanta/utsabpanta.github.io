@@ -146,9 +146,13 @@ function wholeOf(source: Element): [Box, HTMLElement] {
     el.style.boxShadow = look.boxShadow;
     el.style.lineHeight = `${box.height - 2 * parseFloat(look.borderTopWidth || '0')}px`;
   }
-  // Under the pointer it shows its other color, which is painted on as a picture.
-  const fill = source.matches('.button:hover') && look.getPropertyValue('--fill');
-  el.style.background = fill || paperOf(source);
+  // Under the pointer it is still changing to its other colors, so it takes both of them now.
+  if (source.matches('.button:hover')) {
+    el.style.background = look.getPropertyValue('--fill');
+    el.style.color = look.getPropertyValue('--on-fill');
+  } else {
+    el.style.background = paperOf(source);
+  }
   return [box, el];
 }
 

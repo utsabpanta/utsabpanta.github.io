@@ -922,6 +922,7 @@ body:has(.part__hit) {
 .career .lifeline {
   margin: 0;
   padding: 0 0 1.25rem;
+  background: none;
 }
 .breakbar {
   position: fixed;
