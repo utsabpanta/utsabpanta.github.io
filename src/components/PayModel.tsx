@@ -9,11 +9,11 @@ import {
   lessonOf,
   offer,
   outcomeOf,
-  safe,
   say,
   type Outcome,
 } from '../data/pay';
 import { GITHUB, SITE_URL } from '../data/site';
+import { addressOf, limitsOf, readAddress, type Test } from '../lib/address';
 import { keptHere, useBeforePaint, useKept } from '../lib/kept';
 import {
   check,
@@ -25,33 +25,35 @@ import {
   type Design,
   type Limits,
   type Move,
+  type State,
 } from '../lib/payments';
 import { usePlayer } from '../lib/player';
-import { decode, encode, finish, replay } from '../lib/runs';
+import { finish, isBadLuck, lastChance, replay } from '../lib/runs';
 import CopyButton from './CopyButton';
 import PayPicture from './PayPicture';
 import WayMap from './WayMap';
 
 const PATTERN = `${GITHUB}/aws-system-design/blob/main/docs/02-patterns/idempotency.md`;
 const MODEL = `${GITHUB}/utsabpanta.github.io/blob/main/src/lib/payments.ts`;
-/** The design, whether both servers may die, and perhaps a run. */
-const ADDRESS = /^#pay-([01]{4})(x2)?(?:-(\d{1,16}))?$/;
 /** Once someone has seen a run at full length, the next ones are quicker. */
 const FASTER = 1.7;
 
 type Goal = 'twice' | 'stuck' | 'saved';
 const goalOf = ({ twice, stuck }: Answer): Goal => (twice ? 'twice' : stuck ? 'stuck' : 'saved');
 
-interface Setup {
-  code: string;
-  crashes: number;
+interface Setup extends Test {
   /** The visitor has had their go, and the design is theirs to change. */
   open: boolean;
+  /** The attack so far, or the one that every design has to stand up to, as an address. */
+  attack: string;
 }
-const BEFORE: Setup = { code: FIRST, crashes: 1, open: false };
+const BEFORE: Setup = { code: FIRST, crashes: 1, forgets: 0, open: false, attack: '' };
 const isSetup = (kept: Setup) =>
-  codes.includes(kept?.code) && [1, 2].includes(kept.crashes) && typeof kept.open === 'boolean';
-const limitsOf = ({ crashes }: Setup): Limits => ({ presses: 2, crashes });
+  codes.includes(kept?.code) &&
+  [1, 2].includes(kept.crashes) &&
+  [0, 1].includes(kept.forgets) &&
+  typeof kept.open === 'boolean' &&
+  typeof kept.attack === 'string';
 
 interface Run {
   moves: Move[];
@@ -59,7 +61,9 @@ interface Run {
   /** The reader decides what happens next. */
   driving: boolean;
 }
-const NOTHING: Run = { moves: [], title: 'What happened', driving: true };
+const own = (moves: Move[]): Run => ({ moves, title: 'What happened', driving: true });
+
+const inMoves = (moves: Move[]) => `in ${moves.length} moves`;
 
 /** The run that says the most about a design. */
 function tellingRun(answer: Answer, goal = goalOf(answer)): Run {
@@ -69,9 +73,28 @@ function tellingRun(answer: Answer, goal = goalOf(answer)): Run {
     title:
       goal === 'saved'
         ? 'The closest call: a server dies right after it charges'
-        : `The shortest way there, in ${moves.length} moves`,
+        : `The shortest way to it, ${inMoves(moves)}`,
     driving: false,
   };
+}
+
+const endIn = (moves: Move[]): State => moves.at(-1)?.next ?? START;
+
+/** What a design has to answer to: the visitor's attack, or a better one if that doesn't work. */
+function answerTo(test: Test, attack: Move[]): Run {
+  const design = designOf(test.code);
+  const limits = limitsOf(test);
+  const answer = check(design, limits);
+  if (!attack.length) return tellingRun(answer);
+  const moves = finish(design, replay(design, attack, limits), limits);
+  if (isTwice(endIn(moves)) || isStuck(design, endIn(moves), limits)) {
+    return { moves, title: 'The same attack still works', driving: false };
+  }
+  if (!answer.twice && !answer.stuck) {
+    return { moves, title: 'The same attack on this design', driving: false };
+  }
+  const better = tellingRun(answer);
+  return { ...better, title: `That attack fails here. This one doesn’t, ${inMoves(better.moves)}` };
 }
 
 const outcomes: Record<Outcome, string> = {
@@ -84,21 +107,22 @@ const count = (n: number) => n.toLocaleString('en-US');
 
 /** What became of the customer, once there is nothing left to happen. */
 function endOf(design: Design, { moves, driving }: Run, answer: Answer, limits: Limits) {
-  const state = moves.at(-1)?.next ?? START;
+  const state = endIn(moves);
   if (isTwice(state)) {
     const least = answer.twice!.length;
     return {
       lead: 'They paid $250 for a $125 order.',
       text: !driving
-        ? `It takes ${least} moves, and there is no shorter way.`
+        ? ''
         : moves.length > least
           ? `It took you ${moves.length} moves. The shortest way takes ${least}.`
           : `You did it in ${least} moves, and there is no shorter way.`,
     };
   }
-  if (movesFrom(design, state, limits).length) return null;
-  if (isStuck(design, state, limits)) {
-    const told = moves.some(({ kind }) => kind === 'refuse');
+  if (movesFrom(design, state, limits).some(({ kind }) => kind !== 'forget' && kind !== 'crash'))
+    return null;
+  if (isStuck(design, state, { ...limits, forgets: state.forgets })) {
+    const told = state.servers.includes('refused');
     return {
       lead: 'They never get a real answer.',
       text: `${state.charges ? 'The card was charged' : 'Nothing was charged'}, and ${
@@ -106,13 +130,7 @@ function endOf(design: Design, { moves, driving }: Run, answer: Answer, limits: 
       }.`,
     };
   }
-  return {
-    lead: 'They paid once, and they know it.',
-    text:
-      answer.twice || answer.stuck
-        ? 'This design can go wrong, but not that way. Undo a move and try another.'
-        : `With this design, all ${count(answer.ways)} ways end like this.`,
-  };
+  return { lead: 'They paid once, and they know it.', text: '' };
 }
 
 /** The source of the checker itself, fetched when someone wants to read it. */
@@ -129,8 +147,9 @@ function Model() {
     <details className="pay__model" onToggle={load}>
       <summary>Read the model behind it</summary>
       <p>
-        It runs in your browser, and is tested on every deploy. The top of it says what it takes for
-        granted and what it leaves out, like declined cards. <a href={MODEL}>Open it on GitHub</a>
+        It runs in your browser, and is tested before every deploy. The top of it says what it takes
+        for granted and what it leaves out, like declined cards.{' '}
+        <a href={MODEL}>Open it on GitHub</a>
       </p>
       {source && (
         <pre tabIndex={0} role="group" aria-label="The model, in TypeScript">
@@ -141,15 +160,38 @@ function Model() {
   );
 }
 
+function Switch({
+  on,
+  name,
+  what,
+  onClick,
+}: {
+  on: boolean;
+  name: string;
+  what: string;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" role="switch" aria-checked={on} onClick={onClick}>
+      <i aria-hidden />
+      <span>
+        <strong>{name}</strong>
+        <span className="sr-only">. </span>
+        {what}
+      </span>
+    </button>
+  );
+}
+
 /**
  * A payment that may be sent twice. First the visitor tries to break it. Then the design is theirs
  * to change, and every way it can go is checked.
  */
 export default function PayModel() {
   const [setup, setSetup] = useKept('pay', BEFORE, isSetup);
-  const { code, crashes, open } = setup;
+  const { code, crashes, forgets, open } = setup;
   const design = useMemo(() => designOf(code), [code]);
-  const limits = useMemo(() => limitsOf({ code, crashes, open }), [code, crashes, open]);
+  const limits = useMemo(() => limitsOf({ code, crashes, forgets }), [code, crashes, forgets]);
   const { answer, time } = useMemo(() => {
     const start = performance.now();
     return { answer: check(design, limits), time: performance.now() - start };
@@ -158,19 +200,21 @@ export default function PayModel() {
   const [here, setHere] = useState(false);
   useEffect(() => setHere(true), []);
 
-  const [run, setRun] = useState(NOTHING);
-  /** The attack that the visitor made, or was shown. Every new design has to stand up to it. */
-  const [attack, setAttack] = useState<Move[] | null>(null);
+  const [run, setRun] = useState(() => own([]));
   const { moves, driving } = run;
-  const player = usePlayer(moves);
-  const { picture, moving, playing, held, shown, done, move, state, play, goTo } = player;
-  const speed = useRef(1);
+  const { picture, moving, playing, held, hold, shown, done, move, state, play, goTo } =
+    usePlayer(moves);
+  const seenOne = useRef(false);
 
+  /** Plays a run, from the first move that the reader hasn't just seen. */
   const start = useCallback(
-    (next: Run) => {
+    (next: Run, before: Move[] = []) => {
+      const changed = next.moves.findIndex(
+        ({ kind, who }, i) => before[i]?.kind !== kind || before[i].who !== who
+      );
       setRun(next);
-      play(0, next.moves.length, speed.current);
-      speed.current = FASTER;
+      play(Math.max(0, changed), next.moves.length, seenOne.current ? FASTER : 1);
+      seenOne.current = true;
     },
     [play]
   );
@@ -182,19 +226,19 @@ export default function PayModel() {
       settled.current = next;
       setSetup(next);
       // An address that names a design goes on naming the one on screen.
-      if (!ADDRESS.test(window.location.hash)) return;
-      const hash = `#pay-${next.code}${next.crashes > 1 ? 'x2' : ''}`;
-      window.history.replaceState(window.history.state, '', hash);
+      if (!readAddress(window.location.hash)) return;
+      window.history.replaceState(window.history.state, '', addressOf(next));
     },
     [setSetup]
   );
-  useEffect(() => {
+  useBeforePaint(() => {
     if (setup === settled.current) return;
     settled.current = setup;
-    const next = setup.open ? tellingRun(answer) : NOTHING;
+    const before = readAddress(setup.attack)?.moves ?? [];
+    const next = setup.open ? answerTo(setup, before) : own(before);
     setRun(next);
     goTo(next.moves.length);
-  }, [answer, goTo, setup]);
+  }, [goTo, setup]);
 
   // An address such as /#pay-1011 opens that design. Coming back, the last one chosen wins.
   const { hash, key } = useLocation();
@@ -202,105 +246,110 @@ export default function PayModel() {
   useBeforePaint(() => {
     const cameBack = !arrived.current && keptHere('pay') !== undefined;
     arrived.current = true;
-    const [, asked, both, digits] = hash.match(ADDRESS) ?? [];
+    const asked = readAddress(hash);
     if (!asked || cameBack) return;
-    const next = { code: asked, crashes: both ? 2 : 1, open: true };
+    const attack = asked.moves.length ? addressOf(asked.test, asked.moves) : '';
+    const next = { ...asked.test, open: true, attack };
     settled.current = next;
     setSetup(next);
-    const sent = digits && decode(designOf(asked), digits, limitsOf(next));
+    const telling = tellingRun(check(designOf(next.code), limitsOf(next)));
     start(
-      sent
-        ? { moves: sent, title: 'The run that someone sent you', driving: false }
-        : tellingRun(check(designOf(asked), limitsOf(next)))
+      attack
+        ? {
+            moves: asked.moves,
+            title: `Someone sent you this run of ${asked.moves.length} moves`,
+            driving: false,
+          }
+        : asked.broken
+          ? { ...telling, title: 'That link was damaged, so this is the shortest way to it' }
+          : telling
     );
   }, [hash, key, setSetup, start]);
 
-  /** Another design, and the same bad luck. */
-  const change = (next: Setup) => {
-    const to = designOf(next.code);
+  /** The design or the test has changed, and it has to answer for it. */
+  const change = (part: Partial<Test>) => {
+    const next = { ...setup, ...part };
     settle(next);
     if (driving) {
-      const same = replay(to, moves, limitsOf(next));
+      const same = replay(designOf(next.code), moves, limitsOf(next));
       setRun({ ...run, moves: same });
       goTo(same.length);
-    } else if (attack) {
-      start({
-        moves: finish(to, replay(to, attack, limitsOf(next)), limitsOf(next)),
-        title: 'The same attack on this design',
-        driving: false,
-      });
-    } else start(tellingRun(check(to, limitsOf(next))));
+    } else start(answerTo(next, readAddress(next.attack)?.moves ?? []), moves);
   };
   const watch = (goal: Goal) => {
     start(tellingRun(answer, goal));
     // On a phone the picture is further down.
     picture.current?.scrollIntoView({ block: 'nearest', behavior: moving ? 'smooth' : 'auto' });
   };
-  const takeOver = () => {
-    setRun(NOTHING);
-    goTo(0);
-  };
-  const firstDecision = useRef<HTMLButtonElement>(null);
+
+  const title = useRef<HTMLHeadingElement>(null);
   const toTheDesign = () => {
-    if (moves.length) setAttack(moves);
-    settle({ ...setup, open: true });
+    settle({ ...setup, open: true, attack: addressOf(setup, moves) });
     setRun({ ...run, title: driving ? 'Your attack' : run.title, driving: false });
   };
-  // The button that opened it is gone, so the keyboard goes on to what it opened.
+  // Most of what was here is gone, so the keyboard goes back to where it starts.
   const wasOpen = useRef(open);
   useEffect(() => {
     if (open && !wasOpen.current && document.activeElement === document.body) {
-      firstDecision.current?.focus({ preventScroll: true });
+      title.current?.focus();
     }
     wasOpen.current = open;
   }, [open]);
 
+  /** The reader's own moves. Before the design opens, they are kept as the attack. */
+  const drive = (next: Move[]) => {
+    setRun({ ...run, ...own(next) });
+    if (!open) settle({ ...setup, attack: next.length ? addressOf(setup, next) : '' });
+  };
   const choices = useRef<HTMLDivElement>(null);
+  const pressed = useRef(false);
   const pick = (next: Move) => {
     const list = [...moves, next];
-    setRun({ ...run, moves: list });
+    drive(list);
     play(list.length - 1, list.length, 1.3);
   };
   /** Back to an earlier point, to go on from there. */
   const backTo = (to: number) => {
-    setRun({ ...run, moves: moves.slice(0, to) });
+    drive(moves.slice(0, to));
     goTo(to);
   };
-  // Every move brings new choices, and the button that was pressed may be gone.
-  const pressed = useRef(false);
-  useEffect(() => {
-    if (!pressed.current) return;
-    pressed.current = false;
-    if (document.activeElement === document.body) {
-      choices.current?.querySelector('button')?.focus({ preventScroll: true });
-    }
-  }, [run]);
 
-  const end = done && moves.length > 0 && (driving || !open) && endOf(design, run, answer, limits);
-  const won = end && isTwice(state);
+  const last = endIn(moves);
+  const over = isTwice(last);
+  const end = done && moves.length > 0 && endOf(design, run, answer, limits);
+  const won = !!end && over;
+  const chance = useMemo(
+    () => (driving && !over ? lastChance(design, moves, limits) : moves.length),
+    [design, driving, limits, moves, over]
+  );
+  // Every move brings new choices, and the button that was pressed may be gone.
+  useEffect(() => {
+    const next = choices.current?.querySelector('button');
+    if (!pressed.current || !next) return;
+    pressed.current = false;
+    if (document.activeElement === document.body) next.focus({ preventScroll: true });
+  }, [run, won, open]);
+
   const stuck = done && isStuck(design, state, limits);
   const verdicts = [
     { goal: 'twice', name: 'Charged twice', ways: answer.waysTwice },
     { goal: 'stuck', name: 'Left with no answer', ways: answer.waysStuck },
   ] as const;
-  const third = useMemo(
-    () => (crashes > 1 ? count(check(design, { presses: 3, crashes }).ways) : undefined),
-    [crashes, design]
-  );
-  const lesson = lessonOf(design, third);
+  const wrong = answer.waysTwice || answer.waysStuck;
+  const lesson = useMemo(() => {
+    const third = check(design, { presses: 3, crashes: 2, forgets: 0 }).ways;
+    return lessonOf(design, limits, count(third));
+  }, [design, limits]);
   const outcomesNow = useMemo(
     () =>
       codes.map((item): Outcome => {
-        if (crashes === 1) return outcomeOf(item);
+        if (crashes === 1 && !forgets) return outcomeOf(item);
         const { twice, stuck: waits } = check(designOf(item), limits);
         return twice ? 'twice' : waits ? 'waits' : 'safe';
       }),
-    [crashes, limits]
+    [crashes, forgets, limits]
   );
-  const link = () =>
-    `${SITE_URL}/#pay-${code}${crashes > 1 ? 'x2' : ''}${
-      moves.length ? `-${encode(design, moves, limits)}` : ''
-    }`;
+  const safeNow = outcomesNow.filter((outcome) => outcome === 'safe').length;
 
   const amount = (
     <p className={isTwice(state) ? 'pay__amount is-fault' : 'pay__amount'}>
@@ -309,59 +358,105 @@ export default function PayModel() {
     </p>
   );
   const copy = (
-    <CopyButton className="text-button" text={link} otherwise="Your browser didn’t allow it.">
-      {driving && won ? 'Copy a link to this double charge' : 'Copy a link to this run'}
+    <CopyButton
+      className="text-button"
+      text={() => `${SITE_URL}/${addressOf(setup, moves)}`}
+      otherwise="Your browser didn’t allow it."
+    >
+      {won ? 'Copy a link to this double charge' : 'Copy a link to this run'}
     </CopyButton>
   );
-  const offers = (driving || !open) && (
+
+  const possible = driving && !over ? movesFrom(design, last, limits) : [];
+  // Whether the processor forgets makes no difference once everyone is done.
+  const options = possible.some(({ kind }) => kind !== 'forget') ? possible : [];
+  const groups = [
+    { name: 'Let it work', options: options.filter((option) => !isBadLuck(option)) },
+    { name: 'Bad luck', options: options.filter(isBadLuck) },
+  ].filter((group) => group.options.length > 0);
+
+  const ending = (
+    <div role="status">
+      {end ? (
+        <p className="pay__end">
+          <strong>{end.lead}</strong> {end.text}
+          {driving &&
+            !over &&
+            chance > 0 &&
+            chance < moves.length &&
+            ' This order was safe, but another isn’t.'}
+        </p>
+      ) : (
+        <p className="sr-only">{driving && moves.length > 0 && say(moves.at(-1)!)}</p>
+      )}
+    </div>
+  );
+  const offers = (
     <div
       className="offers"
       ref={choices}
       role="group"
       aria-label="What happens next"
       onClickCapture={(event) => {
-        // A double click is meant for the first button only, not for the one that takes its place.
-        if (event.detail > 1) event.stopPropagation();
-        else pressed.current = true;
+        pressed.current = true;
+        // A double click is meant for the first button, not for the one that takes its place.
+        const undo = event.target instanceof Element && event.target.closest('.is-back');
+        if (event.detail > 1 && !undo) event.stopPropagation();
       }}
     >
-      <div role="status">
-        {end ? (
-          <p>
-            <strong>{end.lead}</strong> {end.text}
-          </p>
-        ) : (
-          <p className="sr-only">{driving && moves.length > 0 && say(moves.at(-1)!)}</p>
-        )}
-      </div>
+      {moves.length === 0 && options.length > 0 ? (
+        <button type="button" className="button button--next" onClick={() => pick(options[0])}>
+          {offer(options[0])}
+        </button>
+      ) : (
+        groups.map(({ name, options: list }) => (
+          <div key={name} role="group" aria-label={name}>
+            <p aria-hidden>{name}</p>
+            {list.map((next) => (
+              <button key={next.kind + next.who} type="button" onClick={() => pick(next)}>
+                {offer(next)}
+              </button>
+            ))}
+          </div>
+        ))
+      )}
       {won && !open && (
         <button type="button" className="button button--next" onClick={toTheDesign}>
-          Now fix the design
+          Now make it impossible
         </button>
       )}
-      {driving &&
-        !won &&
-        movesFrom(design, moves.at(-1)?.next ?? START, limits).map((next) => (
-          <button
-            key={next.kind === 'crash' || next.kind === 'press' ? next.kind + next.who : next.who}
-            type="button"
-            className={moves.length === 0 ? 'button button--next' : undefined}
-            onClick={() => pick(next)}
-          >
-            {offer(next)}
-          </button>
-        ))}
-      {driving && moves.length > 0 && (
+      {!open && !driving && !playing && !end && (
+        <button
+          type="button"
+          className="button button--next"
+          onClick={() => play(shown, moves.length)}
+        >
+          Go on
+        </button>
+      )}
+      {driving && !over && chance > 0 && chance < moves.length && (
+        <button type="button" onClick={() => backTo(chance)}>
+          Back to where it can still go wrong
+        </button>
+      )}
+      {driving && moves.length > 0 && (!over || won) && (
         <button type="button" className="is-back" onClick={() => backTo(moves.length - 1)}>
           Undo
         </button>
       )}
-      {!driving && done && (
-        <button type="button" className="is-back" onClick={takeOver}>
+      {!open && !driving && !playing && (
+        <button
+          type="button"
+          className="is-back"
+          onClick={() => {
+            drive([]);
+            goTo(0);
+          }}
+        >
           Try it yourself
         </button>
       )}
-      {won && copy}
+      {won && !open && copy}
     </div>
   );
 
@@ -369,41 +464,200 @@ export default function PayModel() {
     <section className="pay" id="pay" aria-labelledby="pay-title">
       <div className="wrap">
         <header className="pay__head">
-          <h2 id="pay-title">Try to charge this customer twice.</h2>
+          <h2 id="pay-title" ref={title} tabIndex={-1}>
+            {open ? 'Now make it impossible.' : 'Try to charge this customer twice.'}
+          </h2>
           <p>
             {open
-              ? 'Now you’re the engineer. Change the design, and this page checks every way it could go.'
+              ? 'The customer has $125 to pay, and presses again when no answer comes. Change the design, and this page checks every way it could go.'
               : 'You’re the bad luck. The customer gets no answer and presses again. Servers are slow, and one of them may die.'}
           </p>
         </header>
+        <noscript>
+          <p>
+            Trying it needs JavaScript. In short, it takes six moves:{' '}
+            {check(designOf(FIRST)).twice!.map(say).join(' ')}
+          </p>
+        </noscript>
 
-        <div className="pay__desk">
-          {open ? (
+        {open && (
+          <div className="pay__desk">
+            <div className="pay__ways">
+              <h3>
+                {wrong
+                  ? `${count(wrong)} of the ${count(answer.ways)} ways ${
+                      answer.waysTwice ? 'charge them twice.' : 'leave them waiting.'
+                    }`
+                  : `All ${count(answer.ways)} ways end with one charge and an answer.`}
+              </h3>
+              <WayMap design={design} limits={limits} moves={moves} shown={shown} />
+              <ul className="key" aria-hidden>
+                <li className="is-fine">One charge and an answer</li>
+                <li className="is-twice">Charged twice</li>
+                <li className="is-waits">No answer</li>
+              </ul>
+              <p className="meta">
+                Each line is one thing happening, and each path from left to right is one way it can
+                go. The white one is on screen below. These are ways, not odds.
+                {here && ` Checked just now, in ${time < 1 ? 'under 1' : Math.round(time)} ms.`}
+              </p>
+            </div>
             <div className="pay__design">
-              <h3 className="pay__key" id="pay-key">
+              <h3 id="pay-key">
                 A key is a ticket number for one payment. Four decisions about it:
               </h3>
               <div className="switches" role="group" aria-labelledby="pay-key">
-                {decisions.map(({ key: name, name: label, what }, i) => (
-                  <button
+                {decisions.map(({ key: name, name: label, what }) => (
+                  <Switch
                     key={name}
-                    type="button"
-                    role="switch"
-                    aria-checked={design[name]}
-                    ref={i === 0 ? firstDecision : undefined}
-                    onClick={() =>
-                      change({ ...setup, code: codeOf({ ...design, [name]: !design[name] }) })
-                    }
-                  >
-                    <i aria-hidden />
-                    <span>
-                      <strong>{label}</strong>
-                      <span className="sr-only">. </span>
-                      {what}
-                    </span>
-                  </button>
+                    on={design[name]}
+                    name={label}
+                    what={what}
+                    onClick={() => change({ code: codeOf({ ...design, [name]: !design[name] }) })}
+                  />
                 ))}
               </div>
+              <h3 id="pay-harder">Now make it harder:</h3>
+              <div className="switches" role="group" aria-labelledby="pay-harder">
+                <Switch
+                  on={crashes > 1}
+                  name="Both servers may die"
+                  what="And still only two presses"
+                  onClick={() => change({ crashes: crashes > 1 ? 1 : 2 })}
+                />
+                <Switch
+                  on={forgets > 0}
+                  name="The processor may forget"
+                  what="Real ones drop keys after a while"
+                  onClick={() => change({ forgets: forgets ? 0 : 1 })}
+                />
+              </div>
+              <p className="sr-only" role="status">
+                {verdicts
+                  .map(({ name, ways }) => `${name}: ${ways ? `${count(ways)} ways` : 'never'}.`)
+                  .join(' ')}{' '}
+                {lesson}
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className={open ? 'pay__desk pay__desk--open' : 'pay__desk'}>
+          <div className="pay__attack">
+            {amount}
+            {open ? (
+              <>
+                <div className="pay__buttons">
+                  {!driving && (
+                    <button
+                      type="button"
+                      className="button button--next"
+                      onClick={() => {
+                        const from = shown === moves.length ? 0 : shown;
+                        if (playing) hold(!held);
+                        else if (moving) play(from, moves.length, FASTER);
+                        else goTo(shown === moves.length ? 0 : shown + 1);
+                      }}
+                    >
+                      {playing && !held
+                        ? 'Pause'
+                        : shown < moves.length
+                          ? moving
+                            ? 'Play'
+                            : 'Next move'
+                          : moving
+                            ? 'Play it again'
+                            : 'Back to the start'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="button button--plain"
+                    onClick={() => {
+                      if (driving) return start(answerTo(setup, moves));
+                      drive([]);
+                      goTo(0);
+                    }}
+                  >
+                    {driving ? 'Stop driving' : 'Drive it yourself'}
+                  </button>
+                </div>
+                {ending}
+                {driving ? offers : <p className="pay__lesson">{lesson}</p>}
+              </>
+            ) : (
+              <>
+                {!end && (driving || playing) && (
+                  <h3>
+                    {playing && !driving
+                      ? 'Watch.'
+                      : moves.length
+                        ? 'What happens next?'
+                        : 'It starts with one press.'}
+                  </h3>
+                )}
+                {ending}
+                {offers}
+                <p className="pay__hint">
+                  {moves.length > 0 && !end && (
+                    <>
+                      The key is a ticket number for this payment, so that a second press can be
+                      recognized.{' '}
+                    </>
+                  )}
+                  {driving && !won && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => start(tellingRun(answer))}
+                    >
+                      Show me how
+                    </button>
+                  )}
+                </p>
+              </>
+            )}
+          </div>
+
+          <div className="pay__show">
+            <div className="pay__picture" ref={picture}>
+              <PayPicture design={design} state={state} move={move} stuck={stuck} />
+            </div>
+            {moves.length > 0 && (
+              <div className="pay__run">
+                <h3>{run.title}</h3>
+                <ol style={{ '--rows': Math.ceil(moves.length / 2) } as CSSProperties}>
+                  {moves.map((item, i) => {
+                    const now = move === item && shown > 0;
+                    const look = [
+                      i > shown || (i === shown && !playing) ? 'is-ahead' : '',
+                      now || (playing && i === shown) ? 'is-now' : '',
+                      item.kind === 'crash' ||
+                      item.kind === 'forget' ||
+                      (isTwice(item.next) && isTwice(state))
+                        ? 'is-fault'
+                        : '',
+                    ];
+                    return (
+                      <li key={i} className={look.join(' ')}>
+                        <button
+                          type="button"
+                          aria-current={now ? 'step' : undefined}
+                          onClick={() => (driving ? backTo(i + 1) : goTo(i + 1))}
+                        >
+                          {driving && <span className="sr-only">Go back to: </span>}
+                          {say(item)}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            )}
+          </div>
+
+          {open && (
+            <div className="pay__verdict">
               <dl className="verdict">
                 {verdicts.map(({ goal, name, ways }) => (
                   <div key={goal} className={ways ? 'is-possible' : undefined}>
@@ -423,187 +677,42 @@ export default function PayModel() {
                   </div>
                 ))}
               </dl>
-              <p className="pay__lesson">{lesson}</p>
-              <p className="sr-only" role="status">
-                {verdicts
-                  .map(({ name, ways }) => `${name}: ${ways ? `${count(ways)} ways` : 'never'}.`)
-                  .join(' ')}{' '}
-                {lesson}
-              </p>
-            </div>
-          ) : (
-            <div className="pay__attack">
-              {amount}
-              {!end && <h3>{moves.length ? 'What happens next?' : 'It starts with one press.'}</h3>}
-              {offers}
-              {driving && !won && (
-                <p className="pay__show-me">
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() => {
-                      setAttack(answer.twice);
-                      start(tellingRun(answer));
-                    }}
-                  >
-                    Show me how
-                  </button>
-                </p>
-              )}
+              <fieldset className="designs">
+                <legend>
+                  Of all {codes.length} designs,{' '}
+                  <strong>{safeNow ? `${safeNow} are safe` : 'none is safe'}</strong>
+                  {!safeNow && ' from that'}.
+                </legend>
+                <div>
+                  {codes.map((item, n) => (
+                    <label key={item} className={`is-${outcomesNow[n]}`}>
+                      <input
+                        type="radio"
+                        name="design"
+                        value={item}
+                        checked={item === code}
+                        onChange={() => change({ code: item })}
+                      />
+                      <i aria-hidden />
+                      <span className="sr-only">
+                        {decisions
+                          .filter((_, i) => item[i] === '1')
+                          .map(({ name }) => name)
+                          .join(', ') || 'Nothing switched on'}
+                        : {outcomes[outcomesNow[n]]}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <ul className="key" aria-hidden>
+                  <li className="is-fine">Safe</li>
+                  <li className="is-waits">Can leave them waiting</li>
+                  <li className="is-twice">Can charge twice</li>
+                </ul>
+              </fieldset>
             </div>
           )}
-
-          <div className="pay__show">
-            {open && (
-              <div className="pay__bar">
-                {amount}
-                <div className="pay__buttons">
-                  {!driving && (
-                    <button
-                      type="button"
-                      className="button button--next"
-                      onClick={() => {
-                        if (playing) player.hold(!held);
-                        else if (moving) play(shown === moves.length ? 0 : shown, moves.length);
-                        else goTo(shown === moves.length ? 0 : shown + 1);
-                      }}
-                    >
-                      {playing && !held
-                        ? 'Pause'
-                        : shown === moves.length
-                          ? moving
-                            ? 'Play it again'
-                            : 'Back to the start'
-                          : moving
-                            ? 'Play'
-                            : 'Next move'}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="button button--plain"
-                    onClick={() => (driving ? watch(goalOf(answer)) : takeOver())}
-                  >
-                    {driving ? 'Stop driving' : 'Drive it yourself'}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="pay__picture" ref={picture}>
-              <PayPicture design={design} state={state} move={move} stuck={stuck} />
-            </div>
-
-            <div className="pay__run">
-              {open && driving && <h3>You’re the bad luck again. What happens next?</h3>}
-              {open && offers}
-              {moves.length > 0 && <h3>{run.title}</h3>}
-              <ol style={{ '--rows': Math.ceil(moves.length / 2) } as CSSProperties}>
-                {moves.map((item, i) => {
-                  const now = move === item && shown > 0;
-                  const look = [
-                    i > shown || (i === shown && !playing) ? 'is-ahead' : '',
-                    now || (playing && i === shown) ? 'is-now' : '',
-                    item.kind === 'crash' || (isTwice(item.next) && isTwice(state))
-                      ? 'is-fault'
-                      : '',
-                  ];
-                  return (
-                    <li key={i} className={look.join(' ')}>
-                      <button
-                        type="button"
-                        aria-current={now ? 'step' : undefined}
-                        onClick={() => (driving ? backTo(i + 1) : goTo(i + 1))}
-                      >
-                        {say(item)}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          </div>
         </div>
-
-        {open && (
-          <div className="pay__ways">
-            <div>
-              <h3>
-                {answer.waysTwice || answer.waysStuck
-                  ? `${count(answer.waysTwice || answer.waysStuck)} of the ${count(answer.ways)} ways ${
-                      answer.waysTwice ? 'charge them twice.' : 'leave them waiting.'
-                    }`
-                  : `All ${count(answer.ways)} ways end with one charge and an answer.`}
-              </h3>
-              <p>
-                Each square is a situation, and each line is something happening. Your run is lit.
-                {here && ` Checked just now, in ${time < 1 ? 'under 1' : Math.round(time)} ms.`}
-              </p>
-              <div className="switches">
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={crashes > 1}
-                  onClick={() => change({ ...setup, crashes: crashes > 1 ? 1 : 2 })}
-                >
-                  <i aria-hidden />
-                  <span>
-                    <strong>Let both servers die</strong>
-                    <span className="sr-only">. </span>
-                    Two crashes, and still only two presses
-                  </span>
-                </button>
-              </div>
-            </div>
-            <div className="pay__map">
-              <WayMap design={design} limits={limits} moves={moves} shown={shown} />
-              <ul className="key" aria-hidden>
-                <li className="is-fine">One charge and an answer</li>
-                <li className="is-twice">Charged twice</li>
-                <li className="is-stuck">No answer</li>
-              </ul>
-            </div>
-            <fieldset className="designs">
-              <legend>
-                {crashes === 1 ? (
-                  <>
-                    Of all {codes.length} designs, <strong>{safe.length} are safe</strong>.
-                  </>
-                ) : (
-                  <>
-                    Of all {codes.length} designs, <strong>none is safe</strong> from two crashes.
-                  </>
-                )}
-              </legend>
-              <div>
-                {codes.map((item, n) => (
-                  <label key={item} className={`is-${outcomesNow[n]}`}>
-                    <input
-                      type="radio"
-                      name="design"
-                      value={item}
-                      checked={item === code}
-                      onChange={() => change({ ...setup, code: item })}
-                    />
-                    <i aria-hidden />
-                    <span className="sr-only">
-                      {decisions
-                        .filter((_, i) => item[i] === '1')
-                        .map(({ name }) => name)
-                        .join(', ') || 'Nothing switched on'}
-                      : {outcomes[outcomesNow[n]]}
-                    </span>
-                  </label>
-                ))}
-              </div>
-              <ul className="key" aria-hidden>
-                <li className="is-safe">Safe</li>
-                <li className="is-waits">Can leave them waiting</li>
-                <li className="is-twice">Can charge twice</li>
-              </ul>
-            </fieldset>
-          </div>
-        )}
 
         <div className="pay__more">
           <div className="pay__links">

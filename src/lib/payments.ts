@@ -8,7 +8,8 @@
  *   told otherwise. Someone who gives up after one can be charged and never know.
  * - As many servers may die as it's told, one if it isn't, each at any moment. Nobody can tell a
  *   dead server from a slow one.
- * - The database keeps what it is given, and the processor never forgets a key.
+ * - The database keeps what it is given. So does the processor, unless it's told that it may forget
+ *   its keys once. Real ones do, after a day or so.
  *
  * What it leaves out: declined cards, a server that reports a failure that didn't happen, and a
  * customer who reloads the page and comes back with a new key. A real system has to face those too.
@@ -28,8 +29,10 @@ export interface Design {
 export interface Limits {
   presses: number;
   crashes: number;
+  /** How often the processor may forget every key it has seen. */
+  forgets: number;
 }
-export const LIMITS: Limits = { presses: 2, crashes: 1 };
+export const LIMITS: Limits = { presses: 2, crashes: 1, forgets: 0 };
 
 export type Phase =
   | 'idle'
@@ -56,6 +59,7 @@ export interface State {
   repeats: number;
   answered: boolean;
   crashes: number;
+  forgets: number;
 }
 
 export type Kind =
@@ -70,7 +74,8 @@ export type Kind =
   | 'repeat'
   | 'save'
   | 'answer'
-  | 'crash';
+  | 'crash'
+  | 'forget';
 
 export interface Move {
   kind: Kind;
@@ -87,6 +92,7 @@ export const startWith = ({ presses }: Limits): State => ({
   repeats: 0,
   answered: false,
   crashes: 0,
+  forgets: 0,
 });
 export const START = startWith(LIMITS);
 
@@ -141,6 +147,11 @@ export function movesFrom(design: Design, state: State, limits = LIMITS): Move[]
       add('crash', 'dead', { crashes: state.crashes + 1 });
     }
   });
+
+  if (state.known.includes(true) && state.forgets < limits.forgets) {
+    const next = { ...state, known: state.known.map(() => false), forgets: state.forgets + 1 };
+    moves.push({ kind: 'forget', who: 0, next });
+  }
   return moves;
 }
 

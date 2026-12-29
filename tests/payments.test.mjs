@@ -8,11 +8,14 @@ import { runnerImport } from 'vite';
 const load = async (file) => (await runnerImport(file, { configFile: false })).module;
 const { check, idOf, isStuck, isTwice, movesFrom, START, startWith } =
   await load('./src/lib/payments.ts');
-const { decode, encode, finish, mapOf, replay, spotId } = await load('./src/lib/runs.ts');
+const { decode, encode, finish, lastChance, mapOf, replay, spotId } =
+  await load('./src/lib/runs.ts');
+const { addressOf, readAddress } = await load('./src/lib/address.ts');
 const { codeOf, codes, designOf, lessonOf, outcomeOf } = await load('./src/data/pay.ts');
 
-const ONE = { presses: 2, crashes: 1 };
-const TWO = { presses: 2, crashes: 2 };
+const ONE = { presses: 2, crashes: 1, forgets: 0 };
+const TWO = { ...ONE, crashes: 2 };
+const FORGETFUL = { ...ONE, forgets: 1 };
 const on = [true, false];
 const designs = on.flatMap((browserKey) =>
   on.flatMap((claim) =>
@@ -34,8 +37,8 @@ function* histories(design, limits = ONE, state = startWith(limits), path = []) 
 }
 
 for (const design of designs) {
-  for (const limits of [ONE, TWO]) {
-    test(`${nameOf(design)}, ${limits.crashes} may die`, () => {
+  for (const limits of [ONE, TWO, FORGETFUL]) {
+    test(`${nameOf(design)}, ${limits.crashes} may die, ${limits.forgets} forgotten`, () => {
       const answer = check(design, limits);
       const all = [...histories(design, limits)];
       const twice = all.filter(({ state }) => isTwice(state));
@@ -105,7 +108,7 @@ test('what the page says about each design is what the checker finds', () => {
     const { twice, stuck, saved } = check(design);
     assert.equal(outcomeOf(code), twice ? 'twice' : stuck ? 'waits' : 'safe', code);
     assert.ok(twice || stuck || saved, `${code} has something to show`);
-    assert.equal(/^(still )?safe/i.test(lessonOf(design)), !twice && !stuck, code);
+    assert.equal(/^(still )?safe/i.test(lessonOf(design, ONE)), !twice && !stuck, code);
     if (twice || stuck) continue;
     for (const { state } of histories(design)) {
       assert.ok(state.answered && state.charges === 1, `${code} ends with one charge`);
@@ -119,10 +122,18 @@ test('two crashes beat every design, and a third press makes the same two safe a
     return !twice && !stuck;
   };
   assert.deepEqual(designs.filter(isSafe(TWO)), []);
+  assert.deepEqual(designs.filter(isSafe(FORGETFUL)), []);
   assert.deepEqual(
-    designs.filter(isSafe({ presses: 3, crashes: 2 })).map(codeOf),
+    designs.filter(isSafe({ ...TWO, presses: 3 })).map(codeOf),
     designs.filter(isSafe(ONE)).map(codeOf)
   );
+});
+
+test('without the claim, a paid order can be left as started, and with it, never', () => {
+  const left = (design) =>
+    [...histories(design)].filter(({ state }) => state.answered && state.entries[0] !== 'paid');
+  assert.equal(left(designOf('1111')).length, 0);
+  assert.ok(left(designOf('1011')).length > 0);
 });
 
 test('a run can be sent in an address, and tried on another design', () => {
@@ -141,4 +152,31 @@ test('a run can be sent in an address, and tried on another design', () => {
     }
   }
   assert.equal(decode(designOf('1111'), '0999', ONE), null);
+});
+
+test('an address says which design, how hard it is tested and which run', () => {
+  const moves = check(designOf('1101')).twice;
+  for (const crashes of [1, 2]) {
+    for (const forgets of [0, 1]) {
+      const hash = addressOf({ code: '1101', crashes, forgets }, moves);
+      const read = readAddress(`${hash}.`);
+      assert.deepEqual(read.test, { code: '1101', crashes, forgets });
+      assert.deepEqual(
+        read.moves.map(({ kind, who }) => [kind, who]),
+        moves.map(({ kind, who }) => [kind, who])
+      );
+    }
+  }
+  assert.equal(readAddress('#pay-1101-0999').broken, true);
+  assert.equal(readAddress('#try-alarmdrill'), null);
+});
+
+test('it is known where a run can still go wrong', () => {
+  const design = designOf('1101');
+  for (const { state, path } of histories(design)) {
+    const kept = lastChance(design, path, ONE);
+    if (isTwice(state)) assert.equal(kept, path.length);
+    else assert.ok(kept > 0 && kept < path.length);
+  }
+  assert.equal(lastChance(designOf('1111'), check(designOf('1111')).saved, ONE), 0);
 });

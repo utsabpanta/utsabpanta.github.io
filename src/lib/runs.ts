@@ -37,8 +37,9 @@ export function decode(design: Design, digits: string, limits: Limits): Move[] |
   return moves;
 }
 
-/** What someone meant by a move: press, crash, or let that server get on with it. */
-const intentOf = ({ kind }: Move) => (kind === 'press' || kind === 'crash' ? kind : 'go on');
+/** What someone meant by a move: some bad luck, or to let that server get on with it. */
+export const isBadLuck = ({ kind }: Move) => ['press', 'crash', 'forget'].includes(kind);
+const intentOf = (move: Move) => (isBadLuck(move) ? move.kind : 'go on');
 
 /** The same moves on another design. What can't happen there is skipped. */
 export function replay(design: Design, moves: Move[], limits: Limits) {
@@ -61,11 +62,29 @@ export function finish(design: Design, moves: Move[], limits: Limits) {
   for (;;) {
     const state = all.at(-1)?.next ?? startWith(limits);
     if (isTwice(state)) return all;
-    const options = movesFrom(design, state, limits).filter(({ kind }) => kind !== 'crash');
-    const next = options.find(({ kind }) => kind !== 'press') ?? options[0];
+    const options = movesFrom(design, state, limits);
+    const next =
+      options.find((move) => !isBadLuck(move)) ?? options.find(({ kind }) => kind === 'press');
     if (!next) return all;
     all.push(next);
   }
+}
+
+/** How much of a run to keep for a double charge to be possible still. */
+export function lastChance(design: Design, moves: Move[], limits: Limits) {
+  const hopeless = new Set<string>();
+  const canGoWrong = (state: State): boolean => {
+    if (isTwice(state)) return true;
+    const id = idOf(state);
+    if (hopeless.has(id)) return false;
+    if (movesFrom(design, state, limits).some(({ next }) => canGoWrong(next))) return true;
+    hopeless.add(id);
+    return false;
+  };
+  for (let kept = moves.length; kept > 0; kept--) {
+    if (canGoWrong(moves[kept - 1].next)) return kept;
+  }
+  return 0;
 }
 
 export interface Spot {

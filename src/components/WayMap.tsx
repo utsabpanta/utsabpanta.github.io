@@ -1,10 +1,14 @@
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import { isTwice, startWith, type Design, type Limits, type Move } from '../lib/payments';
 import { mapOf, spotId } from '../lib/runs';
 
-const sizes = { wide: [760, 330, 8], tall: [350, 268, 7] } as const;
+type Point = [number, number];
+const sizes = { wide: [760, 330, 8], tall: [350, 250, 7] } as const;
 
-/** Every situation there is, from the first press to every end, with one run lit on it. */
+/**
+ * Every situation there is, from the first press to every end, with one run lit on it. Two designs
+ * that differ only in how they end keep the same drawing, and its colors change from left to right.
+ */
 export default function WayMap({
   design,
   limits,
@@ -19,48 +23,59 @@ export default function WayMap({
   const drawn = useMemo(() => {
     const { columns, links } = mapOf(design, limits);
     const rows = Math.max(...columns.map((column) => column.length));
-    return Object.entries(sizes).map(([name, [width, height, box]]) => {
-      const places = new Map(
-        columns.flatMap((column, i) => {
-          const gap = Math.min(25, (height - box) / (rows - 1));
-          return column.map(({ id }, n): [string, [number, number]] => [
-            id,
-            [
-              box + (i * (width - 2 * box)) / (columns.length - 1),
-              height / 2 + (n - (column.length - 1) / 2) * gap,
-            ],
-          ]);
-        })
-      );
-      const line = (to: (id: string) => boolean) =>
-        links
-          .filter(([, id]) => to(id))
-          .map(([from, id]) => `M${places.get(from)!.join(' ')}L${places.get(id)!.join(' ')}`)
-          .join('');
-      const twice = new Set(
-        columns.flatMap((column) =>
-          column.filter(({ state }) => isTwice(state)).map(({ id }) => id)
-        )
-      );
-      return {
-        name,
-        width,
-        height,
-        box,
-        places,
-        spots: columns.flat().map(({ id, state, last }) => ({
+    const looks = new Map(
+      columns
+        .flat()
+        .map(({ id, state, last }): [string, string | undefined] => [
           id,
-          at: places.get(id)!,
-          look: isTwice(state)
+          isTwice(state)
             ? 'is-twice'
             : last
               ? state.answered
                 ? 'is-fine'
                 : 'is-stuck'
               : undefined,
-        })),
-        lines: line((id) => !twice.has(id)),
-        bad: line((id) => twice.has(id)),
+        ])
+    );
+    return Object.entries(sizes).map(([name, [width, height, box]]) => {
+      const gap = Math.min(25, (height - box) / (rows - 1));
+      const places = new Map(
+        columns.flatMap((column, i) =>
+          column.map(({ id }, n): [string, Point] => [
+            id,
+            [
+              box + (i * (width - 2 * box)) / (columns.length - 1),
+              height / 2 + (n - (column.length - 1) / 2) * gap,
+            ],
+          ])
+        )
+      );
+      const when = (id: string) => ({ '--step': Number(id.split(' ')[0]) }) as CSSProperties;
+      return {
+        name,
+        size: `0 0 ${width} ${height}`,
+        box,
+        places,
+        // What is drawn is told apart by its place, so that it stays and only its color changes.
+        lines: links.map(([from, to], i) => (
+          <path
+            key={i}
+            className={looks.get(to) === 'is-twice' ? 'ways__line is-twice' : 'ways__line'}
+            style={when(to)}
+            d={`M${places.get(from)!.join(' ')}L${places.get(to)!.join(' ')}`}
+          />
+        )),
+        spots: [...places].map(([id, [x, y]], i) => (
+          <rect
+            key={i}
+            className={looks.get(id)}
+            style={when(id)}
+            x={x - box / 2}
+            y={y - box / 2}
+            width={box}
+            height={box}
+          />
+        )),
       };
     });
   }, [design, limits]);
@@ -69,36 +84,15 @@ export default function WayMap({
     (state, step) => spotId(step, state)
   );
 
-  return drawn.map(({ name, width, height, box, places, spots, lines, bad }) => {
+  return drawn.map(({ name, size, box, places, lines, spots }) => {
     const way = route.flatMap((id) => (places.has(id) ? [places.get(id)!] : []));
-    const now = way.at(-1)!;
+    const [x, y] = way.at(-1)!;
     return (
-      <svg
-        key={name}
-        className={`map ways map--${name}`}
-        viewBox={`0 0 ${width} ${height}`}
-        aria-hidden
-      >
-        <path className="ways__line" d={lines} />
-        <path className="ways__line is-twice" d={bad} />
-        {spots.map(({ id, at: [x, y], look }) => (
-          <rect
-            key={id}
-            className={look}
-            x={x - box / 2}
-            y={y - box / 2}
-            width={box}
-            height={box}
-          />
-        ))}
+      <svg key={name} className={`map ways map--${name}`} viewBox={size} aria-hidden>
+        {lines}
+        {spots}
         <path className="ways__route" d={`M${way.map((point) => point.join(' ')).join('L')}`} />
-        <rect
-          className="ways__now"
-          x={now[0] - box}
-          y={now[1] - box}
-          width={2 * box}
-          height={2 * box}
-        />
+        <rect className="ways__now" x={x - box} y={y - box} width={2 * box} height={2 * box} />
       </svg>
     );
   });

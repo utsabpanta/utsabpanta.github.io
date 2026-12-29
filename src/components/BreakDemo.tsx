@@ -58,7 +58,10 @@ export default function BreakDemo({ shown }: { shown: boolean }) {
   const picture = useRef<HTMLDivElement>(null);
   const moving = useActive(picture, 0.2);
 
+  const last = useRef(0);
+
   const choose = (index: number) => {
+    last.current = index;
     setChosen(index);
     setTried((before) => (before.includes(index) ? before : [...before, index]));
   };
@@ -68,7 +71,7 @@ export default function BreakDemo({ shown }: { shown: boolean }) {
   /** The next one that hasn't been tried, or the one after the last. */
   const breakNext = () => {
     const untried = faults.findIndex((_, i) => !tried.includes(i));
-    choose(untried === -1 ? ((tried.at(-1) ?? 0) + 1) % faults.length : untried);
+    choose(untried === -1 ? (last.current + 1) % faults.length : untried);
   };
 
   return (

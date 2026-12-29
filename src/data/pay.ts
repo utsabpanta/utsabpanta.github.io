@@ -1,5 +1,5 @@
 import type { Point } from '../lib/lines';
-import type { Design, Move, State } from '../lib/payments';
+import type { Design, Limits, Move, State } from '../lib/payments';
 
 /** The four decisions, in the order they are made. The address of a design has a digit for each. */
 export const decisions: { key: keyof Design; name: string; what: string }[] = [
@@ -28,25 +28,31 @@ export const outcomeOf = (code: string): Outcome =>
 export const codes = Array.from({ length: 16 }, (_, i) => (15 - i).toString(2).padStart(4, '0'));
 
 /**
- * What there is to learn from a design. The tests hold these to what the checker finds. With two
- * crashes, `third` is the number of ways there are when the customer may press a third time.
+ * What there is to learn from a design. The tests hold these to what the checker finds. `third` is
+ * the number of ways there are when both servers may die and the customer may press a third time.
  */
-export function lessonOf(design: Design, third?: string): string {
+export function lessonOf(design: Design, limits: Limits, third = ''): string {
   const { browserKey, claim, processorKey, takeover } = design;
   if (!browserKey)
     return 'Each press gets a key of its own, so nothing further on can tell that both are the same payment.';
+  if (processorKey && limits.forgets)
+    return takeover
+      ? 'A key has to outlive every retry. Once the processor forgets it, a retry is a new payment.'
+      : claim
+        ? 'Even a processor that forgets can’t charge twice here, because nobody ever asks it twice. The price is a customer left waiting.'
+        : 'Both servers can get past the look, and a processor that forgets charges for each.';
   if (processorKey && takeover) {
-    if (third)
+    if (limits.crashes > 1)
       return `Two crashes use up both presses. Let the customer press a third time and it’s safe again, in all ${third} ways.`;
     return claim
       ? 'Safe, as long as only one server dies. Now switch off “Claim it in one step” and see what changes.'
-      : 'Still safe. As far as the charge goes, claiming only saves work. What protects the customer is that the processor knows the key too.';
+      : 'Still safe for the customer. But without the claim, the database can end up saying “started” for an order that was paid.';
   }
   if (processorKey)
     return 'Nobody pays twice. But when a server dies halfway, every retry is told to wait for it.';
   if (takeover)
     return claim
-      ? 'It looks careful. But a slow server looks just like a dead one, so the second takes over too soon.'
+      ? 'It looks careful. But the second server can’t know whether the first already charged, and waiting longer won’t tell it.'
       : 'The second server can’t tell whether the first has charged yet, so it charges too.';
   return claim
     ? 'Nobody pays twice, but someone can be left with no answer. Without the processor’s help, you have to choose.'
@@ -83,6 +89,8 @@ export function say({ kind, who }: Pick<Move, 'kind' | 'who'>): string {
       return `${server} answers the customer.`;
     case 'crash':
       return `${server} dies.`;
+    case 'forget':
+      return 'The processor forgets every key it has seen.';
   }
 }
 
@@ -94,6 +102,8 @@ export function offer({ kind, who }: Pick<Move, 'kind' | 'who'>): string {
       return who === 0 ? 'Press Pay' : 'Press Pay again';
     case 'crash':
       return who === 0 ? 'Crash the first server' : 'Crash the second server';
+    case 'forget':
+      return 'Let the processor forget';
     case 'write':
       return `${server}: write the key down`;
     case 'charge':
@@ -225,6 +235,7 @@ export function routeOf({ kind, who }: Pick<Move, 'kind' | 'who'>): Part[] {
   const it = server(who);
   switch (kind) {
     case 'crash':
+    case 'forget':
       return [];
     case 'press':
       return ['customer', it];
@@ -259,8 +270,8 @@ const phases: Record<State['servers'][0], string> = {
   arrived: 'Has the request',
   looked: 'Found no key',
   charging: 'Has the key',
-  saving: 'Card charged',
-  answering: 'Knows the result',
+  saving: 'Knows it’s paid',
+  answering: 'Has the answer',
   done: 'Answered',
   refused: 'Said to wait',
   dead: 'Dead',
@@ -278,13 +289,18 @@ export function statusOf(design: Design, state: State, stuck: boolean): Record<P
     customer: state.answered
       ? 'Has an answer'
       : stuck
-        ? 'Never hears back'
+        ? state.servers.includes('refused')
+          ? 'Told to wait'
+          : 'Never hears back'
         : state.servers[0] === 'idle'
           ? 'Ready to pay'
           : 'Waiting',
     first: phases[state.servers[0]],
     second: phases[state.servers[1]],
-    processor: ['No charges', 'Charged once', 'Charged twice'][state.charges],
+    processor:
+      state.forgets && state.charges < 2 && !state.known.includes(true)
+        ? 'Forgot the key'
+        : ['No charges', 'Charged once', 'Charged twice'][state.charges],
     database: kept.length === 2 ? `1: ${entries[one]}, 2: ${entries[two]}` : (kept[0] ?? 'Empty'),
   };
 }

@@ -68,27 +68,27 @@ export default function Stand() {
                 </span>
                 {situation.label}.
               </h3>
-              <fieldset className="spots" key={at}>
-                <legend className="sr-only">Where would you stand?</legend>
+              <div className="spots" role="group" aria-label="Where would you stand?">
                 {spots.map(({ place, name, what }) => (
-                  <label key={place}>
-                    <input
-                      type="radio"
-                      name="stand"
-                      checked={pick === place}
-                      onChange={() => setAnswers({ picks: [...picks.slice(0, at), place], at })}
-                    />
-                    <span className="spots__box">
-                      <strong>{name}</strong>
-                      {what}
-                      <span className="spots__who" aria-hidden>
-                        {pick === place && <i>You</i>}
-                        {pick && situation.place === place && <b>Me</b>}
-                      </span>
+                  <button
+                    key={place}
+                    type="button"
+                    aria-pressed={pick === place}
+                    // The first thought counts. After that my answer is on the page.
+                    aria-disabled={!!pick}
+                    onClick={() =>
+                      pick || setAnswers({ picks: [...picks.slice(0, at), place], at })
+                    }
+                  >
+                    <strong>{name}</strong>
+                    {what}
+                    <span className="spots__who" aria-hidden>
+                      {pick === place && <i>You</i>}
+                      {pick && situation.place === place && <b>Me</b>}
                     </span>
-                  </label>
+                  </button>
                 ))}
-              </fieldset>
+              </div>
               <div className="stand__answer" aria-live="polite" aria-atomic="true">
                 {!pick && <p>Pick one, and I’ll take my place too.</p>}
                 {pick && (
