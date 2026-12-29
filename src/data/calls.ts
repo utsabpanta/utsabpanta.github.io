@@ -4,7 +4,7 @@
  */
 
 /** How far into the work I go. */
-export type Place = 'back' | 'beside' | 'in';
+export type Place = 'back' | 'beside' | 'both';
 
 export const stepIn: { label: string; place: Place; lead: string; reason: string }[] = [
   {
@@ -30,16 +30,16 @@ export const stepIn: { label: string; place: Place; lead: string; reason: string
   },
   {
     label: 'We’re weighing a new framework',
-    place: 'in',
-    lead: 'I build the proof of concept.',
+    place: 'both',
+    lead: 'I coach, and step in as needed.',
     reason:
-      'I’ve done this one. It showed me what a migration would really take. It was there to inform the team’s decision, not to make it.',
+      'The decision is the team’s. When they need more to go on, I build a proof of concept. I’ve done that, and it showed me what a migration would really take.',
   },
   {
     label: 'A design spans several teams',
-    place: 'in',
-    lead: 'I join as an architect.',
+    place: 'both',
+    lead: 'I coach the engineers, and step in as needed.',
     reason:
-      'A quick fix in one place can cost years in another. I look for that, and for the risks between teams that no single team can see.',
+      'Sometimes that means building a proof of concept. A quick fix in one place can cost years in another, so I look for the risks that no single team can see.',
   },
 ];

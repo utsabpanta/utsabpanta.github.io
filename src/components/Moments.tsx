@@ -1,11 +1,11 @@
 import { stepIn, type Place } from '../data/calls';
 
-/** From far off to close to the work. */
-const places: { place: Place; name: string }[] = [
-  { place: 'back', name: 'Step back' },
-  { place: 'beside', name: 'Coach' },
-  { place: 'in', name: 'Join in' },
-];
+/** Three steps, from far off to close to the work, and which of them I take. */
+const places: Record<Place, { name: string; steps: boolean[] }> = {
+  back: { name: 'Step back', steps: [true, false, false] },
+  beside: { name: 'Coach', steps: [false, true, false] },
+  both: { name: 'Coach, step in', steps: [false, true, true] },
+};
 
 /** Five moments in a lead’s week, and how close to the work I get in each. */
 export default function Moments() {
@@ -13,7 +13,7 @@ export default function Moments() {
     <div className="moments">
       <header>
         <h3>What I do when…</h3>
-        <p>Sometimes I step back, sometimes I coach, and sometimes I join in.</p>
+        <p>I step back where I can, I coach, and I step in as needed.</p>
       </header>
       <dl>
         {stepIn.map(({ label, place, lead, reason }) => (
@@ -21,11 +21,11 @@ export default function Moments() {
             <dt>{label}</dt>
             <dd className="moments__place">
               <span aria-hidden>
-                {places.map((step) => (
-                  <i key={step.place} className={step.place === place ? 'is-here' : undefined} />
+                {places[place].steps.map((here, i) => (
+                  <i key={i} className={here ? 'is-here' : undefined} />
                 ))}
               </span>
-              {places.find((step) => step.place === place)!.name}
+              {places[place].name}
             </dd>
             <dd>
               <strong>{lead}</strong> {reason}
