@@ -68,6 +68,6 @@ const app = (
 const root = document.getElementById('root')!;
 
 // An unknown address gets 404.html, which was made for no address in particular.
-const known = ['/', '/blog', '/projects'].includes(path) || !!getPost(slug);
+const known = ['/', '/blog', '/projects', '/payments'].includes(path) || !!getPost(slug);
 if (known && root.hasChildNodes()) hydrateRoot(root, app);
 else createRoot(root).render(app);

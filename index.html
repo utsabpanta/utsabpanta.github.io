@@ -13,7 +13,8 @@
         var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.className = dark ? 'dark' : 'light';
         try {
-          if (localStorage.getItem('still')) document.documentElement.setAttribute('data-still', '');
+          if (localStorage.getItem('still'))
+            document.documentElement.setAttribute('data-still', '');
         } catch (e) {}
       })();
     </script>
@@ -54,13 +55,12 @@
         .tools,
         .picker,
         .demo__buttons,
-        .claims__stops,
+        .break-it,
         .reel__stops button,
         .tape__scrub,
         .catalog,
         .pay__desk,
         .stage__tabs,
-        .stand__stage,
         .text-button,
         .code button {
           display: none !important;

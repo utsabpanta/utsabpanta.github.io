@@ -16,6 +16,7 @@ function generateSitemap() {
     { url: '', priority: '1.0', changefreq: 'weekly' },
     { url: '/blog', priority: '0.9', changefreq: 'daily' },
     { url: '/projects', priority: '0.7', changefreq: 'monthly' },
+    { url: '/payments', priority: '0.6', changefreq: 'monthly' },
   ];
 
   const blogPosts = loadPosts().map(({ slug, date }) => ({

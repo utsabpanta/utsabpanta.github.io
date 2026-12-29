@@ -5,6 +5,7 @@ import { DrillResults, RunTape } from '../components/Evidence';
 import Mark from '../components/Mark';
 import PageHead from '../components/PageHead';
 import SEO from '../components/SEO';
+import Stage from '../components/Stage';
 import { openProjects, type OpenProject } from '../data/open';
 import {
   alarmdrill,
@@ -15,7 +16,7 @@ import {
 } from '../data/projects';
 import { GITHUB } from '../data/site';
 
-/** These have a demo on the home page. */
+/** These have something to try. */
 const demos = [awsSystemDesign, alarmdrill, tracebird];
 
 /** These have pictures, and a button that opens them. */
@@ -73,10 +74,10 @@ export default function Projects() {
                       <Link to={`/blog/${project.post.slug}`}>{project.post.label}</Link>
                     )}
                     {demos.includes(project) && (
-                      <Link to={project === awsSystemDesign ? '/#pay' : `/#try-${project.name}`}>
+                      <Link to={project === awsSystemDesign ? '/payments' : `#try-${project.name}`}>
                         {project === awsSystemDesign
-                          ? 'Try to break a payment'
-                          : 'Try it on the home page'}
+                          ? 'Try to charge a customer twice'
+                          : 'Try it on this page'}
                       </Link>
                     )}
                   </p>
@@ -96,6 +97,7 @@ export default function Projects() {
           </section>
         ))}
       </div>
+      <Stage />
       <Contact />
     </>
   );

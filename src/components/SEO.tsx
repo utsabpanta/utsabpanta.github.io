@@ -4,10 +4,15 @@ import { DESCRIPTION, ROLE, SITE_URL } from '../data/site';
 const SITE_NAME = 'Utsab Pant';
 const DEFAULT_TITLE = `${SITE_NAME} | ${ROLE}`;
 
-/** The home page shares its first demo. Every other page shares the name. */
-const DEMO = '/social.png';
-const DEMO_SAYS =
-  'Try to charge this customer twice, by Utsab Pant. A drawing of the 512 ways a payment can go. In 405 of them, the card is charged twice.';
+/** What the pictures say. Pages without one of their own share the name. */
+const NAME = '/social-name.png';
+const pictures: Record<string, string> = {
+  [NAME]: SITE_NAME,
+  '/social-home.png':
+    'You can break this page, by Utsab Pant. Words and pictures from the page lie in a heap at the bottom.',
+  '/social.png':
+    'Try to charge this customer twice, by Utsab Pant. A drawing of the 512 ways a payment can go. In 405 of them, the card is charged twice.',
+};
 
 interface SEOProps {
   title?: string;
@@ -25,7 +30,7 @@ export default function SEO({
   description = DESCRIPTION,
   path,
   type = 'website',
-  image = path === '/' ? DEMO : '/social-name.png',
+  image = NAME,
   article,
   schema,
 }: SEOProps) {
@@ -49,7 +54,7 @@ export default function SEO({
       <meta property="og:type" content={type} />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:image" content={picture} />
-      <meta property="og:image:alt" content={image === DEMO ? DEMO_SAYS : SITE_NAME} />
+      <meta property="og:image:alt" content={pictures[image] ?? SITE_NAME} />
 
       {article && <meta property="article:published_time" content={article.publishedTime} />}
       {article?.tags.map((tag) => (

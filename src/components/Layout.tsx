@@ -2,14 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { EMAIL, GITHUB, LINKEDIN } from '../data/site';
 import { useCurrentSection, useEntrances, usePastTop } from '../lib/hooks';
+import { useDay } from '../lib/day';
 import { useNavigation } from '../lib/navigate';
+import BreakBar from './BreakBar';
 import MotionSwitch from './MotionSwitch';
+import Part from './Part';
 import Recover from './Recover';
 import ThemeSwitch from './ThemeSwitch';
 
 const pages = [
   { label: 'Leadership', to: '/#work', section: 'work' },
-  { label: 'Projects', to: '/projects', section: 'hands-on' },
+  { label: 'Projects', to: '/projects', section: 'projects' },
   { label: 'Writing', to: '/blog', section: 'writing' },
   { label: 'Contact', to: '/#contact', section: 'contact' },
 ];
@@ -42,7 +45,8 @@ function Header() {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
-  const past = usePastTop(useLocation().pathname);
+  // The dark top can also be gone because someone broke it.
+  const past = usePastTop(`${useLocation().pathname} ${useDay().down.length}`);
   const close = () => setOpen(false);
 
   useEffect(() => {
@@ -80,7 +84,6 @@ function Header() {
         <nav aria-label="Main">
           <PageLinks onClick={close} />
         </nav>
-        <MotionSwitch />
         <ThemeSwitch />
         <button
           type="button"
@@ -123,7 +126,10 @@ export default function Layout() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Header />
+      <BreakBar />
+      <Part id="header" className="part--header">
+        <Header />
+      </Part>
 
       <main id="main" tabIndex={-1}>
         <div key={pathname} className={first.current ? undefined : 'arrive'}>
@@ -133,32 +139,37 @@ export default function Layout() {
         </div>
       </main>
 
-      <footer className="colophon">
-        <div className="wrap">
-          {/* The page may have been made last year. */}
-          <p suppressHydrationWarning>
-            © {new Date().getFullYear()} Utsab Pant, Milwaukee, Wisconsin
-          </p>
-          <ul>
-            {!said && (
-              <>
-                <li>
-                  <a href={`mailto:${EMAIL}`}>Email</a>
-                </li>
-                <li>
-                  <a href={GITHUB}>GitHub</a>
-                </li>
-                <li>
-                  <a href={LINKEDIN}>LinkedIn</a>
-                </li>
-              </>
-            )}
-            <li>
-              <a href="/rss.xml">RSS</a>
-            </li>
-          </ul>
-        </div>
-      </footer>
+      <Part id="footer">
+        <footer className="colophon">
+          <div className="wrap">
+            {/* The page may have been made last year. */}
+            <p suppressHydrationWarning>
+              © {new Date().getFullYear()} Utsab Pant, Milwaukee, Wisconsin
+            </p>
+            <ul>
+              {!said && (
+                <>
+                  <li>
+                    <a href={`mailto:${EMAIL}`}>Email</a>
+                  </li>
+                  <li>
+                    <a href={GITHUB}>GitHub</a>
+                  </li>
+                  <li>
+                    <a href={LINKEDIN}>LinkedIn</a>
+                  </li>
+                </>
+              )}
+              <li>
+                <a href="/rss.xml">RSS</a>
+              </li>
+              <li>
+                <MotionSwitch named />
+              </li>
+            </ul>
+          </div>
+        </footer>
+      </Part>
     </>
   );
 }

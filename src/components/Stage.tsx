@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom';
-import { alarmdrill, projectCount, tracebird } from '../data/projects';
+import { alarmdrill, tracebird } from '../data/projects';
 import Acts, { type Act } from './Acts';
 import BreakDemo from './BreakDemo';
 import RewindDemo from './RewindDemo';
@@ -46,7 +45,7 @@ export default function Stage() {
       <div className="wrap">
         <header className="stage__head">
           <h2 id="hands-on-title">Two projects, hands on</h2>
-          <Link to="/projects">All {projectCount} projects</Link>
+          <p>Two of the projects above, small enough to try here.</p>
         </header>
         <Acts acts={acts} titleId="hands-on-title" />
       </div>

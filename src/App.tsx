@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Blog from './pages/Blog';
 import Home from './pages/Home';
+import Payments from './pages/Payments';
 import NotFound from './pages/NotFound';
 import Projects from './pages/Projects';
 
@@ -16,6 +17,7 @@ export default function App({ Post }: { Post: ComponentType }) {
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="projects" element={<Projects />} />
+        <Route path="payments" element={<Payments />} />
         <Route path="blog" element={<Blog />} />
         <Route
           path="blog/:slug"

@@ -28,24 +28,21 @@ export const personSchema = {
   sameAs: [LINKEDIN, GITHUB],
 };
 
-/** Three ways to introduce myself, for the reader to choose from. */
-export const claims: { label: string; claim: string; more: string }[] = [
-  {
-    label: 'Systems',
+/** Each one opens a part of the home page. */
+export const claims = {
+  top: {
     claim: 'I turn hard problems into simple systems, and engineers into leaders.',
     more: 'I set the direction and raise the bar for how software gets built. When the work calls for it, I step in as a principal engineer or architect.',
   },
-  {
-    label: 'People',
+  lead: {
     claim: 'Great software starts with the people who build it.',
     more: 'I build teams, help people grow, and trust them with real ownership. I stay close to the code, but I don’t micromanage.',
   },
-  {
-    label: 'Direction',
+  build: {
     claim: 'Clear direction. Strong engineers. Software that holds up.',
     more: 'I make the goals clear, then give people room to reach them. After 12+ years, I’ve never stopped being an engineer.',
   },
-];
+};
 
 /** Newest first, drawn as a line that starts where I am now. */
 export const career: { title: string; text: string }[] = [
@@ -117,7 +114,7 @@ export const tools =
 /** The posts on the home page: chosen for range, not the latest four. The first one leads. */
 export const chosenPosts = [
   'how-much-human-review-is-enough',
-  'policy-as-code-for-coding-agents',
+  'technical-debt-as-leadership',
   'the-art-of-good-abstractions',
   'api-design-principles',
 ];
@@ -128,8 +125,8 @@ export const blurbs: Record<string, string> = {
     'When code wants to be unified, and when duplication is the right choice.',
   'how-much-human-review-is-enough':
     'I set up a rule that a person has to approve certain edits. When I tested it, software had given the approval.',
-  'policy-as-code-for-coding-agents':
-    'I wrote rules for the agents in this site’s repo, then set six of them on breaking those rules.',
+  'technical-debt-as-leadership':
+    'Deciding what to fix, when to fix it, and how to make the case to people who would rather see features.',
   'api-design-principles':
     'An API is a contract, and the people who build on it notice every inconsistency.',
 };

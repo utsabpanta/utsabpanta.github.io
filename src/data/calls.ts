@@ -4,12 +4,12 @@
  */
 
 /** How far into the work I go. */
-export type Place = 'out' | 'beside' | 'in';
+export type Place = 'back' | 'beside' | 'in';
 
 export const stepIn: { label: string; place: Place; lead: string; reason: string }[] = [
   {
     label: 'A ticket is running late',
-    place: 'out',
+    place: 'back',
     lead: 'I leave it with its owner.',
     reason:
       'Taking it over might be faster, once. I’d rather ask what’s slowing them down, and clear that out of the way.',
@@ -37,7 +37,7 @@ export const stepIn: { label: string; place: Place; lead: string; reason: string
   },
   {
     label: 'Everyone waits for my approval',
-    place: 'out',
+    place: 'back',
     lead: 'I get out of the way.',
     reason:
       'If the team can’t ship without me, I’m the bottleneck. They need a clear goal and room to reach it, not my sign-off.',

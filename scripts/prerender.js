@@ -22,6 +22,13 @@ function loadRoutes() {
       ],
     },
     {
+      url: '/payments',
+      outPaths: [
+        path.join(DIST_DIR, 'payments', 'index.html'),
+        path.join(DIST_DIR, 'payments.html'),
+      ],
+    },
+    {
       url: '/blog',
       outPaths: [
         path.join(DIST_DIR, 'blog', 'index.html'),

@@ -99,7 +99,7 @@ export function usePastTop(page: string) {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const top = document.querySelector('.pay, .page-head');
+      const top = document.querySelector('.intro, .page-head');
       setPast(!!top && top.getBoundingClientRect().bottom < 64);
     };
     const onScroll = () => {

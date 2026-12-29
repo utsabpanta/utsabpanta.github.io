@@ -1,36 +1,25 @@
 import { useState } from 'react';
 import type { Frame } from '../data/open';
-import { useMotion } from '../lib/motion';
 
-/** Pictures of one thing. They take turns while the pointer is on them, until one is picked. */
+/** Pictures of one thing, one at a time. */
 export default function Reel({ frames, of, href }: { frames: Frame[]; of: string; href: string }) {
   const [shown, setShown] = useState(0);
   /** The one before stays underneath, so that nothing dark shows through while they change. */
   const [before, setBefore] = useState(0);
   const [loaded, setLoaded] = useState([0]);
-  const [picked, setPicked] = useState(false);
-  const [pointed, setPointed] = useState(false);
   /** The other pictures load when someone wants them, not with the page. */
   const [wanted, setWanted] = useState(false);
-  const running = useMotion() && pointed && !picked && loaded.includes(shown);
+  const [asked, setAsked] = useState(false);
 
-  const show = (to: number) => {
-    if (to === shown) return;
+  const go = (by: number) => {
+    setWanted(true);
+    setAsked(true);
     setBefore(shown);
-    setShown(to);
+    setShown((shown + by + frames.length) % frames.length);
   };
-  const next = () => running && show((shown + 1) % frames.length);
 
   return (
-    <div
-      className="reel"
-      onPointerEnter={({ pointerType }) => {
-        setWanted(true);
-        setPointed(pointerType === 'mouse');
-      }}
-      onPointerLeave={() => setPointed(false)}
-      onFocus={() => setWanted(true)}
-    >
+    <div className="reel" onPointerEnter={() => setWanted(true)} onFocus={() => setWanted(true)}>
       <a className="reel__picture" href={href} tabIndex={-1} aria-hidden>
         {frames.map(
           ({ src, name }, i) =>
@@ -55,26 +44,21 @@ export default function Reel({ frames, of, href }: { frames: Frame[]; of: string
         )}
       </a>
       <div className="reel__stops" role="group" aria-label={`Pictures of ${of}`}>
-        {frames.map(({ name }, i) => (
-          <button
-            key={name}
-            type="button"
-            aria-label={name}
-            aria-pressed={i === shown}
-            onClick={() => {
-              setPicked(true);
-              setWanted(true);
-              show(i);
-            }}
-          >
-            {i === shown && (
-              <i className={running ? 'is-running' : undefined} onAnimationEnd={next} />
-            )}
-          </button>
-        ))}
-        <span aria-hidden>{frames[shown].name}</span>
-        {/* The pictures that change by themselves stay quiet. One that was asked for is described. */}
-        <p className="sr-only" aria-live={picked ? 'polite' : 'off'}>
+        <button type="button" aria-label="Previous picture" onClick={() => go(-1)}>
+          <svg viewBox="0 0 20 20" aria-hidden>
+            <path d="M12.5 4 6.5 10l6 6" />
+          </svg>
+        </button>
+        <button type="button" aria-label="Next picture" onClick={() => go(1)}>
+          <svg viewBox="0 0 20 20" aria-hidden>
+            <path d="m7.5 4 6 6-6 6" />
+          </svg>
+        </button>
+        <span aria-hidden>
+          {frames[shown].name}, {shown + 1} of {frames.length}
+        </span>
+        {/* One that was asked for is described. */}
+        <p className="sr-only" aria-live={asked ? 'polite' : 'off'}>
           {frames[shown].says}
         </p>
       </div>

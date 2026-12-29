@@ -1,4 +1,4 @@
-/** A design, how hard it's tested, and a run, as in /#pay-1101-6-002220. */
+/** A design, how hard it's tested, and a run, as in /payments#pay-1101-6-002220. */
 import { designOf } from '../data/pay';
 import type { Limits, Move } from './payments';
 import { decode, encode } from './runs';

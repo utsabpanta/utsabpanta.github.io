@@ -266,7 +266,7 @@ export default function PayModel() {
     goTo(next.moves.length);
   }, [goTo, setup]);
 
-  // An address such as /#pay-1011 opens that design. Coming back, the last one chosen wins.
+  // An address such as /payments#pay-1011 opens that design. Coming back, the last one chosen wins.
   const { hash, key } = useLocation();
   const arrived = useRef(false);
   useBeforePaint(() => {
@@ -411,7 +411,7 @@ export default function PayModel() {
   const copy = (
     <CopyButton
       className="text-button"
-      text={() => `${SITE_URL}/${addressOf(setup, moves)}`}
+      text={() => `${SITE_URL}/payments${addressOf(setup, moves)}`}
       otherwise="Your browser didn’t allow it."
     >
       {won ? 'Copy a link to this double charge' : 'Copy a link to this run'}
@@ -523,7 +523,7 @@ export default function PayModel() {
                     ? 'The design you broke had three of these four protections. Now they’re all off. '
                     : ''
                 }Switch on as few of the four as you can. Each time, this page checks every way it could go.`
-              : 'You’re the bad luck. The customer gets no answer and presses again. Servers are slow, and one of them may die.'}
+              : 'You decide what goes wrong. The customer gets no answer and presses again. Servers are slow, and one of them may die.'}
           </p>
         </header>
         <noscript>

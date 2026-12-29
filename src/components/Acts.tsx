@@ -10,7 +10,7 @@ import { useLocation } from 'react-router-dom';
 import { keptHere, useKept } from '../lib/kept';
 
 export interface Act {
-  /** Also the end of the address that opens it, as in /#try-alarmdrill. */
+  /** Also the end of the address that opens it, as in /projects#try-alarmdrill. */
   id: string;
   verb: string;
   about: ReactNode;
@@ -33,7 +33,7 @@ export default function Acts({ acts, titleId }: { acts: Act[]; titleId: string }
     setOpened((before) => [...before, open, to]);
   };
 
-  // A link such as /#try-alarmdrill opens that one.
+  // A link such as /projects#try-alarmdrill opens that one.
   const { hash, key } = useLocation();
   const arrived = useRef(false);
   useEffect(() => {
