@@ -61,6 +61,8 @@ function loadRoutes() {
         path.join(DIST_DIR, 'blog.html'),
       ],
     },
+    // GitHub Pages serves this one, with a 404 status, for any address that has no page.
+    { url: '/404', outPaths: [path.join(DIST_DIR, '404.html')] },
     ...posts.map((p) => ({
       url: `/blog/${p.slug}`,
       outPaths: [

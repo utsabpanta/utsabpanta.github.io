@@ -70,10 +70,6 @@ export const projectGroups: { title: string; projects: Project[] }[] = [
     projects: [awsSystemDesign, prototypes, expressway, alarmdrill],
   },
   {
-    title: 'For everyone',
-    projects: [sunlap, stormbell, learning, news],
-  },
-  {
     title: 'Testing and code quality',
     projects: [
       tripline,
@@ -116,6 +112,10 @@ export const projectGroups: { title: string; projects: Project[] }[] = [
     ],
   },
   {
+    title: 'For everyone',
+    projects: [sunlap, stormbell, learning, news],
+  },
+  {
     title: 'Learning',
     projects: [
       {
@@ -129,7 +129,7 @@ export const projectGroups: { title: string; projects: Project[] }[] = [
         name: 'interview-coach',
         href: `${GITHUB}/interview-coach`,
         live: 'https://utsabpant.com/interview-coach/',
-        text: 'Callback: spoken interview practice for any job posting, with one thing to fix after each topic. No signup and no server.',
+        text: 'Spoken interview practice for any job posting, with one thing to fix after each topic. The app is called Callback. No signup and no server.',
         stack: ['Voice', 'Open models'],
       },
       loopcraft,

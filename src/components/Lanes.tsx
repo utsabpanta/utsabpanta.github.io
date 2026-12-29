@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { changes, gates, lanes } from '../data/lanes';
+import { useKept } from '../lib/kept';
 import { useMotion } from '../lib/motion';
 
 const START = 3;
 
 /** A decision about a team, to try out: who should read a change before it merges? */
 export default function Lanes() {
-  const [chosen, setChosen] = useState(START);
+  const [chosen, setChosen] = useKept('review-it', START, (kept) => kept in changes);
   /** Goes up with each run, so that every choice sends a change on its way. */
   const [run, setRun] = useState(0);
   const moving = useMotion();

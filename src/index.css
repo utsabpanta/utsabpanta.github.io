@@ -74,7 +74,14 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 5rem;
+    /* A search that finds little shortens the page, and nothing should move sideways then. */
+    scrollbar-gutter: stable;
+  }
+  /* Whatever a link or the keyboard goes to stays clear of the header. This is set on the page and
+     not on the window, or going through the header itself would scroll the page. */
+  main,
+  main :where([id], a, button, input, summary, [tabindex]) {
+    scroll-margin-top: 5rem;
   }
   body {
     background: var(--page);
@@ -129,10 +136,11 @@
   a:hover {
     text-decoration-thickness: 2px;
   }
-  /* A title that links stays quiet until it's pointed at. */
+  /* A title that links keeps its color, and a fine line under it says so. */
   h3 a {
     color: inherit;
-    text-decoration-color: transparent;
+    text-decoration-color: var(--edge);
+    text-underline-offset: 0.22em;
     transition: text-decoration-color 0.12s;
   }
   h3 a:hover,
@@ -145,7 +153,7 @@
   }
   /* Focus moves here with the page, not because someone tabbed to it. */
   main:focus,
-  main [id][tabindex='-1']:not([role]):focus {
+  main :is(h1, [id])[tabindex='-1']:not([role]):focus {
     outline: none;
   }
   summary {
@@ -187,11 +195,13 @@
   top: 0.75rem;
   left: 0.75rem;
   padding: 0.7rem 1.1rem;
-  background: var(--ink);
-  color: var(--page);
+  background: #ffffff;
+  color: #10243e;
+  font-weight: 600;
   transform: translateY(-5rem);
 }
 .skip:focus {
+  outline-color: #a5cdfb;
   transform: none;
 }
 .button {
@@ -293,6 +303,12 @@
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
+.picker:disabled {
+  opacity: 0.5;
+}
+.picker:disabled input {
+  cursor: default;
+}
 
 /* ---------- Header and footer ---------- */
 
@@ -383,10 +399,27 @@
   transform: none;
 }
 .masthead__menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   min-height: 2.75rem;
   font-size: 0.9375rem;
   font-weight: 600;
 }
+/* Points down, and up again once the menu is open. */
+.masthead__menu::after {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+}
+.masthead__menu[aria-expanded='true']::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
 /* A phone has room for the first two. The rest are in its menu. */
 .masthead__bar nav a:nth-child(n + 3),
 .masthead__bar .motion-switch,
@@ -405,8 +438,16 @@
 .theme-switch svg {
   width: 1.125rem;
 }
+/* It opens over the page. If it pushed the page down, closing it would move what is under the
+   finger. */
 .menu:not([hidden]) {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
   display: grid;
+  background: var(--band);
+  border-bottom: 1px solid var(--edge);
   max-height: calc(100dvh - 3.75rem);
   overflow-y: auto;
   padding-block: 0.25rem 1.25rem;
@@ -420,10 +461,29 @@
   border-top: 1px solid var(--line);
   font-size: 1.0625rem;
 }
+/* The page the reader is on, marked like the current stop on the career line. */
+.menu nav a[aria-current]::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--accent);
+}
 .menu__switches {
   display: flex;
-  gap: 1rem;
-  margin-left: -0.75rem;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+.menu__switches button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: auto;
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 /* Closes the navy band that the contact details open. */
 .colophon {
@@ -620,6 +680,9 @@ main:has(.contact) + .colophon .wrap {
 
 .duo {
   display: grid;
+  /* The request on the line between the two never runs on into the next section. */
+  overflow: clip;
+  overflow-clip-margin: 5px;
 }
 .duo > section {
   padding: 2.75rem var(--margin);
@@ -643,15 +706,6 @@ main:has(.contact) + .colophon .wrap {
   margin-top: 0.15rem;
   color: var(--soft);
   font-size: 0.9375rem;
-}
-/* Each of these opens a post or a project, so the link shows. */
-.duo h3 a {
-  text-decoration-color: var(--edge);
-  text-underline-offset: 5px;
-}
-.duo h3 a:hover,
-.duo h3 a:focus-visible {
-  text-decoration-color: currentColor;
 }
 /* The principles speak loudest here. */
 .duo__lead h3 {
@@ -708,6 +762,17 @@ main:has(.contact) + .colophon .wrap {
   color: var(--soft);
   font-size: 0.9375rem;
 }
+/* On a phone the answer comes straight after the choices, where the finger is, and the picture
+   follows. */
+.lanes__figure,
+.call__figure {
+  display: flex;
+  flex-direction: column;
+}
+.lanes__caption,
+.call__answer {
+  order: -1;
+}
 .call__figure svg {
   display: block;
   width: 100%;
@@ -727,7 +792,6 @@ main:has(.contact) + .colophon .wrap {
 }
 .call__answer {
   min-height: 9.5rem;
-  margin-top: 1rem;
 }
 .call__answer p + p {
   max-width: 36rem;
@@ -873,7 +937,6 @@ main:has(.contact) + .colophon .wrap {
 }
 .lanes__caption {
   min-height: 8.5rem;
-  margin-top: 1rem;
 }
 
 /* ---------- For everyone ---------- */
@@ -934,10 +997,10 @@ main:has(.contact) + .colophon .wrap {
   height: 3px;
 }
 .reel__stops button::before {
-  background: var(--line);
+  background: var(--edge);
 }
 .reel__stops button:hover::before {
-  background: var(--edge);
+  background: var(--ink);
 }
 .reel__stops i {
   background: var(--accent);
@@ -1059,6 +1122,9 @@ main:has(.contact) + .colophon .wrap {
   gap: 0.375rem;
   margin-top: 0.75rem;
 }
+.film:not(:has(:nth-child(5))):has(:nth-child(4)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .film img {
   width: 100%;
   height: auto;
@@ -1095,6 +1161,7 @@ main:has(.contact) + .colophon .wrap {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .stage__tabs button {
+  position: relative;
   display: block;
   padding: 0.75rem 0.5rem 0.75rem 0;
   border-top: 1px solid var(--line);
@@ -1116,6 +1183,17 @@ main:has(.contact) + .colophon .wrap {
 }
 .stage__tabs button:hover {
   color: var(--ink);
+}
+/* Drawn inside the tab, since a ring around it would run over the name of the next one. */
+.stage__tabs button:focus-visible {
+  outline: none;
+}
+.stage__tabs button:focus-visible::before {
+  content: '';
+  position: absolute;
+  inset: 6px 0.75rem 0 -0.5rem;
+  border: 3px solid var(--accent);
+  pointer-events: none;
 }
 .stage__tabs button[aria-selected='true'] {
   color: var(--ink);
@@ -1183,6 +1261,19 @@ main:has(.contact) + .colophon .wrap {
 .demo__picture {
   width: 100%;
   max-width: 33rem;
+}
+/* On a phone the words and the button come before the picture they change, so both can be seen at
+   once. The tape has buttons of its own and stays where the keyboard expects it. */
+@media (max-width: 55.99rem) {
+  .demo__picture:not(.tape) {
+    order: 1;
+  }
+  .demo > :is(.tally, .trace__words) {
+    order: 2;
+  }
+  .demo:not(:has(.tape)) .demo__caption {
+    min-height: 9rem;
+  }
 }
 .demo__caption {
   min-height: 10.5rem;
@@ -1265,6 +1356,11 @@ main:has(.contact) + .colophon .wrap {
   margin-block: 0.5rem;
   padding-left: 1.3rem;
   list-style: decimal;
+}
+.trace__words ul {
+  display: grid;
+  gap: 0.3rem;
+  margin-block: 0.5rem;
 }
 .trace__words p + p {
   margin-top: 0.5rem;
@@ -1387,7 +1483,7 @@ main:has(.contact) + .colophon .wrap {
   color: var(--ink);
 }
 .tally .is-heard span {
-  color: var(--accent);
+  font-weight: 600;
 }
 .tally .is-missed span {
   color: var(--fault);
@@ -1629,6 +1725,10 @@ main:has(.contact) + .colophon .wrap {
   margin-top: var(--gap);
   padding-block: 2.5rem;
 }
+/* The page above it has already left the space. */
+.page + .contact {
+  margin-top: 0;
+}
 .contact__inner {
   display: grid;
   gap: 1.5rem;
@@ -1659,7 +1759,13 @@ main:has(.contact) + .colophon .wrap {
 }
 .contact__address a {
   color: inherit;
-  text-decoration-color: transparent;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+}
+/* As wide as its longest words, so that the links beside it stay where they are. */
+.contact__copy {
+  min-width: 6.25rem;
+  text-align: left;
 }
 .contact__address a:hover,
 .contact__address a:focus-visible {
@@ -1861,14 +1967,14 @@ main:has(.contact) + .colophon .wrap {
   margin-top: 0.75rem;
   column-gap: 2rem;
 }
-.catalog__shelf--services:not(.is-all) section:nth-child(n + 4) {
+.catalog__shelf--services:not(.is-all) > div:nth-child(n + 4) {
   display: none;
 }
-.catalog__shelf section {
+.catalog__shelf > div {
   break-inside: avoid;
   padding-bottom: 1rem;
 }
-.catalog__shelf h3 {
+.catalog__shelf h4 {
   font-family: inherit;
   font-size: 0.9375rem;
   letter-spacing: 0;
@@ -1883,7 +1989,7 @@ main:has(.contact) + .colophon .wrap {
   display: inline-block;
   padding-block: 0.15rem;
   color: var(--soft);
-  text-decoration-color: transparent;
+  text-decoration-color: var(--edge);
 }
 .catalog__shelf a:hover,
 .catalog__shelf a:focus-visible {
@@ -1941,9 +2047,23 @@ main:has(.contact) + .colophon .wrap {
   gap: 1.25rem;
   white-space: nowrap;
 }
-.not-found {
-  display: grid;
-  gap: 1.25rem;
+/* The way to a page that isn't there. */
+.page-head .actions {
+  margin-top: 1.25rem;
+}
+.lost {
+  display: block;
+  width: min(40rem, 100%);
+  margin-top: 3rem;
+}
+.lost .request {
+  fill: var(--accent);
+}
+.lost__gap {
+  fill: none;
+  stroke: var(--fault);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
 }
 .loading {
   min-height: 100vh;
@@ -1951,6 +2071,15 @@ main:has(.contact) + .colophon .wrap {
 
 /* ---------- Post ---------- */
 
+.post__back {
+  margin-bottom: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.post__back a {
+  display: inline-block;
+  padding-block: 0.6rem;
+}
 .post__meta {
   display: flex;
   flex-wrap: wrap;
@@ -1996,6 +2125,10 @@ main:has(.contact) + .colophon .wrap {
 .outline-small a:hover {
   color: var(--ink);
   text-decoration-color: currentColor;
+}
+/* The list scrolls, which would cut off a ring drawn around its links. */
+.contents-list a:focus-visible {
+  outline-offset: -3px;
 }
 .contents-list a[aria-current] {
   color: var(--ink);
@@ -2129,8 +2262,29 @@ pre {
 .code pre {
   overflow-x: auto;
   padding: 2.75rem 1.25rem 1.25rem;
-  background: var(--panel);
+  /* A shadow at the edge where there is more to scroll to. The panel's own color covers it at the
+     end. */
+  background:
+    linear-gradient(to right, var(--panel) 40%, transparent) 0 0 / 3rem 100% no-repeat local,
+    linear-gradient(to left, var(--panel) 40%, transparent) 100% 0 / 3rem 100% no-repeat local,
+    linear-gradient(to right, var(--line), transparent) 0 0 / 1rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--line), transparent) 100% 0 / 1rem 100% no-repeat scroll,
+    var(--panel);
   line-height: 1.6;
+}
+.code--figure pre {
+  padding-top: 1.25rem;
+}
+.prose .box {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.35em;
+  border: 1.5px solid var(--edge);
+}
+.prose .contains-task-list {
+  padding-left: 0;
+  list-style: none;
 }
 .prose pre code {
   padding: 0;
@@ -2370,6 +2524,13 @@ pre {
 
   /* What scrolling itself moves, where the browser can tie an animation to it. */
   @supports (animation-timeline: scroll()) {
+    /* At the top the header is one with the introduction. Further down it gets an edge, or it
+       would run into the navy sections that pass under it. */
+    .masthead:not(.is-open) {
+      animation: edge linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 8rem;
+    }
     .duo {
       view-timeline: --duo block;
     }
@@ -2409,7 +2570,8 @@ pre {
     animation-iteration-count: 1 !important;
     transition: none !important;
   }
-  .duo__seam::before {
+  .duo__seam::before,
+  .masthead {
     animation: none !important;
   }
   .post::before,
@@ -2418,6 +2580,11 @@ pre {
   }
 }
 
+@keyframes edge {
+  to {
+    box-shadow: 0 1px var(--edge);
+  }
+}
 @keyframes write {
   from {
     clip-path: inset(-10% 100% -25% 0);
@@ -2612,6 +2779,8 @@ pre {
 :is(.post-row, .stories li) h3 a > span {
   position: relative;
   display: inline-block;
+  /* The line under a link doesn't reach into a box of its own. */
+  text-decoration: inherit;
   transition: transform 0.22s ease-out;
 }
 :is(.post-row, .stories li) h3 a > span::before {
@@ -2874,11 +3043,13 @@ pre {
   }
   .lanes__figure,
   .call__figure {
+    display: block;
     grid-row: 1 / span 2;
     grid-column: 2;
   }
   .call__answer {
     min-height: 7rem;
+    margin-top: 1rem;
   }
   /* Wide, narrow, then narrow, wide. The pictures in a row are equally tall. */
   .open__list {
@@ -2901,7 +3072,8 @@ pre {
   .news__title {
     font-size: 1.875rem;
   }
-  .film {
+  .film,
+  .film:not(:has(:nth-child(5))):has(:nth-child(4)) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
   .lanes li {
@@ -2914,6 +3086,7 @@ pre {
     margin: 0;
   }
   .lanes__caption {
+    margin-top: 1rem;
     min-height: 6.5rem;
     padding-left: 8.5rem;
   }
@@ -3009,7 +3182,47 @@ pre {
   }
 }
 
+/* High contrast drops every background, and with it anything drawn or marked with one alone. */
 @media (forced-colors: active) {
+  .button,
+  .masthead {
+    border: 1px solid ButtonBorder;
+  }
+  :is(.picker, .catalog__tabs) input:checked + span {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+  :is(.picker, .catalog__tabs) input:focus-visible + span {
+    outline-color: CanvasText;
+  }
+  .stage__tabs::after,
+  .masthead__bar nav a::after,
+  :is(.claims__stops, .reel__stops) i,
+  .menu nav a[aria-current]::before,
+  .contents-list a[aria-current]::before,
+  .steps .is-now,
+  .career li:first-child::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  :is(.claims__stops, .reel__stops) button::before,
+  .tape li b,
+  .tape__head i,
+  .tape input {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+  .tape input {
+    background: linear-gradient(ButtonText, ButtonText) 50% 50% / calc(100% - 1.25rem) 2px no-repeat;
+  }
+  .tape input::-webkit-slider-thumb {
+    background: Highlight;
+  }
+  .tape input::-moz-range-thumb {
+    background: Highlight;
+  }
   .edge,
   .node__box {
     stroke: CanvasText;
@@ -3029,13 +3242,15 @@ pre {
 }
 
 @media print {
-  .masthead nav,
-  .theme-switch,
-  .masthead__menu,
+  .masthead,
   .contents-list,
   .outline-small,
   .code button,
   .demo__buttons,
+  .claims__stops,
+  .reel__stops,
+  .contact__copy,
+  .post__back,
   .related {
     display: none;
   }

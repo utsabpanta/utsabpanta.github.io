@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import portrait from '../assets/utsab.webp';
 import Calls from '../components/Calls';
 import Claims from '../components/Claims';
+import Contact from '../components/Contact';
 import EventFigure from '../components/EventFigure';
 import Open from '../components/Open';
 import SEO from '../components/SEO';
@@ -20,7 +20,7 @@ import {
   personSchema,
   tools,
 } from '../data/site';
-import { allPosts, getPost, tidy, topicOf } from '../lib/posts';
+import { getPost, tidy, topicOf } from '../lib/posts';
 import type { PostMeta } from '../types/blog';
 
 function Intro() {
@@ -132,7 +132,7 @@ function Writing() {
     <section className="wrap section" id="writing" aria-labelledby="writing-title">
       <header className="section__head">
         <h2 id="writing-title">Writing</h2>
-        <Link to="/blog">All {allPosts.length} posts</Link>
+        <Link to="/blog">All posts</Link>
       </header>
       <div className="stories" data-reveal="">
         <div className="stories__lead">
@@ -149,45 +149,6 @@ function Writing() {
   );
 }
 
-function Contact() {
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // The address is on the page as text, so it can still be selected by hand.
-    }
-  };
-
-  return (
-    <section className="contact" id="contact" aria-labelledby="contact-title">
-      <div className="wrap contact__inner" data-reveal="">
-        <div>
-          <h2 id="contact-title">Say hello</h2>
-          <p>
-            Want to collaborate on a project, or just have a coffee chat? I’d like to hear from you.
-          </p>
-        </div>
-        <div>
-          <p className="contact__address">
-            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-          </p>
-          <div className="actions">
-            <button type="button" className="text-button" onClick={copy}>
-              <span aria-live="polite">{copied ? 'Copied' : 'Copy address'}</span>
-            </button>
-            <a href={LINKEDIN}>LinkedIn</a>
-            <a href={GITHUB}>GitHub</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function Home() {
   return (
     <>
@@ -195,8 +156,8 @@ export default function Home() {
       <Intro />
       <LeadAndBuild />
       <Calls />
-      <Open />
       <Stage />
+      <Open />
       <Writing />
       <Contact />
     </>

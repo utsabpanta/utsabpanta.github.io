@@ -10,7 +10,7 @@ export default function NewsFigure({ href }: { href: string }) {
           First report
         </span>
         <span className="news__stop">
-          <b>Sunday</b>
+          <b>Saturday</b>
           An update
         </span>
         <span className="news__stop is-here">

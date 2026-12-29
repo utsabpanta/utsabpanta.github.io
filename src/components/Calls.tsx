@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { debts, stepIn } from '../data/calls';
+import { useKept } from '../lib/kept';
 import Acts, { type Act } from './Acts';
 import { DebtFigure, PlaceFigure } from './CallFigures';
 import Lanes from './Lanes';
@@ -29,7 +30,7 @@ function Call<T extends Situation>({
   figure: (situation: T) => ReactNode;
   source: ReactNode;
 }) {
-  const [chosen, setChosen] = useState(start);
+  const [chosen, setChosen] = useKept(name, start, (kept) => kept in situations);
   const situation = situations[chosen];
   return (
     <div className="call">

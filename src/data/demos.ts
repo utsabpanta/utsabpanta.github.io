@@ -198,7 +198,7 @@ export const runs: Run[] = [
     ],
     end: {
       lead: 'Nothing crashed, but one lookup failed.',
-      text: 'Go back to the red mark to see what the agent knew at that moment.',
+      text: 'Go back to Weather, the step that failed, to see what the agent knew at that moment.',
     },
   },
   {

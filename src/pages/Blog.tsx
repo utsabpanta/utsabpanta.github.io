@@ -1,9 +1,11 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Contact from '../components/Contact';
 import Mark from '../components/Mark';
 import PageHead from '../components/PageHead';
 import SEO from '../components/SEO';
 import { SITE_URL } from '../data/site';
+import { useKept } from '../lib/kept';
 import { allPosts, formatDate, tidy, topicOf, topics } from '../lib/posts';
 import type { PostMeta } from '../types/blog';
 
@@ -33,6 +35,7 @@ function Rows({ posts, withTopic }: { posts: PostMeta[]; withTopic?: boolean }) 
           <p className="meta">
             {withTopic && <span>{topicOf(post)}</span>}
             <time dateTime={post.date}>{formatDate(post.date, 'short')}</time>
+            <span>{post.readTime} min</span>
           </p>
         </li>
       ))}
@@ -61,9 +64,11 @@ function Latest({ post }: { post: PostMeta }) {
 }
 
 export default function Blog() {
-  const [view, setView] = useState<(typeof views)[number]>('By topic');
+  const [view, setView] = useKept<(typeof views)[number]>('posts-by', 'By topic', (kept) =>
+    views.includes(kept)
+  );
   const [arranged, setArranged] = useState(false);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useKept('posts-search', '');
   const term = useDeferredValue(search.trim().toLowerCase());
 
   const found = useMemo(
@@ -115,7 +120,8 @@ export default function Blog() {
       </PageHead>
       <div className="wrap page">
         <div className="tools">
-          <fieldset className="picker">
+          {/* What a search finds is one list, so there is nothing to arrange. */}
+          <fieldset className="picker" disabled={!!term}>
             <legend className="sr-only">Arrange posts</legend>
             {views.map((name) => (
               <label key={name}>
@@ -134,7 +140,7 @@ export default function Blog() {
             ))}
           </fieldset>
           <label className="search">
-            <span>Search posts</span>
+            <span>Search titles and topics</span>
             <input
               id="post-search"
               type="search"
@@ -176,6 +182,7 @@ export default function Blog() {
           </div>
         )}
       </div>
+      <Contact />
     </>
   );
 }

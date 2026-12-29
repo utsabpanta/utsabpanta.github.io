@@ -1,13 +1,14 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { countOf, shelves } from '../data/catalog';
 import { awsSystemDesign } from '../data/projects';
+import { useKept } from '../lib/kept';
 
 /** The contents of aws-system-design. Every name opens its page in the repo. */
 export default function Catalog() {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useKept('catalog', 0, (kept) => kept in shelves);
   /** It starts with the first few groups, since all 132 services would push the rest away. */
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useKept('catalog-all', false);
   const shelf = shelves[open];
   const more = useRef<HTMLButtonElement>(null);
 
@@ -41,8 +42,8 @@ export default function Catalog() {
         className={`swap catalog__shelf catalog__shelf--${shelf.id} ${all ? 'is-all' : ''}`}
       >
         {shelf.groups.map(({ title, folder, entries }) => (
-          <section key={folder} aria-label={title ?? shelf.label}>
-            {title && <h3>{title}</h3>}
+          <div key={folder}>
+            {title && <h4>{title}</h4>}
             <ul>
               {entries.map(([name, slug]) => (
                 <li key={slug}>
@@ -50,7 +51,7 @@ export default function Catalog() {
                 </li>
               ))}
             </ul>
-          </section>
+          </div>
         ))}
       </div>
       {shelf.groups.length > 1 && (

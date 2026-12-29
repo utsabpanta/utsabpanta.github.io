@@ -117,8 +117,8 @@ export const tools =
 /** The posts on the home page: chosen for range, not the latest four. The first one leads. */
 export const chosenPosts = [
   'event-driven-architecture-guide',
+  'how-much-human-review-is-enough',
   'the-art-of-good-abstractions',
-  'api-design-principles',
   'how-engineering-organizations-should-adopt-ai-agents',
 ];
 
@@ -128,8 +128,8 @@ export const blurbs: Record<string, string> = {
     'When events help, when they don’t, and the mistakes that derail teams.',
   'the-art-of-good-abstractions':
     'When code wants to be unified, and when duplication is the right choice.',
-  'api-design-principles':
-    'REST conventions, error handling and versioning, and the choices that matter most.',
+  'how-much-human-review-is-enough':
+    'Which changes need a person to read every line, and which can rely on tests.',
   'how-engineering-organizations-should-adopt-ai-agents':
     'One system at a time, with review and release funded alongside the tools.',
 };

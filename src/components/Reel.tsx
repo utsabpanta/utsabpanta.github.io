@@ -63,6 +63,10 @@ export default function Reel({ frames, of, href }: { frames: Frame[]; of: string
           </button>
         ))}
         <span aria-hidden>{frames[shown].name}</span>
+        {/* The pictures that change by themselves stay quiet. One that was asked for is described. */}
+        <p className="sr-only" aria-live={picked ? 'polite' : 'off'}>
+          {frames[shown].says}
+        </p>
       </div>
     </div>
   );

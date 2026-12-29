@@ -130,7 +130,9 @@ export default function RewindDemo({ shown }: { shown: boolean }) {
                   <button type="button" onClick={() => goTo(step.to)}>
                     <span className="sr-only">Go to </span>
                     <strong>{step.name}</strong>
-                    <span>{step.to - step.from} ms</span>
+                    <span>
+                      {step.to - step.from} ms{step.failed && ', failed'}
+                    </span>
                   </button>
                   <span className="tape__track">
                     <i

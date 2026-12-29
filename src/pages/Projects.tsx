@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Catalog from '../components/Catalog';
+import Contact from '../components/Contact';
 import { DrillResults, RunTape } from '../components/Evidence';
 import Mark from '../components/Mark';
 import PageHead from '../components/PageHead';
@@ -49,7 +50,7 @@ export default function Projects() {
                 >
                   <Mark name={project.name} />
                   <h3>
-                    <a href={project.href}>
+                    <a href={project.live ?? project.href}>
                       <span>{project.title ?? project.name}</span>
                     </a>
                   </h3>
@@ -62,6 +63,12 @@ export default function Projects() {
                         {isOpen(project) ? project.verb : 'Try it in your browser'}
                       </a>
                     )}
+                    <a
+                      href={project.href}
+                      aria-label={`The code for ${project.title ?? project.name}`}
+                    >
+                      Code
+                    </a>
                     {project.post && (
                       <Link to={`/blog/${project.post.slug}`}>{project.post.label}</Link>
                     )}
@@ -85,6 +92,7 @@ export default function Projects() {
           </section>
         ))}
       </div>
+      <Contact />
     </>
   );
 }

@@ -4,9 +4,11 @@ import ReactMarkdown, { type Components, type ExtraProps } from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight';
 import remarkGfm from 'remark-gfm';
 import portrait from '../assets/utsab.webp';
+import CopyButton from '../components/CopyButton';
 import PageHead from '../components/PageHead';
 import PostGrid from '../components/PostGrid';
 import SEO from '../components/SEO';
+import { figureSays } from '../data/figures';
 import { EMAIL, SITE_URL } from '../data/site';
 import { useCurrentSection } from '../lib/hooks';
 import { formatDate, getBody, getPost, loadBody, relatedPosts, tidy } from '../lib/posts';
@@ -52,31 +54,65 @@ function outline(body: string) {
         .replace(/[`*]/g, '')
         .trim()
     )
-    .map((text) => ({ id: slugify(text), text }))
+    .map((text) => ({ id: slugify(text), text: tidy(text) }))
     .filter(({ id }) => id && !seen.has(id) && seen.add(id));
 }
 
-function CodeBlock({ node, ...props }: ComponentPropsWithoutRef<'pre'> & ExtraProps) {
+/** Only something that scrolls has to be reachable with the keyboard. */
+function useOverflow() {
   const ref = useRef<HTMLPreElement>(null);
-  const [copied, setCopied] = useState(false);
-  void node;
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const el = ref.current!;
+    const sizes = new ResizeObserver(() => setOverflows(el.scrollWidth > el.clientWidth + 1));
+    sizes.observe(el);
+    return () => sizes.disconnect();
+  }, []);
+  return { ref, tabIndex: overflows ? 0 : undefined };
+}
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(ref.current?.innerText ?? '');
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // No clipboard access. The code can still be selected.
-    }
-  };
+const languages: Record<string, string> = {
+  bash: 'shell',
+  html: 'HTML',
+  javascript: 'JavaScript',
+  js: 'JavaScript',
+  json: 'JSON',
+  markdown: 'Markdown',
+  python: 'Python',
+  sql: 'SQL',
+  tsx: 'TypeScript',
+  typescript: 'TypeScript',
+  ts: 'TypeScript',
+  yaml: 'YAML',
+};
 
+function CodeBlock({ node, children }: ComponentPropsWithoutRef<'pre'> & ExtraProps) {
+  const box = useOverflow();
+  const text = textOf(node?.children ?? []);
+  const says = figureSays(text);
+  if (says) {
+    return (
+      <div className="code code--figure">
+        <pre {...box} role="img" aria-label={says}>
+          {children}
+        </pre>
+      </div>
+    );
+  }
+  const code = node?.children.find((child) => child.type === 'element');
+  const classes = code?.type === 'element' ? String(code.properties.className ?? '') : '';
+  const language = languages[classes.match(/language-(\w+)/)?.[1] ?? ''];
+  const name = language ? `${language} code` : 'code';
   return (
     <div className="code">
-      <pre ref={ref} tabIndex={0} {...props} />
-      <button type="button" onClick={copy}>
-        {copied ? 'Copied' : 'Copy'}
-      </button>
+      <pre
+        {...box}
+        role={box.tabIndex === 0 ? 'group' : undefined}
+        aria-label={box.tabIndex === 0 ? name : undefined}
+      >
+        {children}
+      </pre>
+      <CopyButton text={() => text.replace(/\n$/, '')} what={`the ${name}`} />
     </div>
   );
 }
@@ -88,6 +124,8 @@ const components: Components = {
   a: ({ href = '', children }) =>
     href.startsWith('/') ? <Link to={href}>{children}</Link> : <a href={href}>{children}</a>,
   pre: CodeBlock,
+  // The boxes of a checklist. They can't be ticked here, and the words beside them say it all.
+  input: () => <span className="box" aria-hidden />,
   // An empty corner cell isn't the heading of anything.
   th: ({ children }) => (children ? <th scope="col">{children}</th> : <td />),
   table: ({ children }) => (
@@ -169,6 +207,9 @@ function Article({ post }: { post: PostMeta }) {
         schema={schemaFor(post)}
       />
       <PageHead>
+        <p className="post__back">
+          <Link to="/blog">All writing</Link>
+        </p>
         <h1>{tidy(post.title)}</h1>
         <p className="post__meta">
           <Link to="/" className="byline">

@@ -6,7 +6,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BLOG_DIR = path.join(__dirname, '../src/content/blog');
 const OUTPUT_DIR = path.join(__dirname, '../dist');
 
-const SITE_URL = 'https://utsabpanta.github.io';
+const SITE_URL = 'https://utsabpant.com';
+// Feed readers know a post by its id. These began at the old address and stay as they were, so
+// that nobody sees every post again as new.
+const ID_URL = 'https://utsabpanta.github.io';
 const SITE_TITLE = 'Utsab Pant';
 const SITE_DESCRIPTION = 'Technical blog about software engineering, architecture, and leadership';
 
@@ -74,7 +77,7 @@ function generateRss() {
       (post) => `    <item>
       <title>${escapeXml(post.title)}</title>
       <link>${SITE_URL}/blog/${post.slug}</link>
-      <guid isPermaLink="true">${SITE_URL}/blog/${post.slug}</guid>
+      <guid isPermaLink="false">${ID_URL}/blog/${post.slug}</guid>
       <pubDate>${new Date(post.date).toUTCString()}</pubDate>
       <description>${escapeXml(post.excerpt)}</description>
     </item>`

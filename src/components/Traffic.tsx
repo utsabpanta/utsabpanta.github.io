@@ -193,7 +193,8 @@ export default function Traffic() {
     };
 
     const tick = (now: number) => {
-      advance(Math.min(0.05, (now - last) / 1000));
+      // The first frame can carry a time from just before the start.
+      advance(Math.min(0.05, Math.max(0, (now - last) / 1000)));
       last = now;
       draw();
       frame = requestAnimationFrame(tick);

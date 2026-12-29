@@ -1,44 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Outlet, useLocation, useNavigationType } from 'react-router-dom';
-import { GITHUB, LINKEDIN } from '../data/site';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { EMAIL, GITHUB, LINKEDIN } from '../data/site';
 import { useCurrentSection, useEntrances } from '../lib/hooks';
-import { isStill } from '../lib/motion';
+import { useNavigation } from '../lib/navigate';
 import MotionSwitch from './MotionSwitch';
+import Recover from './Recover';
 import ThemeSwitch from './ThemeSwitch';
 
 const pages = [
   { label: 'Leadership', to: '/#work', section: 'work' },
-  { label: 'Projects', to: '/projects', section: 'projects' },
+  { label: 'Projects', to: '/projects', section: 'hands-on' },
   { label: 'Writing', to: '/blog', section: 'writing' },
   { label: 'Contact', to: '/#contact', section: 'contact' },
 ];
-
-function useScrollOnNavigate() {
-  const { pathname, hash, key } = useLocation();
-  const type = useNavigationType();
-  const before = useRef('');
-
-  useEffect(() => {
-    const initial = before.current === '';
-    const samePage = before.current === pathname;
-    before.current = pathname;
-    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
-    // Going back to a page puts the reader where they left it, and the browser sees to that.
-    const returning = !initial && !samePage && type === 'POP';
-    if (returning) return;
-    if (target) {
-      // Gliding is for moving around a page. On a new page it would sweep past everything above.
-      target.scrollIntoView({ behavior: samePage && !isStill() ? 'smooth' : 'auto' });
-    } else if (!initial && type !== 'POP') {
-      window.scrollTo(0, 0);
-    }
-    if (initial) return;
-    // The keyboard and screen readers go where the page went.
-    if (target && target.tabIndex < 0) target.tabIndex = -1;
-    if (target) target.focus({ preventScroll: true });
-    else if (!samePage) document.getElementById('main')?.focus({ preventScroll: true });
-  }, [pathname, hash, key, type]);
-}
 
 function PageLinks({ onClick }: { onClick?: () => void }) {
   const { pathname } = useLocation();
@@ -49,7 +23,15 @@ function PageLinks({ onClick }: { onClick?: () => void }) {
       to={to}
       onClick={onClick}
       className={here === section ? 'is-here' : undefined}
-      aria-current={pathname === to ? 'page' : pathname.startsWith(`${to}/`) ? 'true' : undefined}
+      aria-current={
+        pathname === to
+          ? 'page'
+          : pathname.startsWith(`${to}/`)
+            ? 'true'
+            : here === section
+              ? 'location'
+              : undefined
+      }
     >
       {label}
     </Link>
@@ -59,6 +41,7 @@ function PageLinks({ onClick }: { onClick?: () => void }) {
 function Header() {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
   const close = () => setOpen(false);
 
   useEffect(() => {
@@ -68,12 +51,27 @@ function Header() {
       setOpen(false);
       menu.current?.focus();
     };
+    // Pressing or tabbing to anything else closes it, so that it never covers what's in use.
+    const onElsewhere = ({ target }: Event) => {
+      if (target instanceof Node && !header.current?.contains(target)) setOpen(false);
+    };
+    // From here on the links are in the header itself. The same width as in index.css.
+    const wide = window.matchMedia('(min-width: 40rem)');
+    const onWide = () => setOpen(false);
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onElsewhere);
+    document.addEventListener('focusin', onElsewhere);
+    wide.addEventListener('change', onWide);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onElsewhere);
+      document.removeEventListener('focusin', onElsewhere);
+      wide.removeEventListener('change', onWide);
+    };
   }, [open]);
 
   return (
-    <header className={open ? 'masthead is-open' : 'masthead'}>
+    <header className={open ? 'masthead is-open' : 'masthead'} ref={header}>
       <div className="wrap masthead__bar">
         <Link to="/" className="masthead__name" onClick={close}>
           Utsab Pant
@@ -91,7 +89,7 @@ function Header() {
           aria-controls="menu"
           onClick={() => setOpen(!open)}
         >
-          {open ? 'Close' : 'Menu'}
+          Menu
         </button>
       </div>
       <div id="menu" className="wrap menu" hidden={!open}>
@@ -101,8 +99,8 @@ function Header() {
           <a href={GITHUB}>GitHub</a>
         </nav>
         <div className="menu__switches">
-          <MotionSwitch />
-          <ThemeSwitch />
+          <MotionSwitch named />
+          <ThemeSwitch named />
         </div>
       </div>
     </header>
@@ -110,9 +108,10 @@ function Header() {
 }
 
 export default function Layout() {
-  useScrollOnNavigate();
+  useNavigation();
   const { pathname } = useLocation();
-  const home = pathname === '/';
+  /** These pages have just said how to get in touch. */
+  const said = ['/', '/projects', '/blog'].includes(pathname.replace(/(.)\/$/, '$1'));
   useEntrances(pathname);
   // The first page is already there. Every later one slides in.
   const first = useRef(pathname);
@@ -127,17 +126,24 @@ export default function Layout() {
 
       <main id="main" tabIndex={-1}>
         <div key={pathname} className={first.current ? undefined : 'arrive'}>
-          <Outlet />
+          <Recover>
+            <Outlet />
+          </Recover>
         </div>
       </main>
 
       <footer className="colophon">
         <div className="wrap">
-          <p>© {new Date().getFullYear()} Utsab Pant, Milwaukee, Wisconsin</p>
+          {/* The page may have been made last year. */}
+          <p suppressHydrationWarning>
+            © {new Date().getFullYear()} Utsab Pant, Milwaukee, Wisconsin
+          </p>
           <ul>
-            {/* The home page has just shown these two. */}
-            {!home && (
+            {!said && (
               <>
+                <li>
+                  <a href={`mailto:${EMAIL}`}>Email</a>
+                </li>
                 <li>
                   <a href={GITHUB}>GitHub</a>
                 </li>

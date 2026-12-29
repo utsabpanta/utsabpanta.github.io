@@ -186,6 +186,23 @@ export default function BreakDemo({ shown }: { shown: boolean }) {
           ))}
         </ul>
       )}
+      <details className="trace__words">
+        <summary>Read this as text</summary>
+        <p>
+          Customers come in through a gateway. It sends orders to checkout, and people who are
+          looking around to the catalog. Checkout charges cards through payments, which calls a card
+          processor outside the shop, and saves each order in the database. The catalog reads from
+          the cache and the database.
+        </p>
+        <ul>
+          {faults.map(({ label, alert, customers, lesson }) => (
+            <li key={label}>
+              <strong>{label}:</strong> {customers} {alert ? `The alert is ${alert}.` : 'No alert.'}{' '}
+              {lesson}
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }

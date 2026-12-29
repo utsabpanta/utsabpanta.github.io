@@ -28,7 +28,7 @@ export function RunTape() {
           <li key={name} className={failed ? 'is-failed' : undefined}>
             <span>
               <strong>{name}</strong>
-              {to - from} ms
+              {to - from} ms{failed && ', failed'}
             </span>
             <span className="tape__track" aria-hidden>
               <i

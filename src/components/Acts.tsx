@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useLocation } from 'react-router-dom';
+import { keptHere, useKept } from '../lib/kept';
 
 export interface Act {
   /** Also the end of the address that opens it, as in /#try-alarmdrill. */
@@ -18,7 +19,7 @@ export interface Act {
 
 /** A few things on one stage, one at a time, with a big word for each to choose it by. */
 export default function Acts({ acts, titleId }: { acts: Act[]; titleId: string }) {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useKept(titleId, 0, (kept) => kept in acts);
   /** Which side the next one comes in from, once one has been chosen. */
   const [from, setFrom] = useState(0);
   /** One that has been opened stays as the visitor left it. */
@@ -29,17 +30,22 @@ export default function Acts({ acts, titleId }: { acts: Act[]; titleId: string }
     if (to === open) return;
     setFrom(Math.sign(to - open));
     setOpen(to);
-    setOpened((before) => [...before, to]);
+    setOpened((before) => [...before, open, to]);
   };
 
   // A link such as /#try-alarmdrill opens that one.
   const { hash, key } = useLocation();
+  const arrived = useRef(false);
   useEffect(() => {
+    // Coming back to the page, the one that was open last wins.
+    const cameBack = !arrived.current && keptHere(titleId) !== undefined;
+    arrived.current = true;
+    if (cameBack) return;
     const to = acts.findIndex(({ id }) => hash === `#try-${id}`);
     if (to === -1) return;
     setOpen(to);
     setOpened((before) => [...before, to]);
-  }, [acts, hash, key]);
+  }, [acts, hash, key, setOpen, titleId]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     const to = {
@@ -96,7 +102,7 @@ export default function Acts({ acts, titleId }: { acts: Act[]; titleId: string }
           style={{ '--from': from } as CSSProperties}
         >
           <p className="stage__about">{about}</p>
-          {opened.includes(i) && panel(i === open)}
+          {(i === open || opened.includes(i)) && panel(i === open)}
         </div>
       ))}
     </>

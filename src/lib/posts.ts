@@ -24,7 +24,7 @@ export async function loadBody(slug: string): Promise<void> {
   if (file && !bodies.has(slug)) bodies.set(slug, parsePost(slug, await file()).body);
 }
 
-export const topics = ['Architecture', 'Leadership', 'Agentic engineering', 'Other'] as const;
+export const topics = ['Leadership', 'Architecture', 'Agentic engineering', 'Other'] as const;
 
 export type Topic = (typeof topics)[number];
 

@@ -1,36 +1,11 @@
-import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { isStill } from '../lib/motion';
+import { chooseTheme, themeNow, useTheme } from '../lib/theme';
 
-type Theme = 'light' | 'dark';
-
-/** The browser's own bar takes the color of the header. */
-const paintBar = () =>
-  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-    const band = getComputedStyle(document.documentElement).getPropertyValue('--band');
-    meta.setAttribute('content', band.trim());
-  });
-
-export default function ThemeSwitch() {
-  const [theme, setTheme] = useState<Theme>('light');
-
-  useEffect(() => {
-    setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-    paintBar();
-  }, []);
-
-  const change = () => {
-    const next: Theme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-    document.documentElement.classList.toggle('dark', next === 'dark');
-    document.documentElement.classList.toggle('light', next === 'light');
-    setTheme(next);
-    paintBar();
-    try {
-      localStorage.setItem('theme', next);
-    } catch {
-      // Private windows can refuse storage. The switch still works for this visit.
-    }
-  };
+/** In the header it's a mark alone. In the menu there is room for its name. */
+export default function ThemeSwitch({ named }: { named?: boolean }) {
+  const name = useTheme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  const change = () => chooseTheme(themeNow() === 'dark' ? 'light' : 'dark');
 
   /** The new theme opens as a circle from the switch, where the browser can do that. */
   const toggle = (event: React.MouseEvent) => {
@@ -57,12 +32,13 @@ export default function ThemeSwitch() {
       type="button"
       className="theme-switch"
       onClick={toggle}
-      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      aria-label={named ? undefined : name}
     >
       <svg viewBox="0 0 20 20" aria-hidden>
         <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
         <path d="M10 2a8 8 0 0 1 0 16Z" fill="currentColor" />
       </svg>
+      {named && name}
     </button>
   );
 }

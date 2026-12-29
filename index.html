@@ -45,21 +45,39 @@
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="alternate" type="application/rss+xml" title="Utsab Pant's Blog" href="/rss.xml" />
     <!-- Titles, descriptions, social tags and schema come from src/components/SEO.tsx at prerender. -->
-    <!-- Single Page Apps for GitHub Pages - redirect script -->
-    <script type="text/javascript">
-      (function (l) {
-        if (l.search[1] === '/') {
-          var decoded = l.search
-            .slice(1)
-            .split('&')
-            .map(function (s) {
-              return s.replace(/~and~/g, '&');
-            })
-            .join('?');
-          window.history.replaceState(null, null, l.pathname.slice(0, -1) + decoded + l.hash);
+    <!-- Without scripts, only what works without them is shown. -->
+    <noscript>
+      <style>
+        .masthead__menu,
+        .motion-switch,
+        .theme-switch,
+        .tools,
+        .picker,
+        .demo__buttons,
+        .claims__stops,
+        .reel__stops button,
+        .tape__scrub,
+        .catalog__more,
+        .code button,
+        .contact__copy {
+          display: none !important;
         }
-      })(window.location);
-    </script>
+        .masthead__bar nav {
+          display: flex !important;
+          flex-wrap: wrap;
+        }
+        .masthead__bar nav a {
+          display: inline-flex !important;
+        }
+        .masthead__bar {
+          height: auto !important;
+          flex-wrap: wrap;
+        }
+        .catalog__shelf > div {
+          display: block !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
