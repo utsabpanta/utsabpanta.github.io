@@ -1,15 +1,16 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import { useBeforePaint } from '../lib/kept';
 import { Link, useLocation } from 'react-router-dom';
 import { EMAIL, GITHUB } from '../data/site';
 import {
   breakRest,
   comeBack,
-  isQuiet,
+  isAllDown,
+  isBarQuiet,
   leave,
   parts,
+  partsIn,
   startBreaking,
-  total,
   useDay,
   type Day,
 } from '../lib/day';
@@ -18,21 +19,27 @@ const HOW = `${GITHUB}/utsabpanta.github.io/blob/main/src/components/Part.tsx`;
 const timeOf = (ms: number) => (ms < 1 ? 'under 1 ms' : `${Math.round(ms)} ms`);
 const plural = (n: number) => (n === 1 ? '1 part' : `${n} parts`);
 
-function saysNow({ phase, down, moved, rest, last }: Day) {
+function saysNow(day: Day) {
+  const { phase, down, moved, home, rest, last } = day;
+  const all = partsIn(day);
   if (phase === 'back') {
-    return last.broke === total
-      ? `You broke all ${total} parts, and “Email me” never went away.`
-      : `You broke ${plural(last.broke)}, and the other ${total - last.broke} never noticed.`;
+    return last.broke === all
+      ? `You broke all ${all} parts, and “Email me” never went away.`
+      : `You broke ${plural(last.broke)}, and the other ${all - last.broke} never noticed.`;
   }
   const id = down.at(-1);
-  if (!id) return `This page is ${total} separate parts. Press one to break it.`;
-  const left = total - down.length;
+  if (!id) return `This page is ${all} separate parts. Press one to break it.`;
+  const left = all - down.length;
   if (!left) return 'Everything is down, except the way to reach me.';
   if (rest) return 'Taking down the rest…';
   const [name, are = 'is'] = parts[id];
-  return `${name} ${are} down. ${
-    moved ? '“Email me” moved to a part that’s still up.' : `The other ${left} didn’t notice.`
-  }`;
+  const next =
+    moved && id === 'intro'
+      ? '“Email me” moved to a part that’s still up.'
+      : home === 'intro'
+        ? `The other ${left} didn’t notice.`
+        : `${left === 1 ? 'One part is' : `${left} parts are`} still up, and so is “Email me”.`;
+  return `${name} ${are} down. ${next}`;
 }
 
 /** Runs the bad day from the bottom of the window. */
@@ -67,8 +74,8 @@ export default function BreakBar() {
   useEffect(() => {
     if (phase === 'off') return;
     says.current?.focus({ preventScroll: true });
-    const onKey = ({ key }: KeyboardEvent) => {
-      if (key !== 'Escape') return;
+    const onKey = ({ key, repeat }: KeyboardEvent) => {
+      if (key !== 'Escape' || repeat || isBarQuiet()) return;
       if (phase === 'breaking') comeBack();
       else leave();
     };
@@ -77,10 +84,17 @@ export default function BreakBar() {
   }, [phase]);
 
   // The button that was pressed goes away with the last part.
-  const allDown = down.length === total;
+  const allDown = isAllDown(day);
   useEffect(() => {
     if (allDown) says.current?.focus({ preventScroll: true });
   }, [allDown]);
+
+  /** These may have just taken the place of the buttons that were here. */
+  const ignoreEarly = (event: MouseEvent) => {
+    if (event.detail === 0 || !isBarQuiet()) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
 
   if (!on) return null;
   return (
@@ -95,8 +109,8 @@ export default function BreakBar() {
           {saysNow(day)}
         </p>
         {phase === 'breaking' ? (
-          <div className="actions">
-            {!rest && (
+          <div className="actions" onClickCapture={ignoreEarly}>
+            {!rest && !allDown && (
               <button type="button" className="button button--line" onClick={breakRest}>
                 {down.length ? 'Break the rest' : 'Break everything'}
               </button>
@@ -109,20 +123,12 @@ export default function BreakBar() {
         ) : (
           <>
             <p className="breakbar__more">
-              The failures were real: the errors are in your browser’s console. Drawing{' '}
-              {last.broke === 1 ? 'it' : 'them'} again took {timeOf(last.ms)}, and the flying was
-              just for show. See <a href={HOW}>the code</a>, or{' '}
+              One failure shouldn’t take everything down. These were real: the errors are in your
+              browser’s console, and drawing {last.broke === 1 ? 'the part' : 'the parts'} again
+              took {timeOf(last.ms)}. See <a href={HOW}>the code</a>, or{' '}
               <Link to="/projects#system-design-prototypes">the same idea in a bigger system</Link>.
             </p>
-            <div
-              className="actions"
-              onClickCapture={(event) => {
-                // These have just taken the place of the buttons that were here.
-                if (event.detail === 0 || !isQuiet()) return;
-                event.preventDefault();
-                event.stopPropagation();
-              }}
-            >
+            <div className="actions" onClickCapture={ignoreEarly}>
               <a className="button" href={`mailto:${EMAIL}`}>
                 Email me
               </a>

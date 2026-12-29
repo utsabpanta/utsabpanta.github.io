@@ -37,7 +37,7 @@ export default function Projects() {
           Open-source work, from an AWS reference to a racing game. Everything is on{' '}
           <a href={GITHUB}>GitHub</a>, and several run right in your browser.
         </p>
-        <p>I mostly work with {tools}.</p>
+        <p>Tools I work with: {tools}.</p>
       </PageHead>
       <div className="wrap page">
         {projectGroups.map(({ title, projects }) => (

@@ -17,8 +17,8 @@ export default function PayTeaser() {
       </h3>
       <p>
         In this model, one payment with a weak spot can go {answer.ways} ways, and{' '}
-        {answer.waysTwice} of them charge the card twice. Find one yourself, and then find what
-        prevents it.
+        {answer.waysTwice} of them charge the card twice. Those are ways, not odds. Find one
+        yourself, and then find what prevents it.
       </p>
     </div>
   );

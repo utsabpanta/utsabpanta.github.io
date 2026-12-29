@@ -645,14 +645,14 @@ main:has(.contact) ~ .part .colophon .wrap {
   gap: 1.375rem;
 }
 .intro__dare {
-  margin-top: 0.75rem;
-  color: var(--soft);
+  margin-top: 1.25rem;
+  font-weight: 500;
 }
-.intro__facts {
-  max-width: 34rem;
+.intro .intro__dare + .actions {
+  margin-top: 0.875rem;
+}
+.career .intro__facts {
   margin-top: 1.125rem;
-  color: var(--soft);
-  font-size: 0.9375rem;
 }
 /* The photo alone still needs its band. */
 .intro__top:has(.intro__photo) {
@@ -818,11 +818,27 @@ main:has(.contact) ~ .part .colophon .wrap {
   z-index: 4;
 }
 /* The end of the page can scroll clear of the bar and what lies on it. */
-#root:has(.breakbar) {
+#root:has(.breakbar):not(:has(.gone)) {
   padding-bottom: calc(var(--bar, 5rem) + 3rem);
 }
 #root {
   overflow-x: clip;
+}
+html:has(.breakbar) {
+  scroll-padding-bottom: calc(var(--bar, 5rem) + 1rem);
+}
+.part__hit,
+.breakbar :is(a, button) {
+  touch-action: manipulation;
+}
+/* Under everything, and as wide as the window. */
+.intro-band {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  left: 0;
+  background: var(--band);
+  transform-origin: top;
 }
 /* Parts above the window can go too, and the page stays where the glide has put it. */
 body:has(.part__hit) {
@@ -3000,6 +3016,11 @@ pre {
   .lanes__run--3 {
     animation: lane-3 3.8s ease-in-out;
   }
+  /* Once, soon after the page opens: this one is a little loose already. */
+  .intro .break-it {
+    transform-origin: 0 0;
+    animation: loose 1.5s 1.6s ease-in-out;
+  }
   .breakbar {
     animation: step-up 0.25s ease-out backwards;
   }
@@ -3077,6 +3098,21 @@ pre {
   }
 }
 
+@keyframes loose {
+  18% {
+    transform: rotate(7deg);
+  }
+  32% {
+    transform: rotate(3.5deg);
+  }
+  46%,
+  70% {
+    transform: rotate(5.5deg);
+  }
+  86% {
+    transform: rotate(-1deg);
+  }
+}
 @keyframes step-up {
   from {
     opacity: 0;
@@ -3239,6 +3275,10 @@ pre {
 /* ---------- Phones ---------- */
 
 @media (max-width: 39.99rem) {
+  /* Without the name beside it, the photo needs a row of its own. */
+  .intro__top:has(.intro__photo):not(:has(.intro__words)) {
+    padding-top: 6.25rem;
+  }
   /* The email button needs the room more than the links do, and they can’t be used just now. */
   .part--header:has(.lifeline) .masthead__bar nav {
     visibility: hidden;

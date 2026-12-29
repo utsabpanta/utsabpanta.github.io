@@ -15,6 +15,13 @@ export const stepIn: { label: string; place: Place; lead: string; reason: string
       'Taking it over might be faster, once. I’d rather ask what’s slowing them down, and clear that out of the way.',
   },
   {
+    label: 'Everyone waits for my approval',
+    place: 'back',
+    lead: 'I get out of the way.',
+    reason:
+      'If the team can’t ship without me, I’m the bottleneck. They need a clear goal and room to reach it, not my sign-off.',
+  },
+  {
     label: 'An engineer is stuck',
     place: 'beside',
     lead: 'I coach.',
@@ -34,12 +41,5 @@ export const stepIn: { label: string; place: Place; lead: string; reason: string
     lead: 'I join as an architect.',
     reason:
       'A quick fix in one place can cost years in another. I look for that, and for the risks between teams that no single team can see.',
-  },
-  {
-    label: 'Everyone waits for my approval',
-    place: 'back',
-    lead: 'I get out of the way.',
-    reason:
-      'If the team can’t ship without me, I’m the bottleneck. They need a clear goal and room to reach it, not my sign-off.',
   },
 ];

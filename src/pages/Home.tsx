@@ -44,6 +44,9 @@ const Words = () => (
     </div>
     <p className="intro__claim">{claims.top.claim}</p>
     <p className="intro__more">{claims.top.more}</p>
+    <p className="intro__dare">
+      I care most about what happens when one part fails. Go on, break a part.
+    </p>
     <div className="actions">
       <a className="button" href={`mailto:${EMAIL}`} data-life="">
         Email me
@@ -54,12 +57,6 @@ const Words = () => (
         <a href={GITHUB}>GitHub</a>
       </span>
     </div>
-    <p className="intro__dare">
-      I care most about what happens when one part fails. Go on, break one.
-    </p>
-    <p className="intro__facts">
-      12+ years in software. AWS Certified Solutions Architect and Certified Scrum Product Owner.
-    </p>
   </>
 );
 
@@ -74,6 +71,9 @@ const Career = () => (
         </li>
       ))}
     </ol>
+    <p className="intro__facts">
+      12+ years in software. AWS Certified Solutions Architect and Certified Scrum Product Owner.
+    </p>
   </>
 );
 
@@ -200,11 +200,11 @@ export default function Home() {
       <Part id="lead">
         <Lead />
       </Part>
-      <Part id="apps">
-        <Open />
-      </Part>
       <Part id="build">
         <Build />
+      </Part>
+      <Part id="apps">
+        <Open />
       </Part>
       <Part id="writing">
         <Writing />

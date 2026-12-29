@@ -32,8 +32,12 @@ export const animate = (
   options: KeyframeAnimationOptions
 ): Animation | undefined => el.animate?.(frames, options);
 
+/** What fixed things call the bottom, which a phone's own bars and zooming can move. */
+const bottomOf = (el: HTMLElement | null) =>
+  el?.getBoundingClientRect().bottom ?? window.innerHeight;
+/** The bar may still be on its way in, so its height counts and not its place. */
 const barTop = () =>
-  document.querySelector('.breakbar')?.getBoundingClientRect().top ?? window.innerHeight;
+  bottomOf(layer) - (document.querySelector<HTMLElement>('.breakbar')?.offsetHeight ?? 0);
 const inView = ({ left, top, width, height }: Box) =>
   width > 1 &&
   height > 1 &&
@@ -62,7 +66,7 @@ function pieceAt(box: Box, like: Element) {
   Object.assign(el.style, {
     left: `${box.left}px`,
     // Counted from the bottom, where the heap is.
-    top: `${box.top - window.innerHeight}px`,
+    top: `${box.top - bottomOf(layer)}px`,
     width: `${box.width}px`,
     height: `${box.height}px`,
     color: look.color,
@@ -142,7 +146,9 @@ function wholeOf(source: Element): [Box, HTMLElement] {
     el.style.boxShadow = look.boxShadow;
     el.style.lineHeight = `${box.height - 2 * parseFloat(look.borderTopWidth || '0')}px`;
   }
-  el.style.background = paperOf(source);
+  // Under the pointer it shows its other color, which is painted on as a picture.
+  const fill = source.matches('.button:hover') && look.getPropertyValue('--fill');
+  el.style.background = fill || paperOf(source);
   return [box, el];
 }
 
@@ -199,7 +205,10 @@ function piecesOf(part: HTMLElement, room: number): [Box, HTMLElement][] {
       if (node.data.trim()) words.push(...wordsOf(node));
       return;
     }
-    if (!(node instanceof Element) || node.matches('.sr-only, .part__hit, .lifeline, [hidden]')) {
+    if (
+      !(node instanceof Element) ||
+      node.matches('.sr-only, .part__hit, .lifeline, [data-life], [hidden]')
+    ) {
       return;
     }
     if (!inView(node.getBoundingClientRect()) && getComputedStyle(node).display !== 'contents') {
@@ -259,7 +268,7 @@ export function drop(id: string, part: HTMLElement, hit: Point) {
     return {
       el,
       box,
-      tall: window.innerHeight,
+      tall: bottomOf(layer),
       inPart: { x: box.left - corner.left, y: box.top - corner.top },
     };
   });
@@ -269,6 +278,7 @@ export function drop(id: string, part: HTMLElement, hit: Point) {
 /** Everything flies back to its place, and the real thing is there when it lands. */
 export function putBack(find: (id: string) => HTMLElement | null) {
   const pile = layer;
+  const bottom = bottomOf(pile);
   const running: Animation[] = [];
   const go = (...args: Parameters<typeof animate>) => {
     const one = animate(...args);
@@ -290,7 +300,7 @@ export function putBack(find: (id: string) => HTMLElement | null) {
       const delay = wait + Math.random() * 160;
       const there = {
         x: home.left + box.width / 2,
-        y: home.top + box.height / 2 + tall - window.innerHeight,
+        y: home.top + box.height / 2 + tall - bottom,
         turn: 0,
         at: 0,
       };
@@ -301,17 +311,17 @@ export function putBack(find: (id: string) => HTMLElement | null) {
         el,
         inView(home)
           ? [
-              { transform: now },
+              { transform: now, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' },
               { transform: transformTo(there, box), opacity: 1, offset: 0.9 },
               { transform: transformTo(there, box), opacity: 0 },
             ]
           : [{ transform: now }, { transform: now, opacity: 0 }],
-        { duration: BACK, delay, fill: 'both', easing: 'cubic-bezier(0.3, 0, 0.1, 1)' }
+        { duration: BACK, delay, fill: 'both' }
       );
       longest = Math.max(longest, delay + BACK);
     });
-    go(part, [{ opacity: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }], {
-      duration: BACK + 160,
+    go(part, [{ opacity: 0 }, { opacity: 0, offset: 0.75 }, { opacity: 1 }], {
+      duration: BACK + 60,
       delay: wait,
       fill: 'backwards',
     });

@@ -31,6 +31,8 @@ export interface Day {
   broken: PartId[];
   /** What was really seen to fail, by the boundary around it. */
   down: PartId[];
+  /** What failed without anyone's help. Nobody can break it again, and nobody puts it back. */
+  lost: PartId[];
   /** Where the name and the email button are now. Null once nothing is left to hold them. */
   home: PartId | null;
   /** Whether the last failure made them move. */
@@ -44,6 +46,7 @@ const CALM: Day = {
   phase: 'off',
   broken: [],
   down: [],
+  lost: [],
   home: 'intro',
   moved: false,
   rest: false,
@@ -84,8 +87,19 @@ export const isQuiet = () => performance.now() < quietUntil;
 const hush = (ms: number) => {
   quietUntil = performance.now() + ms;
 };
+/** The same for the buttons in the bar, which change places. */
+let barQuietUntil = 0;
+export const isBarQuiet = () => performance.now() < barQuietUntil;
+const hushBar = () => {
+  barQuietUntil = performance.now() + 500;
+};
 
-/** The header first, since it is always in view. Then the first part with its top in sight. */
+/** How many parts there are to break, and whether any is left. */
+export const partsIn = ({ lost }: Day) => total - lost.length;
+export const isAllDown = (now: Day) => now.down.length === partsIn(now);
+
+/** The header first, since it is always in view. Then a part with its top in sight, or one that
+    fills the window, where the button stays at the top. */
 function nextHome(down: PartId[]): PartId | null {
   const up = all().filter(({ dataset }) => !down.includes(dataset.part as PartId));
   // The photo is too small to hold anything.
@@ -96,24 +110,31 @@ function nextHome(down: PartId[]): PartId | null {
       const { top } = el.getBoundingClientRect();
       return top > -40 && top < window.innerHeight - 260;
     }) ??
+    able.find((el) => {
+      const { top, bottom } = el.getBoundingClientRect();
+      return top < window.innerHeight - 260 && bottom > 160;
+    }) ??
     able[0];
   return (best?.dataset.part as PartId | undefined) ?? null;
 }
 
 /** A boundary reports what it caught. That, and not the press, is what counts. */
-export function report(id: PartId) {
-  if (day.down.includes(id)) return;
-  const down = [...day.down, id];
-  const home = day.home && !down.includes(day.home) ? day.home : nextHome(down);
-  set({ down, home, moved: home !== day.home });
-  if (day.phase !== 'breaking' || down.length < total) return;
+export function report(id: PartId, planned: boolean) {
+  if (day.down.includes(id) || day.lost.includes(id)) return;
+  const down = planned ? [...day.down, id] : day.down;
+  const lost = planned ? day.lost : [...day.lost, id];
+  const gone = [...down, ...lost];
+  const home = day.home && !gone.includes(day.home) ? day.home : nextHome(gone);
+  set({ down, lost, home, moved: home !== day.home });
+  if (day.phase !== 'breaking' || !isAllDown(day)) return;
   window.clearTimeout(timer);
-  timer = window.setTimeout(comeBack, isStill() ? 1800 : 3200);
+  timer = window.setTimeout(comeBack, isStill() ? 3000 : 5000);
 }
 
 type Places = Map<string, DOMRect>;
 const LIFE = 'life';
 const GLIDE = 460;
+const EASE = 'cubic-bezier(0.3, 0, 0.1, 1)';
 const placesNow = (): Places =>
   new Map([
     ...all().map((el): [string, DOMRect] => [el.dataset.part!, el.getBoundingClientRect()]),
@@ -123,7 +144,31 @@ const placesNow = (): Places =>
     ]),
   ]);
 
+/** Everything whole again, but for what failed by itself. */
+const calm = (): Day => ({
+  ...CALM,
+  lost: day.lost,
+  home: day.lost.includes('intro') ? nextHome(day.lost) : 'intro',
+});
+
 let gliding: Animation[] = [];
+
+/** The navy behind the introduction isn't a part, so it is drawn on until the page has closed up. */
+function foldBand(height: number, before: DOMRect) {
+  const now = before.top + height;
+  const lost = before.height - height;
+  if (lost <= 0) return;
+  const band = document.createElement('div');
+  band.className = 'intro-band';
+  band.style.top = `${now + window.scrollY}px`;
+  band.style.height = `${lost}px`;
+  document.body.append(band);
+  const one = animate(band, [{ transform: 'none' }, { transform: 'scaleY(0)' }], {
+    duration: GLIDE,
+    easing: EASE,
+  });
+  window.setTimeout(() => band.remove(), one ? GLIDE : 0);
+}
 
 /** What is still up closes the gap, and the email button flies to its new place. */
 function glide(before: Places) {
@@ -138,7 +183,7 @@ function glide(before: Places) {
     if (!x && !y) return;
     const one = animate(el, [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }], {
       duration: GLIDE,
-      easing: 'cubic-bezier(0.3, 0, 0.1, 1)',
+      easing: EASE,
     });
     if (one) gliding.push(one);
   };
@@ -160,6 +205,8 @@ export function breakPart(id: PartId, hit?: Point) {
   if (day.phase !== 'breaking' || day.broken.includes(id) || !el) return;
   const moving = !isStill();
   const before = moving ? placesNow() : null;
+  const intro = document.querySelector('.intro');
+  const band = intro?.getBoundingClientRect();
   if (moving) {
     const { left, top, width, height } = el.getBoundingClientRect();
     try {
@@ -174,17 +221,21 @@ export function breakPart(id: PartId, hit?: Point) {
   gliding = [];
   flushSync(() => set({ broken: [...day.broken, id] }));
   if (before) glide(before);
+  if (before && intro && band) foldBand(intro.getBoundingClientRect().height, band);
   hush(200);
 }
 
 /** One after the other, from the top. The rest of the page comes up to meet it. */
 export function breakRest() {
-  window.clearTimeout(timer);
   const next = all().find(({ dataset }) => !day.broken.includes(dataset.part as PartId));
   if (!next || day.phase !== 'breaking') return;
-  if (!day.rest) set({ rest: true });
+  window.clearTimeout(timer);
+  if (!day.rest) {
+    hushBar();
+    set({ rest: true });
+  }
   breakPart(next.dataset.part as PartId);
-  if (day.down.length < total) timer = window.setTimeout(breakRest, isStill() ? 60 : 260);
+  if (!isAllDown(day)) timer = window.setTimeout(breakRest, isStill() ? 60 : 260);
 }
 
 /** It starts where the visitor is, and the first thing to fall is the button they pressed. */
@@ -194,7 +245,8 @@ export function startBreaking(button?: HTMLElement) {
   if (button) starter = button;
   place = window.scrollY;
   hush(450);
-  flushSync(() => set({ ...CALM, phase: 'breaking' }));
+  hushBar();
+  flushSync(() => set({ ...calm(), phase: 'breaking' }));
   if (isStill() || !button) return;
   const { left, top, width, height } = button.getBoundingClientRect();
   try {
@@ -219,14 +271,14 @@ export function comeBack() {
   if (!broke) return leave();
   const last = day.down.at(-1)!;
   const start = performance.now();
-  flushSync(() => set({ broken: [], down: [], home: 'intro', rest: false }));
+  flushSync(() => set({ ...calm(), phase: 'breaking' }));
   const ms = performance.now() - start;
   flushSync(() => set({ phase: 'back', last: { broke, ms } }));
-  hush(700);
+  hushBar();
   // Back to where it started, or to the part that fell last if that would be out of sight.
   window.scrollTo({ top: place, behavior: 'auto' });
   const box = find(last)?.getBoundingClientRect();
-  if (broke < total && box && (box.bottom < 120 || box.top > window.innerHeight - 260)) {
+  if (broke < partsIn(day) && box && (box.bottom < 120 || box.top > window.innerHeight - 260)) {
     window.scrollBy({ top: box.top - 100, behavior: 'auto' });
   }
   showStarter();
@@ -238,7 +290,7 @@ export function leave() {
   window.clearTimeout(timer);
   sweep();
   if (day.phase === 'off') return;
-  set(CALM);
+  set(calm());
   showStarter();
   // The keyboard goes back to where it came from.
   starter?.focus({ preventScroll: true });

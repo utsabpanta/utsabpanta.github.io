@@ -80,7 +80,7 @@ export const leading: { title: string; text: string; slug: string }[] = [
   {
     title: 'Speed only counts if you can trust it.',
     text: 'When agents write the code, tests have to prove it, and people read what’s risky.',
-    slug: 'how-much-human-review-is-enough',
+    slug: 'code-review-when-the-author-is-ai',
   },
 ];
 

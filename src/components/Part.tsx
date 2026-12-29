@@ -21,7 +21,7 @@ function Gap({ id, planned }: { id: PartId; planned: boolean }) {
   const [name, are = 'is'] = parts[id];
   return (
     <p className="part__gap">
-      {name} {are} down.{!planned && ' That wasn’t planned. The rest of the page still works.'}
+      {name} {are} down.{!planned && ' That wasn’t planned, and it goes no further than this.'}
     </p>
   );
 }
@@ -37,8 +37,8 @@ class Boundary extends Component<
     return { error };
   }
 
-  componentDidCatch() {
-    report(this.props.id);
+  componentDidCatch(error: Error) {
+    report(this.props.id, error instanceof Broken);
   }
 
   componentDidUpdate(before: { blown: boolean }) {

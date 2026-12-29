@@ -8,7 +8,7 @@ export default function Payments() {
     <>
       <SEO
         title="How a customer gets charged twice"
-        description="Play the bad luck in a payment: try to charge a customer twice, then find the design that makes it impossible. Every way it can go is checked in your browser."
+        description="Play the bad luck in a payment: try to charge a customer twice, then find the design that prevents it. A small model checks every way it can go, in your browser."
         path="/payments"
         image="/social.png"
       />
