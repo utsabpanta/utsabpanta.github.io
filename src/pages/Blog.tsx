@@ -111,7 +111,7 @@ export default function Blog() {
         path="/blog"
         schema={blogSchema}
       />
-      <PageHead>
+      <PageHead mark="receipts">
         <h1>Writing</h1>
         <p>
           Software architecture, leading engineering teams, and working with coding agents.{' '}
@@ -171,7 +171,7 @@ export default function Blog() {
           <div key={view} className={arranged ? 'swap' : undefined}>
             {view === 'By topic' && <Latest post={allPosts[0]} />}
             {groups.map(({ title, posts }) => (
-              <section key={title} className="group" data-reveal="" aria-label={title}>
+              <section key={title} className="group" aria-label={title}>
                 <h2>
                   {view === 'By topic' && <Mark name={title} />}
                   {title}

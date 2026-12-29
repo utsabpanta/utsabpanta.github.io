@@ -188,7 +188,8 @@ const marks: Record<string, Mark> = {
 };
 
 export default function Mark({ name }: { name: string }) {
-  const { way, lines, boxes = [], on = [], broken = [] } = marks[name] ?? {};
+  if (!(name in marks)) return null;
+  const { way, lines, boxes = [], on = [], broken = [] } = marks[name];
   const draw = (list: Box[], className: string) =>
     list.map(([x, y, width, height]) => (
       <rect key={`${x}-${y}`} className={className} x={x} y={y} width={width} height={height} />

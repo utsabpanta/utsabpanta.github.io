@@ -5,7 +5,7 @@ import { EMAIL, GITHUB, LINKEDIN } from '../data/site';
 export default function Contact() {
   return (
     <section className="contact" id="contact" aria-labelledby="contact-title">
-      <div className="wrap contact__inner" data-reveal="">
+      <div className="wrap contact__inner">
         <div>
           <h2 id="contact-title">Say hello</h2>
           <p>

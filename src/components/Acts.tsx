@@ -66,9 +66,8 @@ export default function Acts({ acts, titleId }: { acts: Act[]; titleId: string }
         className="stage__tabs"
         role="tablist"
         aria-labelledby={titleId}
-        data-reveal=""
         onKeyDown={onKeyDown}
-        style={{ '--open': open } as CSSProperties}
+        style={{ '--open': open, '--count': acts.length } as CSSProperties}
       >
         {acts.map(({ id, verb, about }, i) => (
           <button

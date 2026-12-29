@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { EMAIL, GITHUB, LINKEDIN } from '../data/site';
-import { useCurrentSection, useEntrances } from '../lib/hooks';
+import { useCurrentSection, useEntrances, usePastTop } from '../lib/hooks';
 import { useNavigation } from '../lib/navigate';
 import MotionSwitch from './MotionSwitch';
 import Recover from './Recover';
@@ -42,6 +42,7 @@ function Header() {
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
+  const past = usePastTop(useLocation().pathname);
   const close = () => setOpen(false);
 
   useEffect(() => {
@@ -71,7 +72,7 @@ function Header() {
   }, [open]);
 
   return (
-    <header className={open ? 'masthead is-open' : 'masthead'} ref={header}>
+    <header className={`masthead ${open ? 'is-open' : ''} ${past ? 'is-past' : ''}`} ref={header}>
       <div className="wrap masthead__bar">
         <Link to="/" className="masthead__name" onClick={close}>
           Utsab Pant
@@ -113,7 +114,7 @@ export default function Layout() {
   /** These pages have just said how to get in touch. */
   const said = ['/', '/projects', '/blog'].includes(pathname.replace(/(.)\/$/, '$1'));
   useEntrances(pathname);
-  // The first page is already there. Every later one slides in.
+  // The first page is already there. Every later one fades in.
   const first = useRef(pathname);
   if (first.current !== pathname) first.current = '';
 

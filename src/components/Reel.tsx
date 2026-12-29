@@ -1,43 +1,55 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { Frame } from '../data/open';
 import { useMotion } from '../lib/motion';
 
-/** Pictures of one thing. They take turns while they can be seen, until the reader picks one. */
+/** Pictures of one thing. They take turns while the pointer is on them, until one is picked. */
 export default function Reel({ frames, of, href }: { frames: Frame[]; of: string; href: string }) {
   const [shown, setShown] = useState(0);
+  /** The one before stays underneath, so that nothing dark shows through while they change. */
+  const [before, setBefore] = useState(0);
+  const [loaded, setLoaded] = useState([0]);
   const [picked, setPicked] = useState(false);
-  const [inView, setInView] = useState(false);
-  /** The other pictures load when the reader gets here, not with the page. */
-  const [near, setNear] = useState(false);
-  const running = useMotion() && inView && !picked;
-  const box = useRef<HTMLDivElement>(null);
+  const [pointed, setPointed] = useState(false);
+  /** The other pictures load when someone wants them, not with the page. */
+  const [wanted, setWanted] = useState(false);
+  const running = useMotion() && pointed && !picked && loaded.includes(shown);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([{ isIntersecting }]) => {
-        setInView(isIntersecting);
-        if (isIntersecting) setNear(true);
-      },
-      { threshold: 0.4 }
-    );
-    observer.observe(box.current!);
-    return () => observer.disconnect();
-  }, []);
+  const show = (to: number) => {
+    if (to === shown) return;
+    setBefore(shown);
+    setShown(to);
+  };
+  const next = () => running && show((shown + 1) % frames.length);
 
   return (
-    <div className="reel" ref={box}>
+    <div
+      className="reel"
+      onPointerEnter={({ pointerType }) => {
+        setWanted(true);
+        setPointed(pointerType === 'mouse');
+      }}
+      onPointerLeave={() => setPointed(false)}
+      onFocus={() => setWanted(true)}
+    >
       <a className="reel__picture" href={href} tabIndex={-1} aria-hidden>
         {frames.map(
           ({ src, name }, i) =>
-            (i === 0 || near) && (
+            (i === 0 || wanted) && (
               <img
                 key={name}
                 src={src}
                 alt=""
                 width={960}
                 height={540}
-                loading="lazy"
-                className={i === shown ? 'is-shown' : undefined}
+                loading={i === 0 ? 'lazy' : undefined}
+                onLoad={() => setLoaded((all) => [...all, i])}
+                className={
+                  i === shown && loaded.includes(i)
+                    ? 'is-shown'
+                    : i === before
+                      ? 'is-under'
+                      : undefined
+                }
               />
             )
         )}
@@ -51,14 +63,12 @@ export default function Reel({ frames, of, href }: { frames: Frame[]; of: string
             aria-pressed={i === shown}
             onClick={() => {
               setPicked(true);
-              setShown(i);
+              setWanted(true);
+              show(i);
             }}
           >
             {i === shown && (
-              <i
-                className={running ? 'is-running' : undefined}
-                onAnimationEnd={() => running && setShown((shown + 1) % frames.length)}
-              />
+              <i className={running ? 'is-running' : undefined} onAnimationEnd={next} />
             )}
           </button>
         ))}

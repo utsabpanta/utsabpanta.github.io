@@ -9,9 +9,9 @@ import PageHead from '../components/PageHead';
 import PostGrid from '../components/PostGrid';
 import SEO from '../components/SEO';
 import { figureSays } from '../data/figures';
-import { EMAIL, SITE_URL } from '../data/site';
+import { EMAIL, postCode, SITE_URL } from '../data/site';
 import { useCurrentSection } from '../lib/hooks';
-import { formatDate, getBody, getPost, loadBody, relatedPosts, tidy } from '../lib/posts';
+import { formatDate, getBody, getPost, loadBody, relatedPosts, tidy, topicOf } from '../lib/posts';
 import type { PostMeta } from '../types/blog';
 import NotFound from './NotFound';
 
@@ -181,6 +181,7 @@ function schemaFor(post: PostMeta) {
 function Article({ post }: { post: PostMeta }) {
   const [body, setBody] = useState(() => getBody(post.slug));
   const [failed, setFailed] = useState(false);
+  const code = postCode[post.slug];
   const items = useMemo(() => (body ? outline(body) : []), [body]);
 
   useEffect(() => {
@@ -206,7 +207,7 @@ function Article({ post }: { post: PostMeta }) {
         article={{ publishedTime: post.date, tags: post.tags }}
         schema={schemaFor(post)}
       />
-      <PageHead>
+      <PageHead mark={topicOf(post)}>
         <p className="post__back">
           <Link to="/blog">All writing</Link>
         </p>
@@ -218,6 +219,7 @@ function Article({ post }: { post: PostMeta }) {
           </Link>
           <time dateTime={post.date}>{formatDate(post.date)}</time>
           <span>{post.readTime} min read</span>
+          {code && <a href={code.href}>{code.label}</a>}
         </p>
       </PageHead>
 

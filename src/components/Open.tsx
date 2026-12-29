@@ -16,7 +16,7 @@ export default function Open() {
           sign-up and no ads.
         </p>
       </header>
-      <ul className="open__list" data-reveal="">
+      <ul className="open__list">
         {openProjects.map(({ name, title, kind, text, built, live, href, verb, frames }) => (
           <li key={name}>
             {frames.length > 0 ? (

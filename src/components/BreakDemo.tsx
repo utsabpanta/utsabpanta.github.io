@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { faults, pipes, routes, shop, type Part, type Pipe } from '../data/demos';
-import { useMotion } from '../lib/motion';
+import { useActive } from '../lib/hooks';
 
 const parts = Object.keys(shop) as Part[];
 const lines = Object.keys(pipes) as Pipe[];
@@ -55,7 +55,8 @@ function Requests({
 export default function BreakDemo({ shown }: { shown: boolean }) {
   const [chosen, setChosen] = useState<number | null>(null);
   const [tried, setTried] = useState<number[]>([]);
-  const moving = useMotion();
+  const picture = useRef<HTMLDivElement>(null);
+  const moving = useActive(picture, 0.2);
 
   const choose = (index: number) => {
     setChosen(index);
@@ -83,7 +84,7 @@ export default function BreakDemo({ shown }: { shown: boolean }) {
         ))}
       </fieldset>
 
-      <div className="demo__picture" data-reveal="most">
+      <div className="demo__picture" ref={picture} data-reveal>
         <svg className="map map--shop" viewBox="-2 -2 440 398" aria-hidden>
           {lines.map((line, i) => (
             <path

@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
-import Traffic from './Traffic';
+import Mark from './Mark';
 
-/** The top of every page but the home page, on the same navy and with the same traffic behind it. */
-export default function PageHead({ children }: { children: ReactNode }) {
+/** The top of every page but the home page, on the same navy, with the drawing that goes with it. */
+export default function PageHead({ mark, children }: { mark?: string; children: ReactNode }) {
   return (
     <header className="page-head">
-      <Traffic />
-      <div className="wrap" data-solid-parts>
-        {children}
+      <div className="wrap">
+        <div>{children}</div>
+        {mark && <Mark name={mark} />}
       </div>
     </header>
   );

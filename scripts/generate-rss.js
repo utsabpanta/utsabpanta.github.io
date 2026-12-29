@@ -1,9 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { loadPosts } from './posts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BLOG_DIR = path.join(__dirname, '../src/content/blog');
 const OUTPUT_DIR = path.join(__dirname, '../dist');
 
 const SITE_URL = 'https://utsabpant.com';
@@ -12,35 +12,6 @@ const SITE_URL = 'https://utsabpant.com';
 const ID_URL = 'https://utsabpanta.github.io';
 const SITE_TITLE = 'Utsab Pant';
 const SITE_DESCRIPTION = 'Technical blog about software engineering, architecture, and leadership';
-
-function parseFrontmatter(raw) {
-  const match = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
-  if (!match) return { data: {}, body: raw };
-
-  const data = {};
-  match[1].split('\n').forEach((line) => {
-    const m = line.match(/^(\w+):\s*(.*)$/);
-    if (!m) return;
-
-    let value = m[2].trim();
-    if (value.startsWith('"') && value.endsWith('"')) {
-      value = value.slice(1, -1);
-    } else if (value.startsWith('[')) {
-      try {
-        value = JSON.parse(value.replace(/'/g, '"'));
-      } catch {
-        value = [];
-      }
-    } else if (value === 'true') {
-      value = true;
-    } else if (value === 'false') {
-      value = false;
-    }
-    data[m[1]] = value;
-  });
-
-  return { data, body: match[2] };
-}
 
 function escapeXml(text) {
   return text
@@ -52,27 +23,7 @@ function escapeXml(text) {
 }
 
 function generateRss() {
-  const files = fs.readdirSync(BLOG_DIR).filter((f) => f.endsWith('.md'));
-
-  const posts = files
-    .map((file) => {
-      const raw = fs.readFileSync(path.join(BLOG_DIR, file), 'utf-8');
-      const { data, body } = parseFrontmatter(raw);
-      const slug = file.replace('.md', '');
-
-      return {
-        slug,
-        title: data.title || 'Untitled',
-        excerpt: data.excerpt || '',
-        date: data.date || new Date().toISOString(),
-        published: data.published !== false,
-        content: body.slice(0, 500),
-      };
-    })
-    .filter((post) => post.published)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-  const rssItems = posts
+  const rssItems = loadPosts()
     .map(
       (post) => `    <item>
       <title>${escapeXml(post.title)}</title>

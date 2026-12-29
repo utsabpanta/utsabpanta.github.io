@@ -1,47 +1,14 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
+import { loadPosts } from './posts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BLOG_DIR = path.join(__dirname, '../src/content/blog');
 const DIST_DIR = path.join(__dirname, '../dist');
 const SSR_ENTRY = path.join(__dirname, '../dist-ssr/entry-server.js');
 const TEMPLATE_PATH = path.join(DIST_DIR, 'index.html');
 
-function parseFrontmatter(raw) {
-  const match = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
-  if (!match) return { data: {}, body: raw };
-
-  const data = {};
-  match[1].split('\n').forEach((line) => {
-    const m = line.match(/^(\w+):\s*(.*)$/);
-    if (!m) return;
-    let value = m[2].trim();
-    if (value.startsWith('"') && value.endsWith('"')) value = value.slice(1, -1);
-    else if (value.startsWith('[')) {
-      try { value = JSON.parse(value.replace(/'/g, '"')); } catch { value = []; }
-    } else if (value === 'true') value = true;
-    else if (value === 'false') value = false;
-    data[m[1]] = value;
-  });
-  return { data, body: match[2] };
-}
-
 function loadRoutes() {
-  const posts = fs
-    .readdirSync(BLOG_DIR)
-    .filter((f) => f.endsWith('.md'))
-    .map((file) => {
-      const raw = fs.readFileSync(path.join(BLOG_DIR, file), 'utf-8');
-      const { data } = parseFrontmatter(raw);
-      if (data.published === false) return null;
-      return {
-        slug: file.replace('.md', ''),
-        date: data.date || new Date().toISOString().split('T')[0],
-      };
-    })
-    .filter(Boolean);
-
   // Each route is written both as <dir>/index.html (serves the trailing-slash
   // URL) and as <name>.html (GitHub Pages serves it at the extensionless URL,
   // so the canonical no-slash URL returns 200 instead of a 301).
@@ -63,7 +30,7 @@ function loadRoutes() {
     },
     // GitHub Pages serves this one, with a 404 status, for any address that has no page.
     { url: '/404', outPaths: [path.join(DIST_DIR, '404.html')] },
-    ...posts.map((p) => ({
+    ...loadPosts().map((p) => ({
       url: `/blog/${p.slug}`,
       outPaths: [
         path.join(DIST_DIR, 'blog', p.slug, 'index.html'),

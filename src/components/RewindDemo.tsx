@@ -58,7 +58,7 @@ export default function RewindDemo({ shown }: { shown: boolean }) {
       const total = runs[index].length;
       if (isStill()) return setTime(total);
       setTime(start);
-      const from = performance.now() - secondsAt(runs[index], start) * 1000;
+      let from = 0;
       setPlaying(true);
       const tick = (now: number) => {
         // The switch in the header can be pressed halfway through.
@@ -66,7 +66,8 @@ export default function RewindDemo({ shown }: { shown: boolean }) {
           setTime(total);
           return setPlaying(false);
         }
-        const at = timeAfter(runs[index], Math.max(0, now - from) / 1000);
+        from ||= now - secondsAt(runs[index], start) * 1000;
+        const at = timeAfter(runs[index], (now - from) / 1000);
         setTime(at);
         if (at === total) return setPlaying(false);
         frame.current = requestAnimationFrame(tick);
@@ -115,7 +116,6 @@ export default function RewindDemo({ shown }: { shown: boolean }) {
       <div
         className={`demo__picture tape ${steps.length < 4 ? 'tape--roomy' : ''}`}
         style={{ '--at': Math.min(1, time / length) } as React.CSSProperties}
-        data-reveal="most"
       >
         <div className="tape__rows">
           <ol>

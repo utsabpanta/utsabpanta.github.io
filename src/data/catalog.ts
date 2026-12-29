@@ -1,8 +1,8 @@
 /**
  * What is in the aws-system-design repo, taken from its own table of contents. Each entry is a
- * name and the file it lives in.
+ * name and the file it lives in. AWS has since closed some of them down.
  */
-export type Entry = [name: string, slug: string];
+export type Entry = [name: string, slug: string, retired?: 'retired'];
 
 export interface Shelf {
   id: string;
@@ -55,7 +55,7 @@ export const shelves: Shelf[] = [
           ['Keyspaces', 'keyspaces'],
           ['MemoryDB', 'memorydb'],
           ['Neptune', 'neptune'],
-          ['QLDB', 'qldb'],
+          ['QLDB', 'qldb', 'retired'],
           ['RDS', 'rds'],
           ['Redshift', 'redshift'],
           ['Timestream', 'timestream'],
@@ -66,7 +66,7 @@ export const shelves: Shelf[] = [
         folder: '01-services/networking',
         entries: [
           ['API Gateway', 'api-gateway'],
-          ['App Mesh', 'app-mesh'],
+          ['App Mesh', 'app-mesh', 'retired'],
           ['Cloud Map', 'cloud-map'],
           ['CloudFront', 'cloudfront'],
           ['Direct Connect', 'direct-connect'],

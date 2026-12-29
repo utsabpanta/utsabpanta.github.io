@@ -313,8 +313,9 @@
 /* ---------- Header and footer ---------- */
 
 /* On navy, the same names point at colors that read on it. */
-.masthead,
+.masthead:not(.is-past),
 .intro,
+.pay,
 .page-head,
 .stage,
 .contact,
@@ -334,10 +335,11 @@
 }
 
 /* In the dark the bands are a step lighter than the page, so their boxes are too. */
-.dark :is(.masthead, .intro, .page-head, .stage, .contact, .colophon) {
+.dark :is(.masthead:not(.is-past), .intro, .pay, .page-head, .stage, .contact, .colophon) {
   --card: #21466f;
   --line: #3d5f86;
   --edge: #8ba1bd;
+  --fault: #ff9e8e;
 }
 
 /* The header stays in reach. */
@@ -345,6 +347,15 @@
   position: sticky;
   z-index: 40;
   top: 0;
+  transition:
+    background-color 0.22s,
+    box-shadow 0.22s;
+}
+/* Past the dark top of the page, it takes the color of the page itself. */
+.masthead.is-past {
+  --band: var(--page);
+  background: var(--page);
+  box-shadow: 0 1px var(--line);
 }
 .masthead__bar {
   display: flex;
@@ -516,29 +527,48 @@ main:has(.contact) + .colophon .wrap {
 
 .intro {
   position: relative;
-  /* On a phone the words take the whole width, so the traffic gets a strip below them. */
-  padding-block: 1rem 6rem;
+  padding-block: 1rem 2.5rem;
 }
-.traffic {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.intro > .wrap,
-.page-head > .wrap {
-  position: relative;
-}
+/* On a phone the name stands beside the photo. */
 .intro__top {
   display: grid;
-  gap: 1.25rem;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  column-gap: 1rem;
+}
+.intro__photo {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+}
+.intro__words {
+  display: contents;
+}
+.intro__words > *,
+.career {
+  grid-column: 1 / span 2;
+}
+.intro__words > :is(h1, .intro__role) {
+  grid-row: 2;
+  grid-column: 2;
+}
+.intro__words > h1 {
+  grid-row: 1;
+  margin-top: 0.375rem;
+}
+.intro__words > .claims {
+  grid-row: 3;
+}
+.intro__words > .actions {
+  grid-row: 4;
+}
+.career {
+  grid-row: 5;
 }
 /* Cropped a little closer and toned down, so the photo sits with the navy. */
 .intro__photo {
   display: block;
   align-self: start;
-  width: 6.5rem;
-  height: 6.5rem;
+  width: 5.25rem;
+  height: 5.25rem;
   overflow: hidden;
 }
 .intro__photo img {
@@ -549,11 +579,8 @@ main:has(.contact) + .colophon .wrap {
   transform: scale(1.12);
   transform-origin: 50% 35%;
 }
-.intro__words {
-  display: grid;
-}
 .intro h1 {
-  font-size: clamp(2.625rem, 2.3rem + 1.3vw, 3.375rem);
+  font-size: clamp(2.25rem, 1.9rem + 1.9vw, 3.375rem);
   line-height: 1;
   letter-spacing: -0.025em;
 }
@@ -609,22 +636,19 @@ main:has(.contact) + .colophon .wrap {
 .claims__stops button:is(:hover, [aria-pressed='true']) {
   color: var(--ink);
 }
-/* The line over each name. The current one fills as its time runs. */
-.claims__stops button::before,
-.claims__stops i {
+/* The line over each name. */
+.claims__stops button::before {
+  content: '';
   position: absolute;
   top: 0.375rem;
   left: 0;
   width: 100%;
   height: 2px;
-}
-.claims__stops button::before {
-  content: '';
   background: var(--edge);
+  transition: background-color 0.12s;
 }
-.claims__stops i {
+.claims__stops button[aria-pressed='true']::before {
   background: var(--accent);
-  transform-origin: left;
 }
 .intro .actions {
   margin-top: 1rem;
@@ -680,9 +704,6 @@ main:has(.contact) + .colophon .wrap {
 
 .duo {
   display: grid;
-  /* The request on the line between the two never runs on into the next section. */
-  overflow: clip;
-  overflow-clip-margin: 5px;
 }
 .duo > section {
   padding: 2.75rem var(--margin);
@@ -731,156 +752,557 @@ main:has(.contact) + .colophon .wrap {
   margin-top: 0.35rem;
   font-weight: 400;
 }
-/* A request runs down the line where leading and building meet, as far as the reader has read. */
-.duo__seam {
-  display: none;
-}
+/* ---------- A payment to break ---------- */
 
-/* ---------- Three calls to try ---------- */
-
-.calls {
-  /* Things slide along here in boxes as wide as their track, which would widen the page. */
+.pay {
   overflow-x: clip;
-  border-top: 1px solid var(--line);
-  padding-block: 2.75rem;
+  padding-block: 1.5rem 3rem;
 }
-.lanes__inner,
-.call {
+.pay__head {
   display: grid;
-  gap: 1.75rem;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--line);
 }
-:is(.lanes__words, .call__words) h3 {
-  font-size: 1.3125rem;
+.pay__head h2 {
+  font-size: clamp(2.125rem, 1.6rem + 2.3vw, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.028em;
 }
-:is(.lanes__words, .call__words) > p {
+.pay__head p {
   max-width: 34rem;
-  margin-block: 0.5rem 1.25rem;
+  color: var(--soft);
+  font-size: 1.0625rem;
+}
+.pay__desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+/* The design: four decisions, each on or off. */
+.switches button {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  width: 100%;
+  min-height: 3.75rem;
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-align: left;
+}
+.switches strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.switches [aria-checked='true'] strong,
+.switches button:hover strong {
+  color: var(--ink);
+}
+.switches i {
+  position: relative;
+  width: 2.5rem;
+  height: 1.375rem;
+  border: 1.5px solid var(--edge);
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+.switches i::before {
+  content: '';
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  background: var(--edge);
+  transition: transform 0.12s;
+}
+.switches [aria-checked='true'] i {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.switches [aria-checked='true'] i::before {
+  background: var(--on-accent);
+  transform: translateX(1.125rem);
+}
+
+/* What the checker found. */
+.verdict {
+  border-top: 1px solid var(--line);
+}
+.verdict > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+.verdict dd {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+}
+.verdict .is-possible dd {
+  color: var(--fault);
+}
+.verdict button {
+  min-height: 2.75rem;
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.verdict button:hover {
+  text-decoration-thickness: 2px;
+}
+.pay__lesson {
+  min-height: 7rem;
+  margin-block: 1rem 0.5rem;
+  font-family: var(--display);
+  font-size: 1.1875rem;
+  line-height: 1.35;
+}
+
+/* What happens, drawn. */
+.pay__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.pay__amount span {
+  display: block;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+.pay__amount strong {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(3rem, 2.4rem + 2.6vw, 4.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  transition: color 0.12s;
+}
+.pay__amount.is-fault strong {
+  color: var(--fault);
+}
+.pay__buttons {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.pay__buttons .button:first-child:not(:last-child) {
+  min-width: 7.5rem;
+}
+.button--plain {
+  --fill: var(--ink);
+  --on-fill: var(--page);
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+  color: var(--ink);
+}
+
+/* Everything that happened, a line for each. */
+.pay__run {
+  margin-top: 1.25rem;
+}
+.pay__run h3 {
+  margin-bottom: 0.5rem;
+  color: var(--soft);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.pay__run ol {
+  counter-reset: move;
+}
+.pay__run li {
+  counter-increment: move;
+}
+.pay__run li button {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: baseline;
+  width: 100%;
+  min-height: 2.5rem;
+  padding-block: 0.45rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: left;
+  transition: color 0.12s;
+}
+.pay__run li button::before {
+  content: counter(move);
+  color: var(--soft);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.pay__run .is-ahead button {
   color: var(--soft);
 }
-.lanes__source,
-.call__source {
+.pay__run .is-now button {
+  box-shadow: inset 3px 0 var(--accent);
+  background: var(--card);
+}
+.pay__run li button {
+  padding-left: 0.875rem;
+}
+.pay__run .is-fault:not(.is-ahead) button {
+  color: var(--fault);
+}
+.pay__run .is-fault.is-now button {
+  box-shadow: inset 3px 0 var(--fault);
+}
+.pay__run li button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The reader decides what happens next. */
+.offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-height: 6.25rem;
+  align-content: start;
+  margin-bottom: 0.75rem;
+}
+.offers:focus {
+  outline: none;
+}
+.offers > [role='status'] {
+  flex: 1 0 100%;
+}
+.offers > [role='status']:not(:has(p:not(.sr-only))) {
+  margin-bottom: -0.5rem;
+}
+.offers strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+.offers button {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.875rem;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.offers button:hover {
+  border-color: var(--ink);
+}
+.offers .is-back {
+  background: none;
+  border-color: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* All sixteen designs at once. */
+.designs,
+.pay__more {
   color: var(--soft);
   font-size: 0.9375rem;
 }
-/* On a phone the answer comes straight after the choices, where the finger is, and the picture
-   follows. */
-.lanes__figure,
-.call__figure {
+.pay__more {
+  margin-top: 1.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.pay__links {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.75rem;
 }
-.lanes__caption,
-.call__answer {
-  order: -1;
+.designs legend {
+  margin-bottom: 0.75rem;
 }
-.call__figure svg {
-  display: block;
-  width: 100%;
-  max-width: 40rem;
-}
-.call__figure text {
-  fill: var(--soft);
-  font-size: 14px;
-  font-weight: 500;
-}
-.call__figure text.is-strong {
-  fill: var(--ink);
+.designs strong {
+  color: var(--ink);
   font-weight: 600;
 }
-.call__figure text.is-fault {
-  fill: var(--fault);
+.designs > div {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 2.25rem));
+  gap: 0.375rem;
 }
-.call__answer {
-  min-height: 9.5rem;
+.designs label {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
 }
-.call__answer p + p {
+.designs input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.designs label > i {
+  display: block;
+  height: 100%;
+}
+.designs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+}
+.designs li::before {
+  content: '';
+  display: inline-block;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  margin-right: 0.45rem;
+  vertical-align: -0.1em;
+}
+.designs :is(label.is-safe > i, li.is-safe::before) {
+  background: var(--accent);
+}
+.designs :is(label.is-waits > i, li.is-waits::before) {
+  border: 1.5px dashed var(--ink);
+}
+.designs :is(label.is-twice > i, li.is-twice::before) {
+  border: 1.5px solid var(--fault);
+}
+/* The second line stands for the second charge. */
+.designs label.is-twice > i {
+  box-shadow:
+    inset 0 0 0 4px var(--page),
+    inset 0 0 0 5.5px var(--fault);
+}
+.designs label:hover > i {
+  opacity: 0.75;
+}
+.designs input:checked + i {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.designs input:focus-visible + i {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.pay__model {
+  margin-top: 0.25rem;
+}
+.pay__model summary {
+  width: fit-content;
+  padding-block: 0.6rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+.pay__model pre {
+  max-height: 26rem;
+  margin-top: 0.75rem;
+  overflow: auto;
+  padding: 1rem;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+/* ---------- Where would you stand? ---------- */
+
+.stand {
+  border-top: 1px solid var(--line);
+  padding-block: 2.75rem;
+}
+.stand__head p {
   max-width: 36rem;
+  margin-top: 0.5rem;
+  color: var(--soft);
+}
+.stand__stage {
+  margin-top: 1.75rem;
+}
+.stand__stage h3 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(1.625rem, 1.35rem + 1.3vw, 2.375rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+/* From far off to close to the work, on one line. */
+.spots {
+  display: grid;
+  gap: 0.5rem;
+}
+.spots label {
+  position: relative;
+  display: block;
+}
+.spots input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.spots__box {
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--edge);
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+.spots__box strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.spots label:hover .spots__box {
+  border-color: var(--ink);
+}
+.spots input:checked + .spots__box {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.spots input:focus-visible + .spots__box {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+/* The reader takes a place first, and then I take mine. */
+.spots__who {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  gap: 0.375rem;
+}
+.spots__who :is(i, b) {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 600;
+}
+.spots__who b {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.stand__answer {
+  min-height: 9.5rem;
+  padding-block: 1.25rem;
+}
+.stand__answer > p {
+  color: var(--soft);
+}
+.stand__answer p + p {
+  max-width: 40rem;
   margin-top: 0.4rem;
 }
-
-/* I start outside the team’s line of work, and move to where the situation needs me. */
-.place__one {
-  fill: var(--page);
-  stroke: var(--edge);
-  stroke-width: 1.5;
+.stand__tally {
+  max-width: 48rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
 }
-.place__me rect {
-  fill: var(--accent);
-}
-.call__figure .place__me text {
-  fill: var(--on-accent);
-  font-weight: 600;
-  text-anchor: middle;
-}
-.place__me {
-  transition: transform 0.6s cubic-bezier(0.3, 0, 0.1, 1);
-}
-.place__spot {
-  fill: var(--page);
-  stroke: var(--edge);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 5;
-}
-.place__talk {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-dasharray: 3 5;
-  opacity: 0;
-  transition: opacity 0.3s 0.3s;
-}
-.place--beside .place__talk {
-  opacity: 1;
-}
-.place :is(.is-met, .place__one) {
-  transition: stroke 0.3s 0.3s;
-}
-:is(.place--beside, .place--in) .is-met {
-  stroke: var(--accent);
-  stroke-width: 2.5;
-}
-.place .request {
-  fill: var(--accent);
-}
-
-.debt path {
-  fill: none;
-  stroke-width: 1.5;
-}
-.debt__axis {
-  stroke: var(--edge);
-}
-.debt__line {
-  stroke: var(--accent);
-}
-.debt path.debt__line {
-  stroke-width: 3;
-}
-.debt path.debt__grows {
-  stroke: var(--fault);
-  stroke-width: 2.5;
-}
-.debt__limit {
-  stroke: var(--edge);
-  stroke-dasharray: 3 5;
-}
-.debt__mark {
-  fill: var(--accent);
-}
-
-.lanes li {
-  padding-block: 0.75rem 1rem;
+.stand__tally li {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line);
   color: var(--soft);
-  font-size: 0.875rem;
-  transition: color 0.2s;
+  font-size: 0.9375rem;
 }
-.lanes li > span {
-  display: block;
-  margin-bottom: 0.5rem;
+.stand__tally strong {
+  grid-column: 1 / -1;
+  color: var(--ink);
+  font-weight: 600;
+}
+.stand__tally .is-same span {
+  color: var(--accent);
   font-weight: 500;
 }
-.lanes .is-open {
+.button:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  color: var(--soft);
+  cursor: default;
+}
+.stand__all {
+  margin-top: 1.25rem;
+}
+.stand__all summary {
+  width: fit-content;
+  padding-block: 0.6rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+.stand__all dl > div {
+  max-width: 48rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.stand__all dt {
+  font-weight: 600;
+}
+.stand__all dd {
+  color: var(--soft);
+}
+.stand__all dd strong {
   color: var(--ink);
+  font-weight: 500;
+}
+.stand__source {
+  margin-top: 0.25rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Three changes on their way to being merged ---------- */
+
+.lanes {
+  margin-bottom: 1.5rem;
+  padding: 0.5rem 1.25rem 1.25rem;
+  background: var(--panel);
+}
+.stories .lanes li {
+  padding-block: 0.75rem 0.25rem;
+  border: 0;
+  color: var(--soft);
+  font-size: 0.875rem;
+}
+.lanes p {
+  margin-bottom: 0.5rem;
+}
+.lanes strong {
+  color: var(--ink);
+  font-weight: 600;
 }
 .lanes__track {
   position: relative;
@@ -888,32 +1310,23 @@ main:has(.contact) + .colophon .wrap {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
   /* The line that every change runs along, as far as the last gate. */
-  background: linear-gradient(var(--line), var(--line)) 0 50% / 87.5% 1.5px no-repeat;
-}
-.lanes .is-open .lanes__track {
-  background-image: linear-gradient(var(--accent), var(--accent));
-  background-size: 87.5% 2px;
+  background: linear-gradient(var(--accent), var(--accent)) 0 50% / 87.5% 2px no-repeat;
 }
 .lanes__track b {
   position: relative;
   justify-self: center;
-  width: calc(100% - 1rem);
+  width: calc(100% - 0.75rem);
   max-width: 6.5rem;
   padding-block: 0.45rem;
   background: var(--page);
-  border: 1.5px solid var(--edge);
+  border: 1.5px solid var(--accent);
+  color: var(--ink);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
 }
-.lanes .is-open b {
-  border-color: var(--accent);
-}
-.lanes .is-open b:last-child {
+.lanes__track b:last-child {
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -934,9 +1347,6 @@ main:has(.contact) + .colophon .wrap {
   width: 10px;
   height: 10px;
   background: var(--accent);
-}
-.lanes__caption {
-  min-height: 8.5rem;
 }
 
 /* ---------- For everyone ---------- */
@@ -970,10 +1380,15 @@ main:has(.contact) + .colophon .wrap {
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 0.7s;
+}
+/* The new one fades in over the one before, which stays until it's covered. */
+.reel__picture .is-under {
+  opacity: 1;
 }
 .reel__picture .is-shown {
+  z-index: 1;
   opacity: 1;
+  transition: opacity 0.45s;
 }
 /* One stop for each picture, drawn like the ones under my name. */
 .reel__stops {
@@ -1130,7 +1545,7 @@ main:has(.contact) + .colophon .wrap {
   height: auto;
 }
 
-/* ---------- Three projects on one stage ---------- */
+/* ---------- Two projects on one stage ---------- */
 
 .stage {
   overflow-x: clip;
@@ -1158,7 +1573,7 @@ main:has(.contact) + .colophon .wrap {
 .stage__tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
 }
 .stage__tabs button {
   position: relative;
@@ -1169,17 +1584,17 @@ main:has(.contact) + .colophon .wrap {
   text-align: left;
   transition: color 0.2s;
 }
-/* One bar for all three, which slides to the open one. */
+/* One bar for all of them, which slides to the open one. */
 .stage__tabs::after {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(100% / 3);
+  width: calc(100% / var(--count));
   height: 3px;
   background: var(--accent);
   transform: translateX(calc(var(--open) * 100%));
-  transition: transform 0.42s cubic-bezier(0.3, 0, 0.1, 1);
+  transition: transform 0.22s ease-out;
 }
 .stage__tabs button:hover {
   color: var(--ink);
@@ -1299,14 +1714,14 @@ main:has(.contact) + .colophon .wrap {
   gap: 1.5rem;
   margin-bottom: 0.75rem;
 }
-.steps i {
+.steps > * {
   position: relative;
   width: 0.625rem;
   height: 0.625rem;
   border: 1.5px solid var(--edge);
   transition: background-color 0.2s;
 }
-.steps i + i::before {
+.steps > * + *::before {
   content: '';
   position: absolute;
   top: 50%;
@@ -1322,7 +1737,7 @@ main:has(.contact) + .colophon .wrap {
 .steps .is-now {
   background: var(--accent);
 }
-.steps i:is(.is-done, .is-now)::before {
+.steps > :is(.is-done, .is-now)::before {
   background: var(--accent);
 }
 .demo__buttons {
@@ -1332,15 +1747,6 @@ main:has(.contact) + .colophon .wrap {
 }
 .demo__buttons .button {
   min-width: 7rem;
-}
-.trace__back {
-  min-height: 2.75rem;
-  padding-inline: 0.9rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-.trace__back:hover {
-  text-decoration: underline;
 }
 .trace__words {
   color: var(--soft);
@@ -1371,7 +1777,7 @@ main:has(.contact) + .colophon .wrap {
   width: 100%;
   height: auto;
 }
-.map--mid {
+.map--wide {
   display: none;
 }
 .edge {
@@ -1390,16 +1796,8 @@ main:has(.contact) + .colophon .wrap {
   stroke: var(--fault);
   stroke-width: 3;
 }
-.edge--moving {
-  stroke: var(--accent);
-  stroke-width: 3;
-  stroke-dasharray: 1 1;
-}
 .request {
   fill: var(--ink);
-}
-.is-fault > .edge--moving {
-  stroke: var(--fault);
 }
 .is-fault > .request {
   fill: var(--fault);
@@ -1408,25 +1806,27 @@ main:has(.contact) + .colophon .wrap {
   fill: var(--card);
   stroke: var(--edge);
   stroke-width: 1.5;
-  transition: fill 0.14s ease-out;
+  transition:
+    fill 0.12s,
+    stroke 0.12s;
 }
 .node--outside .node__box {
   fill: var(--panel);
-}
-.node__bar {
-  fill: var(--edge);
 }
 .node__name {
   fill: var(--ink);
   font-size: 13.5px;
   font-weight: 600;
 }
-.map--tall .node__name {
-  font-size: 12.5px;
+.map:is(.map--wide, .map--tall) .node__name {
+  font-size: 15px;
 }
 .node__sub {
   fill: var(--soft);
   font-size: 11px;
+}
+.map:is(.map--wide, .map--tall) .node__sub {
+  font-size: 13px;
 }
 .node.is-seen .node__box {
   stroke: var(--accent);
@@ -1444,9 +1844,17 @@ main:has(.contact) + .colophon .wrap {
   fill: var(--fault);
   stroke: var(--fault);
 }
-.node.is-current text,
-.node.is-current .node__bar {
+.node.is-current text {
   fill: var(--on-accent);
+}
+/* A server that has died leaves only its outline. */
+.node.is-dead .node__box {
+  fill: transparent;
+  stroke: var(--fault);
+  stroke-dasharray: 3 5;
+}
+.node.is-dead text {
+  fill: var(--fault);
 }
 
 /* The phone that should ring in alarmdrill's shop. */
@@ -1571,11 +1979,15 @@ main:has(.contact) + .colophon .wrap {
   height: auto;
   pointer-events: none;
 }
+.tape__head {
+  container-type: inline-size;
+}
 .tape__head i {
+  transform: translateX(calc(var(--at) * 100cqw));
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--at) * 100%);
+  left: 0;
   width: 2px;
   margin-left: -1px;
   background: var(--ink);
@@ -1668,32 +2080,6 @@ main:has(.contact) + .colophon .wrap {
 .stories .meta {
   margin-top: 0.4rem;
 }
-.figure {
-  display: block;
-  width: 100%;
-  margin-bottom: 1.5rem;
-}
-.figure text {
-  fill: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-  text-anchor: middle;
-}
-.figure .is-source {
-  fill: var(--on-accent);
-}
-.figure__box {
-  fill: var(--panel);
-  stroke: var(--edge);
-  stroke-width: 1.5;
-}
-.figure__box.is-source {
-  fill: var(--accent);
-  stroke: var(--accent);
-}
-.figure .request {
-  fill: var(--accent);
-}
 .stories li {
   padding-block: 1.125rem;
   border-top: 1px solid var(--line);
@@ -1775,8 +2161,11 @@ main:has(.contact) + .colophon .wrap {
 /* ---------- Inner pages ---------- */
 
 .page-head {
-  position: relative;
   padding-block: 1.25rem 2.25rem;
+}
+/* The drawing that goes with the page, where there is room for it. */
+.page-head .wrap > .mark {
+  display: none;
 }
 .page-head h1 {
   max-width: 48rem;
@@ -1920,55 +2309,52 @@ main:has(.contact) + .colophon .wrap {
   padding: 1.25rem;
   background: var(--panel);
 }
-.catalog__tabs {
+.catalog__counts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 1rem;
 }
-.catalog__tabs label {
-  position: relative;
-}
-.catalog__tabs input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.catalog__tabs span {
-  display: block;
-  height: 100%;
+.catalog__counts button {
   padding-block: 0.6rem;
   border-top: 3px solid var(--line);
   color: var(--soft);
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1.3;
+  text-align: left;
 }
-.catalog__tabs strong {
+.catalog__counts strong {
   display: block;
   font-family: var(--display);
   font-size: 1.75rem;
   font-weight: 600;
   line-height: 1.15;
 }
-.catalog__tabs label:hover span {
+/* Points down, and up once its list is open. */
+.catalog__counts strong::after {
+  content: '';
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: 0.6rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.4rem) rotate(45deg);
+}
+.catalog__counts [aria-expanded='true'] strong::after {
+  transform: translateY(-0.15rem) rotate(225deg);
+}
+.catalog__counts button:hover {
   border-color: var(--edge);
   color: var(--ink);
 }
-.catalog__tabs input:checked + span {
+.catalog__counts [aria-expanded='true'] {
   border-color: var(--accent);
   color: var(--ink);
-}
-.catalog__tabs input:focus-visible + span {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
 }
 .catalog__shelf {
   margin-top: 0.75rem;
   column-gap: 2rem;
-}
-.catalog__shelf--services:not(.is-all) > div:nth-child(n + 4) {
-  display: none;
 }
 .catalog__shelf > div {
   break-inside: avoid;
@@ -2368,82 +2754,21 @@ pre {
   so does the reader's own system setting.
 */
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* The introduction arrives line by line, then the career line runs back through the years. */
-  .intro h1 {
-    animation: write 0.7s 0.1s cubic-bezier(0.3, 0, 0.1, 1) backwards;
-  }
-  .intro__photo {
-    animation: open-up 0.6s cubic-bezier(0.3, 0, 0.1, 1) backwards;
-  }
-  .intro__words > :nth-child(n + 2) {
-    animation: rise 0.45s calc(0.2s + var(--i, 0) * 0.09s) ease-out backwards;
-  }
-  .intro__words > :nth-child(3) {
-    --i: 1;
-  }
-  .intro__words > :nth-child(4) {
-    --i: 2;
-  }
-  .claims__stops .is-running {
-    animation: read 9s linear backwards;
-  }
-  /* It waits while someone is reading with the pointer or the keyboard there. */
-  .claims:is(:hover, :focus-within) .is-running {
-    animation-play-state: paused;
-  }
-  .claims .is-next > p {
-    animation: rise 0.4s ease-out backwards;
-  }
-  .claims .is-next > p + p {
-    animation-delay: 0.08s;
-  }
-  .career li {
-    animation: rise 0.4s 0.55s ease-out backwards;
-  }
-  .career li:nth-child(2) {
-    animation-delay: 0.85s;
-  }
-  .career li:nth-child(3) {
-    animation-delay: 1.15s;
-  }
-  .career li:not(:last-child)::after {
-    animation: draw-down 0.3s 0.65s ease-out backwards;
-  }
-  .career li:nth-child(2)::after {
-    animation-delay: 0.95s;
-  }
-  .career li:first-child::before {
-    animation: beacon 2.4s 1.8s ease-out 3;
-  }
-
-  /* Pages after the first one slide in. */
+  /* Pages after the first one fade in. */
   .arrive {
-    animation: arrive 0.35s ease-out backwards;
+    animation: appear 0.2s ease-out backwards;
   }
 
-  /* Below the window, waiting to scroll into view. Rows open the way they are read. */
+  /* Below the window, waiting for enough of it to scroll into view. */
   [data-motion='wait'] {
     opacity: 0;
   }
-  [data-motion='wait']:focus-within {
-    opacity: 1;
-  }
-  [data-motion='play']:not(.demo__picture) {
-    animation: rise 0.45s calc(var(--n, 0) * 0.09s) ease-out backwards;
-  }
-  li[data-motion='play'] {
-    animation: open-right 0.5s calc(var(--n, 0) * 0.09s) cubic-bezier(0.3, 0, 0.1, 1) backwards;
-  }
 
-  /* The stage: each system puts itself together. */
-  :is(.project-row, .group h2)[data-motion='play'] .mark__run {
-    animation: run-once 0.9s 0.35s ease-in-out;
-  }
-  .lanes .is-running b {
+  .lanes.is-running b {
     animation: gate 0.2s var(--at) ease-out backwards;
   }
   .swap {
-    animation: rise 0.22s ease-out backwards;
+    animation: appear 0.22s ease-out backwards;
   }
   .lanes__run--1 {
     animation: lane-1 1.6s ease-in-out;
@@ -2455,45 +2780,33 @@ pre {
     animation: lane-3 3.8s ease-in-out;
   }
   .reel__stops .is-running {
-    animation: read 4s linear backwards;
+    animation: read 1.8s linear backwards;
   }
-  .open__list li:is(:hover, :focus-within) .is-running {
-    animation-play-state: paused;
+  .stand__answer > div {
+    animation: appear 0.22s ease-out backwards;
   }
-  .debt__line,
-  .debt__grows {
-    stroke-dasharray: 1 1;
-    animation: draw-line 0.9s ease-out backwards;
+  .spots__who b {
+    animation: step-up 0.45s ease-out backwards;
   }
-  .debt__grows {
-    animation-delay: 0.45s;
-  }
-  .call__answer > div,
-  .lanes__caption > div {
-    animation: rise 0.22s 0.06s ease-out backwards;
+  .node.is-dead > g {
+    animation: shake 0.45s linear;
   }
   .tape .is-hint .tape__track {
-    animation: hint 0.7s 0.4s ease-in-out 2;
+    animation: hint 0.45s 0.45s ease-in-out;
   }
   .stage__act[data-from]:not([hidden]) {
-    animation: from-side 0.38s cubic-bezier(0.2, 0, 0.1, 1) backwards;
+    animation: from-side 0.22s ease-out backwards;
   }
   .stage .node > * {
     transform-box: fill-box;
     transform-origin: 50% 50%;
     animation: pop 0.3s calc(0.1s + var(--i, 0) * 0.045s) ease-out backwards;
   }
-  /* Listed after pop, so that only the shake starts and ends with the fault. */
-  .stage .map:not(.map--shop) .node.is-current.is-fault > * {
-    animation:
-      pop 0.3s calc(0.1s + var(--i, 0) * 0.045s) ease-out backwards,
-      shake 0.45s linear;
-  }
   .stage .is-shaken {
     animation: shake 0.45s linear;
   }
   .tape__said > div {
-    animation: rise 0.22s ease-out backwards;
+    animation: appear 0.22s ease-out backwards;
   }
   .stage .edge--line {
     animation: draw-line 0.5s calc(0.2s + var(--i, 0) * 0.05s) ease-out backwards;
@@ -2505,45 +2818,14 @@ pre {
     animation: none;
   }
   .demo__caption > div {
-    animation: rise 0.22s 0.06s ease-out backwards;
+    animation: appear 0.22s ease-out backwards;
   }
   .pager.is-ringing > * {
-    animation: shake 0.45s 0.5s linear 3;
-  }
-
-  /* Coming back to the home page, only the page itself arrives. */
-  .arrive
-    .intro
-    :is(h1, .intro__photo, .intro__words > *, .career li, .career li::before, .career li::after) {
-    animation: none;
-  }
-  .arrive .career li:is(:first-child, :nth-child(2))::after,
-  .arrive .career li:first-child::before {
-    animation: none;
+    animation: shake 0.45s 0.45s linear 2;
   }
 
   /* What scrolling itself moves, where the browser can tie an animation to it. */
   @supports (animation-timeline: scroll()) {
-    /* At the top the header is one with the introduction. Further down it gets an edge, or it
-       would run into the navy sections that pass under it. */
-    .masthead:not(.is-open) {
-      animation: edge linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 8rem;
-    }
-    .duo {
-      view-timeline: --duo block;
-    }
-    .duo__seam::before {
-      animation: draw-down linear both;
-      animation-timeline: --duo;
-      animation-range: entry 45% exit 25%;
-    }
-    .duo__seam::after {
-      animation: down linear both;
-      animation-timeline: --duo;
-      animation-range: entry 45% exit 25%;
-    }
     .post::before {
       content: '';
       position: fixed;
@@ -2570,55 +2852,15 @@ pre {
     animation-iteration-count: 1 !important;
     transition: none !important;
   }
-  .duo__seam::before,
-  .masthead {
-    animation: none !important;
-  }
-  .post::before,
-  .duo__seam::after {
+  .post::before {
     display: none;
   }
 }
 
-@keyframes edge {
-  to {
-    box-shadow: 0 1px var(--edge);
-  }
-}
-@keyframes write {
-  from {
-    clip-path: inset(-10% 100% -25% 0);
-  }
-  to {
-    clip-path: inset(-10% -5% -25% 0);
-  }
-}
-@keyframes open-up {
-  from {
-    clip-path: inset(100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@keyframes open-right {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-@keyframes rise {
+@keyframes step-up {
   from {
     opacity: 0;
     transform: translateY(14px);
-  }
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
   }
 }
 @keyframes appear {
@@ -2632,11 +2874,6 @@ pre {
     transform: translateX(calc(var(--from, 1) * 36px));
   }
 }
-@keyframes draw-down {
-  from {
-    transform: scaleY(0);
-  }
-}
 @keyframes draw-line {
   from {
     stroke-dasharray: 1 1;
@@ -2645,14 +2882,6 @@ pre {
   to {
     stroke-dasharray: 1 1;
     stroke-dashoffset: 0;
-  }
-}
-@keyframes beacon {
-  from {
-    box-shadow: 0 0 0 0 rgb(165 205 251 / 0.7);
-  }
-  to {
-    box-shadow: 0 0 0 14px rgb(165 205 251 / 0);
   }
 }
 @keyframes pop {
@@ -2672,23 +2901,6 @@ pre {
   }
 }
 @keyframes run {
-  from {
-    stroke-dashoffset: 0.35;
-  }
-  to {
-    stroke-dashoffset: -1.05;
-  }
-}
-@keyframes down {
-  from {
-    transform: none;
-  }
-  to {
-    transform: translateY(100cqh);
-  }
-}
-/* The same as run, under its own name, so that pointing at the row still plays it again. */
-@keyframes run-once {
   from {
     stroke-dashoffset: 0.35;
   }
@@ -2820,10 +3032,6 @@ pre {
 /* ---------- Phones ---------- */
 
 @media (max-width: 39.99rem) {
-  /* The figures are drawn for a wider screen, so their words are larger here. */
-  .call__figure text {
-    font-size: 21px;
-  }
   /* The shop is drawn for a wider screen, so here it keeps only the names, and larger. */
   .map--shop .node .node__sub {
     display: none;
@@ -2876,6 +3084,14 @@ pre {
   .intro {
     padding-block: 2rem 3rem;
   }
+  .intro__words > h1 {
+    margin-top: 0;
+  }
+  .intro__words {
+    display: block;
+    grid-row: 1;
+    grid-column: 2;
+  }
   .page-head {
     padding-block: 2rem 2.75rem;
   }
@@ -2891,7 +3107,7 @@ pre {
   .tape__said {
     --names: 7.5rem;
   }
-  .map--mid {
+  .map--wide {
     display: block;
   }
   .map--tall {
@@ -2906,6 +3122,7 @@ pre {
     height: 8.5rem;
   }
   .career {
+    grid-row: 2;
     grid-column: 2;
   }
   .stage {
@@ -2939,7 +3156,7 @@ pre {
   .contact__inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .catalog__tabs {
+  .catalog__counts {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .catalog__shelf--services {
@@ -2978,34 +3195,15 @@ pre {
     padding-left: 3.5rem;
     padding-right: max(var(--margin), calc(100% * 6 / 5 - 36rem));
   }
-  .duo__seam {
-    container-type: size;
-    display: block;
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(100% * 7 / 12);
-  }
-  .duo__seam::before {
+  /* The line where leading and building meet. */
+  .duo::after {
     content: '';
     position: absolute;
     top: 0;
     bottom: 0;
-    left: -1px;
+    left: calc(100% * 7 / 12 - 1px);
     width: 2px;
     background: var(--accent);
-    transform-origin: top;
-  }
-  .duo__seam::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -5px;
-    width: 10px;
-    height: 10px;
-    margin-top: -5px;
-    background: var(--accent);
-    transform: translateY(100cqh);
   }
 
   .tape__said {
@@ -3032,24 +3230,64 @@ pre {
   .demo__story {
     font-size: 1.25rem;
   }
-  .calls {
-    padding-block: 3.25rem;
+  .pay {
+    padding-block: 1rem 3.75rem;
   }
-  .lanes__inner,
-  .call {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  .pay__head {
+    padding-top: 2.75rem;
+  }
+  .pay__desk {
+    grid-template-columns: 19rem minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    gap: 1.25rem 4.5rem;
+    row-gap: 1.25rem;
+    column-gap: clamp(2rem, 4.5vw, 4rem);
   }
-  .lanes__figure,
-  .call__figure {
-    display: block;
+  .pay__show {
     grid-row: 1 / span 2;
     grid-column: 2;
   }
-  .call__answer {
-    min-height: 7rem;
-    margin-top: 1rem;
+  .pay__run ol {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows), auto);
+    column-gap: 1.5rem;
+    min-height: 12.5rem;
+    align-content: start;
+  }
+  .stand {
+    padding-block: 3.5rem;
+  }
+  .spots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+  .spots label + label {
+    margin-left: -1.5px;
+  }
+  .spots input:checked + .spots__box {
+    z-index: 1;
+  }
+  .spots__box {
+    min-height: 9.5rem;
+    padding: 1.25rem;
+  }
+  .spots__box strong {
+    font-size: 1.3125rem;
+  }
+  .spots__who {
+    top: auto;
+    right: 1.25rem;
+    bottom: 1.25rem;
+  }
+  .stand__answer {
+    min-height: 8rem;
+  }
+  .stand__tally li {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  }
+  .stand__tally strong {
+    grid-column: auto;
   }
   /* Wide, narrow, then narrow, wide. The pictures in a row are equally tall. */
   .open__list {
@@ -3076,22 +3314,18 @@ pre {
   .film:not(:has(:nth-child(5))):has(:nth-child(4)) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .lanes li {
-    display: grid;
-    grid-template-columns: 8.5rem minmax(0, 1fr);
-    align-items: center;
-    font-size: 0.9375rem;
-  }
-  .lanes li > span {
-    margin: 0;
-  }
-  .lanes__caption {
-    margin-top: 1rem;
-    min-height: 6.5rem;
-    padding-left: 8.5rem;
-  }
   .tape li .tape__track {
     height: 2rem;
+  }
+  .page-head .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
+    gap: 3rem;
+    align-items: center;
+  }
+  .page-head .wrap > .mark {
+    display: block;
+    stroke-width: 1;
   }
   .latest > div {
     padding-right: 11rem;
@@ -3112,9 +3346,6 @@ pre {
   }
   .stage .stage__act:not([hidden]) {
     grid-template-rows: minmax(30.5rem, auto) auto;
-  }
-  .calls .stage__act:not([hidden]) {
-    grid-template-rows: minmax(21.5rem, auto);
   }
   .stories {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -3145,10 +3376,19 @@ pre {
 }
 
 @media (min-width: 66rem) {
+  .pay__head {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 3rem;
+    align-items: end;
+  }
+  .pay__head h2 {
+    white-space: nowrap;
+  }
   .intro__top {
     grid-template-columns: 8.5rem minmax(0, 1fr) 16.5rem;
   }
   .career {
+    grid-row: 1;
     grid-column: 3;
     margin: 0.35rem 0 0;
   }
@@ -3188,18 +3428,21 @@ pre {
   .masthead {
     border: 1px solid ButtonBorder;
   }
-  :is(.picker, .catalog__tabs) input:checked + span {
+  .picker input:checked + span {
     forced-color-adjust: none;
     background: Highlight;
     border-color: Highlight;
     color: HighlightText;
   }
-  :is(.picker, .catalog__tabs) input:focus-visible + span {
+  .picker input:focus-visible + span {
     outline-color: CanvasText;
   }
   .stage__tabs::after,
   .masthead__bar nav a::after,
-  :is(.claims__stops, .reel__stops) i,
+  .claims__stops button[aria-pressed='true']::before,
+  .reel__stops i,
+  .switches [aria-checked='true'] i,
+  .designs label.is-safe > i,
   .menu nav a[aria-current]::before,
   .contents-list a[aria-current]::before,
   .steps .is-now,
@@ -3207,7 +3450,9 @@ pre {
     forced-color-adjust: none;
     background: Highlight;
   }
-  :is(.claims__stops, .reel__stops) button::before,
+  .claims__stops button:not([aria-pressed='true'])::before,
+  .reel__stops button::before,
+  .switches i::before,
   .tape li b,
   .tape__head i,
   .tape input {
@@ -3248,6 +3493,8 @@ pre {
   .code button,
   .demo__buttons,
   .claims__stops,
+  .pay__buttons,
+  .stand__stage,
   .reel__stops,
   .contact__copy,
   .post__back,

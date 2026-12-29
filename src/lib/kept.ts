@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 /** The prerender has no layout to wait for, and React says so if it's asked to. */
-const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+export const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 type Kept = Record<string, unknown>;
 

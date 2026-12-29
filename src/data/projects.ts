@@ -17,7 +17,7 @@ export interface Project {
 export const awsSystemDesign: Project = {
   name: 'aws-system-design',
   href: `${GITHUB}/aws-system-design`,
-  text: 'My open reference for AWS and system design. Every name below opens its page in the repo.',
+  text: 'My open reference for AWS and system design. Press a number to see what’s in it.',
   stack: ['AWS', 'Python diagrams', 'Markdown'],
 };
 

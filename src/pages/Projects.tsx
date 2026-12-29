@@ -30,7 +30,7 @@ export default function Projects() {
         description="Open-source projects by Utsab Pant: an AWS system design reference, a runnable multi-tenant architecture, two browser games, a learning app for kids, a news page, and tools for testing and for working with agents."
         path="/projects"
       />
-      <PageHead>
+      <PageHead mark="system-design-prototypes">
         <h1>Projects</h1>
         <p>
           Open-source work, from an AWS reference to a racing game. Everything is on{' '}
@@ -39,7 +39,7 @@ export default function Projects() {
       </PageHead>
       <div className="wrap page">
         {projectGroups.map(({ title, projects }) => (
-          <section key={title} className="group" data-reveal="" aria-label={title}>
+          <section key={title} className="group" aria-label={title}>
             <h2>{title}</h2>
             <ul>
               {projects.map((project) => (
@@ -73,7 +73,11 @@ export default function Projects() {
                       <Link to={`/blog/${project.post.slug}`}>{project.post.label}</Link>
                     )}
                     {demos.includes(project) && (
-                      <Link to={`/#try-${project.name}`}>Try it on the home page</Link>
+                      <Link to={project === awsSystemDesign ? '/#pay' : `/#try-${project.name}`}>
+                        {project === awsSystemDesign
+                          ? 'Try to break a payment'
+                          : 'Try it on the home page'}
+                      </Link>
                     )}
                   </p>
                   {isOpen(project) && project.frames.length > 0 && (

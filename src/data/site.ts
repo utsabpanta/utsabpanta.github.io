@@ -28,7 +28,7 @@ export const personSchema = {
   sameAs: [LINKEDIN, GITHUB],
 };
 
-/** They take turns under my name. */
+/** Three ways to introduce myself, for the reader to choose from. */
 export const claims: { label: string; claim: string; more: string }[] = [
   {
     label: 'Systems',
@@ -116,20 +116,28 @@ export const tools =
 
 /** The posts on the home page: chosen for range, not the latest four. The first one leads. */
 export const chosenPosts = [
-  'event-driven-architecture-guide',
   'how-much-human-review-is-enough',
+  'policy-as-code-for-coding-agents',
   'the-art-of-good-abstractions',
-  'how-engineering-organizations-should-adopt-ai-agents',
+  'api-design-principles',
 ];
 
 /** Shorter than their own excerpts, so that none of them is cut off. */
 export const blurbs: Record<string, string> = {
-  'event-driven-architecture-guide':
-    'When events help, when they don’t, and the mistakes that derail teams.',
   'the-art-of-good-abstractions':
     'When code wants to be unified, and when duplication is the right choice.',
   'how-much-human-review-is-enough':
-    'Which changes need a person to read every line, and which can rely on tests.',
-  'how-engineering-organizations-should-adopt-ai-agents':
-    'One system at a time, with review and release funded alongside the tools.',
+    'I set up a rule that a person has to approve certain edits. When I tested it, software had given the approval.',
+  'policy-as-code-for-coding-agents':
+    'I wrote rules for the agents in this site’s repo, then set six of them on breaking those rules.',
+  'api-design-principles':
+    'An API is a contract, and the people who build on it notice every inconsistency.',
+};
+
+/** Where to read what a post is about, when it's code. */
+export const postCode: Record<string, { label: string; href: string } | undefined> = {
+  'policy-as-code-for-coding-agents': {
+    label: 'See the files',
+    href: `${GITHUB}/utsabpanta.github.io/tree/main/.claude`,
+  },
 };

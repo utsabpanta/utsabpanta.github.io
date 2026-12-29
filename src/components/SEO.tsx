@@ -4,6 +4,10 @@ import { DESCRIPTION, ROLE, SITE_URL } from '../data/site';
 const SITE_NAME = 'Utsab Pant';
 const DEFAULT_TITLE = `${SITE_NAME} | ${ROLE}`;
 
+const CARD = '/social.png';
+const CARD_SAYS =
+  'Utsab Pant. Two servers handle the same payment, and the card is charged $250 for a $125 order. Try to charge this customer twice.';
+
 interface SEOProps {
   title?: string;
   description?: string;
@@ -20,7 +24,7 @@ export default function SEO({
   description = DESCRIPTION,
   path,
   type = 'website',
-  image = '/social.png',
+  image = CARD,
   article,
   schema,
 }: SEOProps) {
@@ -44,6 +48,7 @@ export default function SEO({
       <meta property="og:type" content={type} />
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:image" content={picture} />
+      {image === CARD && <meta property="og:image:alt" content={CARD_SAYS} />}
 
       {article && <meta property="article:published_time" content={article.publishedTime} />}
       {article?.tags.map((tag) => (

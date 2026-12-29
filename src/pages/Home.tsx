@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom';
 import portrait from '../assets/utsab.webp';
-import Calls from '../components/Calls';
 import Claims from '../components/Claims';
 import Contact from '../components/Contact';
-import EventFigure from '../components/EventFigure';
+import Lanes from '../components/Lanes';
 import Open from '../components/Open';
+import PayModel from '../components/PayModel';
 import SEO from '../components/SEO';
 import Stage from '../components/Stage';
-import Traffic from '../components/Traffic';
+import Stand from '../components/Stand';
 import {
   blurbs,
   building,
@@ -26,10 +26,9 @@ import type { PostMeta } from '../types/blog';
 function Intro() {
   return (
     <section className="intro" id="about">
-      <Traffic />
       <div className="wrap">
         <div className="intro__top">
-          <span className="intro__photo" data-solid>
+          <span className="intro__photo">
             <img
               src={portrait}
               width={136}
@@ -39,7 +38,7 @@ function Intro() {
               {...{ fetchpriority: 'high' }}
             />
           </span>
-          <div className="intro__words" data-solid-parts>
+          <div className="intro__words">
             <h1>Utsab Pant</h1>
             <p className="intro__role">Leader, engineer, architect</p>
             <Claims />
@@ -51,7 +50,7 @@ function Intro() {
               <a href={GITHUB}>GitHub</a>
             </p>
           </div>
-          <div className="career" data-solid>
+          <div className="career">
             <h2 className="sr-only">Career</h2>
             <ol>
               {career.map(({ title, text }) => (
@@ -71,7 +70,7 @@ function Intro() {
 function LeadAndBuild() {
   return (
     <div className="duo" id="work">
-      <section className="duo__lead" data-reveal="" aria-labelledby="lead">
+      <section className="duo__lead" aria-labelledby="lead">
         <h2 id="lead">How I lead</h2>
         <p>I was an engineer first. These four beliefs come from both sides of the job.</p>
         <ul>
@@ -85,7 +84,7 @@ function LeadAndBuild() {
           ))}
         </ul>
       </section>
-      <section className="duo__build" data-reveal="" aria-labelledby="build">
+      <section className="duo__build" aria-labelledby="build">
         <h2 id="build">What I build</h2>
         <p>
           Systems that hold up on a bad day. I care most about what happens when one part fails.
@@ -108,7 +107,6 @@ function LeadAndBuild() {
           <p className="meta">{tools}</p>
         </div>
       </section>
-      <i className="duo__seam" aria-hidden />
     </div>
   );
 }
@@ -134,9 +132,9 @@ function Writing() {
         <h2 id="writing-title">Writing</h2>
         <Link to="/blog">All posts</Link>
       </header>
-      <div className="stories" data-reveal="">
+      <div className="stories">
         <div className="stories__lead">
-          <EventFigure />
+          <Lanes />
           {story(lead)}
         </div>
         <ul>
@@ -154,8 +152,9 @@ export default function Home() {
     <>
       <SEO path="/" schema={personSchema} />
       <Intro />
+      <PayModel />
       <LeadAndBuild />
-      <Calls />
+      <Stand />
       <Stage />
       <Open />
       <Writing />
