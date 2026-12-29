@@ -16,6 +16,7 @@ const { codeOf, codes, designOf, lessonOf, outcomeOf } = await load('./src/data/
 const ONE = { presses: 2, crashes: 1, forgets: 0 };
 const TWO = { ...ONE, crashes: 2 };
 const FORGETFUL = { ...ONE, forgets: 1 };
+const BOTH = { ...TWO, forgets: 1 };
 const on = [true, false];
 const designs = on.flatMap((browserKey) =>
   on.flatMap((claim) =>
@@ -37,13 +38,13 @@ function* histories(design, limits = ONE, state = startWith(limits), path = []) 
 }
 
 for (const design of designs) {
-  for (const limits of [ONE, TWO, FORGETFUL]) {
+  for (const limits of [ONE, TWO, FORGETFUL, BOTH]) {
     test(`${nameOf(design)}, ${limits.crashes} may die, ${limits.forgets} forgotten`, () => {
       const answer = check(design, limits);
       const all = [...histories(design, limits)];
       const twice = all.filter(({ state }) => isTwice(state));
       const stuck = all.filter(({ state }) => isStuck(design, state, limits));
-      const lost = all.filter(({ state }) => state.answered && !state.entries.includes('paid'));
+      const lost = all.filter(({ state }) => state.charges > 0 && !state.entries.includes('paid'));
 
       assert.equal(answer.ways, all.length);
       assert.equal(answer.waysTwice, twice.length);
@@ -167,6 +168,17 @@ test('a run can be sent in an address, and tried on another design', () => {
     }
   }
   assert.equal(decode(designOf('1111'), '0999', ONE), null);
+});
+
+test('every attack that works on the first design still works with no protection at all', () => {
+  const [first, bare] = ['1101', '0000'].map(designOf);
+  for (const limits of [ONE, TWO]) {
+    for (const { state, path } of histories(first, limits)) {
+      if (!isTwice(state)) continue;
+      const moves = path.slice(0, path.findIndex(({ next }) => isTwice(next)) + 1);
+      assert.ok(isTwice(finish(bare, replay(bare, moves, limits), limits).at(-1).next));
+    }
+  }
 });
 
 test('an address says which design, how hard it is tested and which run', () => {

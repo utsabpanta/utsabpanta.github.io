@@ -28,7 +28,7 @@ export const outcomeOf = (code: string): Outcome =>
 export const codes = Array.from({ length: 16 }, (_, i) => (15 - i).toString(2).padStart(4, '0'));
 
 /**
- * What there is to learn from a design. The tests hold these to what the checker finds. `third` is
+ * What there is to learn from a design. `third` is
  * the number of ways there are when both servers may die and the customer may press a third time.
  */
 export function lessonOf(design: Design, limits: Limits, third = ''): string {

@@ -163,9 +163,9 @@ export const isTwice = (state: State) => state.charges > 1;
 export const isStuck = (design: Design, state: State, limits = LIMITS) =>
   !state.answered && movesFrom(design, state, limits).length === 0;
 
-/** Nothing is left to happen, and an order that was paid isn't down as paid. */
+/** Nothing is left to happen, and an order that was charged isn't down as paid. */
 export const isLost = (design: Design, state: State, limits = LIMITS) =>
-  state.answered &&
+  state.charges > 0 &&
   !state.entries.includes('paid') &&
   movesFrom(design, state, limits).length === 0;
 

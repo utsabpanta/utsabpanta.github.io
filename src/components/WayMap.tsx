@@ -1,13 +1,27 @@
 import { useMemo, type CSSProperties } from 'react';
 import { isTwice, startWith, type Design, type Limits, type Move } from '../lib/payments';
-import { mapOf, spotId } from '../lib/runs';
+import { mapOf, spotId, type Spot } from '../lib/runs';
 
 type Point = [number, number];
 const sizes = { wide: [760, 330, 8], tall: [350, 250, 7] } as const;
 
 /**
- * Every situation there is, from the first press to every end, with one run lit on it. Two designs
- * that differ only in how they end keep the same drawing, and its colors change from left to right.
+ * What a situation is called on every design: what the servers were doing, the customer knew and the
+ * card was charged. It keeps its name when the design changes, so it can move to its new place.
+ */
+function namesOf(column: Spot[], step: number) {
+  const taken = new Map<string, number>();
+  return column.map(({ id, state }): [string, string] => {
+    const name = `${step} ${state.servers.join(' ')} ${state.charges}`;
+    const nth = taken.get(name) ?? 0;
+    taken.set(name, nth + 1);
+    return [id, `${name} ${nth}`];
+  });
+}
+
+/**
+ * Every situation there is, from the first press to every end, with one run lit on it. When the
+ * design changes, what both have in common moves to its new place, from left to right.
  */
 export default function WayMap({
   design,
@@ -52,28 +66,34 @@ export default function WayMap({
           ])
         )
       );
-      const when = (id: string) => ({ '--step': Number(id.split(' ')[0]) }) as CSSProperties;
+      const when = (id: string) => ({ '--step': Number(id.split(' ')[0]) });
+      const names = new Map(columns.flatMap(namesOf));
       return {
         name,
         size: `0 0 ${width} ${height}`,
         box: most,
         places,
-        // What is drawn is told apart by its place, so that it stays and only its color changes.
-        lines: links.map(([from, to], i) => (
-          <path
-            key={i}
-            className={looks.get(to) === 'is-twice' ? 'ways__line is-twice' : 'ways__line'}
-            style={when(to)}
-            d={`M${places.get(from)!.join(' ')}L${places.get(to)!.join(' ')}`}
-          />
-        )),
-        spots: [...places].map(([id, [x, y]], i) => (
+        lines: links.map(([from, to]) => {
+          const way = `M${places.get(from)!.join(' ')}L${places.get(to)!.join(' ')}`;
+          return (
+            <path
+              key={`${names.get(from)} ${names.get(to)}`}
+              className={looks.get(to) === 'is-twice' ? 'ways__line is-twice' : 'ways__line'}
+              style={{ ...when(to), d: `path("${way}")` } as CSSProperties}
+              d={way}
+            />
+          );
+        }),
+        spots: [...places].map(([id, [x, y]]) => (
           <rect
-            key={i}
+            key={names.get(id)}
             className={looks.get(id)}
-            style={when(id)}
-            x={x - box / 2}
-            y={y - box / 2}
+            style={
+              {
+                ...when(id),
+                transform: `translate(${x - box / 2}px, ${y - box / 2}px)`,
+              } as CSSProperties
+            }
             width={box}
             height={box}
           />

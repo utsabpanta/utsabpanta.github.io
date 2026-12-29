@@ -548,13 +548,14 @@ main:has(.contact) + .colophon .wrap {
 .career {
   grid-column: 1 / span 2;
 }
-.intro__words > :is(h1, .intro__role) {
-  grid-row: 2;
-  grid-column: 2;
-}
 .intro__words > h1 {
   grid-row: 1;
+  grid-column: 2;
   margin-top: 0.375rem;
+}
+.intro__words > .intro__role {
+  grid-row: 2;
+  grid-column: 2;
 }
 .intro__words > .claims {
   grid-row: 3;
@@ -1082,12 +1083,20 @@ main:has(.contact) + .colophon .wrap {
   max-width: 40rem;
   margin-top: 0.75rem;
 }
-/* A new design colors it from the first press to the last. */
-.ways rect {
-  transition: fill 0.15s calc(var(--step, 0) * 45ms);
+/* A new design moves and colors it from the first press to the last. What it adds fades in. */
+.ways rect,
+.ways__line {
+  --after: calc(var(--step, 0) * 45ms);
+}
+.ways rect:not(.ways__now) {
+  transition:
+    fill 0.15s var(--after),
+    transform 0.4s var(--after) ease-in-out;
 }
 .ways__line {
-  transition: stroke 0.15s calc(var(--step, 0) * 45ms);
+  transition:
+    stroke 0.15s var(--after),
+    d 0.4s var(--after) ease-in-out;
 }
 .ways rect {
   fill: var(--edge);
@@ -2896,6 +2905,10 @@ pre {
   .spots__who b {
     animation: step-up 0.45s ease-out backwards;
   }
+  .ways rect:not(.ways__now),
+  .ways__line {
+    animation: way-in 0.3s var(--after) backwards;
+  }
   .node.is-dead > g,
   .node.is-current.is-fault > g {
     animation: shake 0.45s linear;
@@ -2997,6 +3010,11 @@ pre {
   from {
     opacity: 0;
     transform: scale(0.8);
+  }
+}
+@keyframes way-in {
+  from {
+    opacity: 0;
   }
 }
 @keyframes shake {
@@ -3497,6 +3515,23 @@ pre {
   }
   .pay__desk--play .pay__verdict {
     margin-top: 2rem;
+  }
+  /* The switches come right under the drawing, and what explains it after them. */
+  .pay__desk--design {
+    gap: 0;
+  }
+  .pay__desk--design > .pay__ways {
+    display: contents;
+  }
+  .pay__desk--design .key,
+  .pay__desk--design .meta {
+    order: 1;
+  }
+  .pay__desk--design .key {
+    margin-top: 1.25rem;
+  }
+  .pay__desk--design > .pay__design {
+    margin-top: 1.5rem;
   }
   .pay__desk .pay__says {
     position: sticky;

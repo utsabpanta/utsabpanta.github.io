@@ -7,6 +7,7 @@ import {
   type Design,
   type Limits,
   type Move,
+  type Phase,
   type State,
 } from './payments';
 
@@ -37,21 +38,46 @@ export function decode(design: Design, digits: string, limits: Limits): Move[] |
   return moves;
 }
 
-/** What someone meant by a move: some bad luck, or to let that server get on with it. */
+/** Bad luck, as opposed to a server getting on with it. */
 export const isBadLuck = ({ kind }: Move) => ['press', 'crash', 'forget'].includes(kind);
-const intentOf = (move: Move) => (isBadLuck(move) ? move.kind : 'go on');
 
-/** The same moves on another design. What can't happen there is skipped. */
+/** How far a server has got, whatever the design: it has looked, taken the key, charged, saved. */
+const REACHED: Record<Phase, number> = {
+  idle: 0,
+  arrived: 0,
+  looked: 1,
+  refused: 1,
+  dead: 1,
+  charging: 2,
+  saving: 3,
+  answering: 4,
+  done: 5,
+};
+
+/**
+ * The same attack on another design. Each server gets as far as it did before the next piece of bad
+ * luck, however many steps that takes there. What can't happen there is skipped.
+ */
 export function replay(design: Design, moves: Move[], limits: Limits) {
   const again: Move[] = [];
   let state = startWith(limits);
+  const go = (move?: Move) => {
+    if (!move) return false;
+    again.push(move);
+    state = move.next;
+    return true;
+  };
   for (const move of moves) {
-    const same = movesFrom(design, state, limits).find(
-      (option) => option.who === move.who && intentOf(option) === intentOf(move)
+    const { kind, who, next } = move;
+    const options = () => movesFrom(design, state, limits).filter((option) => option.who === who);
+    if (isBadLuck(move)) {
+      go(options().find((option) => option.kind === kind));
+      continue;
+    }
+    while (
+      REACHED[state.servers[who]] < REACHED[next.servers[who]] &&
+      go(options().find((option) => !isBadLuck(option)))
     );
-    if (!same) continue;
-    again.push(same);
-    state = same.next;
   }
   return again;
 }

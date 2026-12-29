@@ -101,11 +101,12 @@ function answerTo(test: Test, attack: Move[]): Run {
   const answer = check(design, limits);
   if (!attack.length) return tellingRun(answer);
   const moves = finish(design, replay(design, attack, limits), limits);
-  if (isTwice(endIn(moves)) || isStuck(design, endIn(moves), limits)) {
-    return { moves, title: 'The same attack still works', driving: false };
-  }
-  if (!answer.twice && !answer.stuck) {
-    return { moves, title: 'The same attack on this design', driving: false };
+  const again = (title: string) => ({ moves, title, driving: false });
+  const worst = goalOf(answer);
+  if (worst === 'saved') return again('The same attack on this design');
+  if (isTwice(endIn(moves))) return again('The same attack still works');
+  if (worst === 'stuck' && isStuck(design, endIn(moves), limits)) {
+    return again('The same attack leaves them waiting here');
   }
   const better = tellingRun(answer);
   return {
@@ -310,10 +311,12 @@ export default function PayModel() {
       goTo(same.length);
     } else start(answerTo(next, readAddress(next.attack)?.moves ?? []), moves);
   };
+  /** On a phone the picture can be off screen when it's asked for. */
+  const bringPicture = () =>
+    picture.current?.scrollIntoView({ block: 'nearest', behavior: moving ? 'smooth' : 'auto' });
   const watch = (goal: Goal) => {
     start(tellingRun(answer, goal), [], true);
-    // On a phone the picture is further down.
-    picture.current?.scrollIntoView({ block: 'nearest', behavior: moving ? 'smooth' : 'auto' });
+    bringPicture();
   };
 
   const title = useRef<HTMLHeadingElement>(null);
@@ -321,6 +324,18 @@ export default function PayModel() {
     const next = { ...setup, code: NOTHING_ON, open: true, attack: addressOf(setup, moves) };
     settle(next);
     start(answerTo(next, moves), moves);
+  };
+  /** Back to the design that everyone starts with, also for someone who came by a link. */
+  const startOver = () => {
+    if (readAddress(window.location.hash)) {
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
+    settled.current = BEFORE;
+    setSetup(BEFORE);
+    setRun(own([]));
+    goTo(0);
+    title.current?.focus({ preventScroll: true });
+    title.current?.scrollIntoView({ block: 'center' });
   };
   // Most of what was here is gone, so the keyboard goes back to where it starts.
   const wasOpen = useRef(open);
@@ -503,7 +518,11 @@ export default function PayModel() {
           </h2>
           <p>
             {open
-              ? 'That design had three of the four protections below, and looked careful. Now they’re all off. Switch on as few as you can, and this page checks every way it could go.'
+              ? `${
+                  code === NOTHING_ON && readAddress(setup.attack)?.test.code === FIRST
+                    ? 'The design you broke had three of these four protections. Now they’re all off. '
+                    : ''
+                }Switch on as few of the four as you can. Each time, this page checks every way it could go.`
               : 'You’re the bad luck. The customer gets no answer and presses again. Servers are slow, and one of them may die.'}
           </p>
         </header>
@@ -519,8 +538,12 @@ export default function PayModel() {
             <h3 className="pay__says">
               {wrong
                 ? `${count(wrong)} of the ${count(answer.ways)} ways ${
-                    answer.waysTwice ? 'charge them twice.' : 'leave them waiting.'
-                  }`
+                    !answer.waysTwice
+                      ? 'leave them waiting'
+                      : answer.waysStuck
+                        ? `charge them twice, and ${count(answer.waysStuck)} leave them waiting`
+                        : 'charge them twice'
+                  }.`
                 : `All ${count(answer.ways)} ways end with one charge and an answer.`}
             </h3>
             <div className="pay__ways">
@@ -532,7 +555,8 @@ export default function PayModel() {
               </ul>
               <p className="meta">
                 Each line is one thing happening, and each path from left to right is one way it can
-                go. The white one is on screen below. These are ways, not odds.
+                go. The white one is on screen below. These are ways, not odds, and they take it
+                that the customer presses again whenever no answer comes.
                 {here && ` Checked just now, in ${time < 1 ? 'under 1' : Math.round(time)} ms.`}
               </p>
             </div>
@@ -597,8 +621,10 @@ export default function PayModel() {
                       onClick={() => {
                         const from = shown === moves.length ? 0 : shown;
                         if (playing) hold(!held);
-                        else if (moving) play(from, moves.length, FASTER);
-                        else goTo(shown === moves.length ? 0 : shown + 1);
+                        else if (moving) {
+                          play(from, moves.length, FASTER, true);
+                          bringPicture();
+                        } else goTo(shown === moves.length ? 0 : shown + 1);
                       }}
                     >
                       {playing && !held
@@ -623,7 +649,7 @@ export default function PayModel() {
                       goTo(to);
                     }}
                   >
-                    {driving ? 'Stop driving' : 'Drive it yourself'}
+                    {driving ? 'Back to the replay' : 'Try it yourself'}
                   </button>
                 </div>
                 {ending}
@@ -726,7 +752,7 @@ export default function PayModel() {
                   <legend>
                     Of all {codes.length} designs,{' '}
                     <strong>{safeNow ? `${safeNow} are safe` : 'none is safe'}</strong>
-                    {!safeNow && ' from that'}.
+                    {!safeNow && ' then'}.
                   </legend>
                   <div>
                     {codes.map((item, n) => (
@@ -767,8 +793,13 @@ export default function PayModel() {
         <div className="pay__more">
           <div className="pay__links">
             {open && copy}
+            {open && (
+              <button type="button" className="text-button" onClick={startOver}>
+                Start over
+              </button>
+            )}
             <a href={PATTERN}>Read about the pattern</a>
-            <span>It isn’t a system from work.</span>
+            <span>A model to learn from, not a system from work.</span>
           </div>
           <Model />
         </div>
