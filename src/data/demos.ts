@@ -144,7 +144,7 @@ export const runs: Run[] = [
         name: 'Answer',
         from: 580,
         to: 1290,
-        text: 'It writes the answer from the two results, and from nothing else.',
+        text: 'It writes the answer from the two results.',
       },
     ],
     said: [

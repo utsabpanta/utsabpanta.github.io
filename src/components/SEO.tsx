@@ -6,7 +6,7 @@ const DEFAULT_TITLE = `${SITE_NAME} | ${ROLE}`;
 
 const CARD = '/social.png';
 const CARD_SAYS =
-  'Utsab Pant. Two servers handle the same payment, and the card is charged $250 for a $125 order. Try to charge this customer twice.';
+  'Try to charge this customer twice, by Utsab Pant. A drawing of the 512 ways a payment can go. In 405 of them, the card is charged twice.';
 
 interface SEOProps {
   title?: string;

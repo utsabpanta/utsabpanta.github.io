@@ -275,6 +275,8 @@
 .picker input {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
   cursor: pointer;
 }
@@ -781,6 +783,34 @@ main:has(.contact) + .colophon .wrap {
   gap: 2rem;
 }
 
+/* First the visitor has a go at it. */
+.pay__attack h3 {
+  margin-block: 1.5rem 0.75rem;
+  font-size: 1.375rem;
+  font-weight: 400;
+}
+.pay__attack .offers {
+  min-height: 11.5rem;
+}
+.pay__attack .offers .button {
+  min-height: 3.25rem;
+  padding-inline: 1.75rem;
+  font-size: 1.0625rem;
+}
+.pay__show-me {
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.pay__key {
+  margin-bottom: 0.875rem;
+  color: var(--soft);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
 /* The design: four decisions, each on or off. */
 .switches button {
   display: grid;
@@ -847,6 +877,8 @@ main:has(.contact) + .colophon .wrap {
 }
 .verdict dd {
   display: flex;
+  flex: none;
+  white-space: nowrap;
   align-items: center;
   gap: 0.75rem;
   font-weight: 600;
@@ -994,12 +1026,20 @@ main:has(.contact) + .colophon .wrap {
 }
 .offers strong {
   display: block;
+  margin-bottom: 0.35rem;
   font-family: var(--display);
   font-size: 1.5rem;
   font-weight: 400;
+  line-height: 1.25;
   letter-spacing: -0.012em;
 }
-.offers button {
+.offers p:not(.sr-only) {
+  margin-bottom: 0.75rem;
+}
+.pay__attack p + .offers {
+  margin-top: 1.5rem;
+}
+.offers button:not(.button, .text-button) {
   min-height: 2.75rem;
   padding: 0.35rem 0.875rem;
   background: var(--card);
@@ -1007,15 +1047,96 @@ main:has(.contact) + .colophon .wrap {
   font-size: 0.9375rem;
   font-weight: 500;
 }
-.offers button:hover {
+.offers button:not(.button, .text-button):hover {
   border-color: var(--ink);
 }
-.offers .is-back {
+.offers button.is-back:not(.button) {
   background: none;
   border-color: transparent;
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Everything that can happen, on one drawing. */
+.pay__ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+.pay__ways h3 {
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.9375rem);
+  font-weight: 400;
+  letter-spacing: -0.018em;
+}
+.pay__ways h3 + p {
+  margin-block: 0.5rem 1rem;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+.pay__ways .switches {
+  border-bottom: 1px solid var(--line);
+}
+.ways rect {
+  fill: var(--edge);
+}
+.ways .is-fine {
+  fill: var(--accent);
+}
+.ways .is-twice {
+  fill: var(--fault);
+}
+.ways .is-stuck {
+  fill: var(--page);
+  stroke: var(--fault);
+  stroke-width: 1.5;
+}
+.ways path {
+  fill: none;
+}
+.ways__line {
+  stroke: var(--edge);
+  opacity: 0.4;
+}
+.ways path.is-twice {
+  fill: none;
+  stroke: var(--fault);
+  opacity: 0.6;
+}
+.ways__route {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.ways .ways__now {
+  fill: var(--ink);
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+.key li::before {
+  content: '';
+  display: inline-block;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  margin-right: 0.45rem;
+  vertical-align: -0.1em;
+}
+.key .is-fine::before {
+  background: var(--accent);
+}
+.key .is-stuck::before {
+  border: 1.5px solid var(--fault);
+}
+.pay__map .key .is-twice::before {
+  background: var(--fault);
 }
 
 /* All sixteen designs at once. */
@@ -1064,28 +1185,16 @@ main:has(.contact) + .colophon .wrap {
   display: block;
   height: 100%;
 }
-.designs ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin-top: 0.75rem;
-  font-size: 0.8125rem;
-}
-.designs li::before {
-  content: '';
-  display: inline-block;
-  width: 0.8125rem;
-  height: 0.8125rem;
-  margin-right: 0.45rem;
-  vertical-align: -0.1em;
-}
-.designs :is(label.is-safe > i, li.is-safe::before) {
+.designs label.is-safe > i,
+.key .is-safe::before {
   background: var(--accent);
 }
-.designs :is(label.is-waits > i, li.is-waits::before) {
+.designs label.is-waits > i,
+.key .is-waits::before {
   border: 1.5px dashed var(--ink);
 }
-.designs :is(label.is-twice > i, li.is-twice::before) {
+.designs label.is-twice > i,
+.key .is-twice::before {
   border: 1.5px solid var(--fault);
 }
 /* The second line stands for the second charge. */
@@ -1158,6 +1267,9 @@ main:has(.contact) + .colophon .wrap {
 .spots input {
   position: absolute;
   inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
   opacity: 0;
   cursor: pointer;
 }
@@ -1243,6 +1355,11 @@ main:has(.contact) + .colophon .wrap {
   grid-column: 1 / -1;
   color: var(--ink);
   font-weight: 600;
+}
+.stand__tally p {
+  grid-column: 1 / -1;
+  max-width: 40rem;
+  margin-top: 0.25rem;
 }
 .stand__tally .is-same span {
   color: var(--accent);
@@ -2800,7 +2917,7 @@ pre {
   .stage .node > * {
     transform-box: fill-box;
     transform-origin: 50% 50%;
-    animation: pop 0.3s calc(0.1s + var(--i, 0) * 0.045s) ease-out backwards;
+    animation: pop 0.22s ease-out backwards;
   }
   .stage .is-shaken {
     animation: shake 0.45s linear;
@@ -2809,10 +2926,10 @@ pre {
     animation: appear 0.22s ease-out backwards;
   }
   .stage .edge--line {
-    animation: draw-line 0.5s calc(0.2s + var(--i, 0) * 0.05s) ease-out backwards;
+    animation: draw-line 0.45s ease-out backwards;
   }
   .stage .requests {
-    animation: appear 0.4s 0.7s backwards;
+    animation: appear 0.22s 0.45s backwards;
   }
   .stage .demo__picture[data-motion='wait'] :is(.node > *, .edge--line, .requests) {
     animation: none;
@@ -2821,7 +2938,7 @@ pre {
     animation: appear 0.22s ease-out backwards;
   }
   .pager.is-ringing > * {
-    animation: shake 0.45s 0.45s linear 2;
+    animation: shake 0.45s 0.45s linear;
   }
 
   /* What scrolling itself moves, where the browser can tie an animation to it. */
@@ -2834,7 +2951,7 @@ pre {
       right: 0;
       left: 0;
       height: 3px;
-      background: #a5cdfb;
+      background: #4f93d8;
       transform-origin: left;
       animation: read linear both;
       animation-timeline: scroll(root);
@@ -2988,24 +3105,6 @@ pre {
   position: absolute;
   inset: 0;
 }
-:is(.post-row, .stories li) h3 a > span {
-  position: relative;
-  display: inline-block;
-  /* The line under a link doesn't reach into a box of its own. */
-  text-decoration: inherit;
-  transition: transform 0.22s ease-out;
-}
-:is(.post-row, .stories li) h3 a > span::before {
-  content: '';
-  position: absolute;
-  top: 0.42em;
-  left: -1.1rem;
-  width: 0.55rem;
-  height: 0.55rem;
-  background: var(--accent);
-  transform: scale(0);
-  transition: transform 0.22s ease-out;
-}
 /* Except for the links and lists inside a project's row. */
 .project-row :is(.meta a, .catalog) {
   position: relative;
@@ -3021,11 +3120,8 @@ pre {
   .project-row:not(:has(.catalog:hover)):hover > h3 a {
     text-decoration-color: currentColor;
   }
-  :is(.post-row, .stories li):hover h3 a > span {
-    transform: translateX(1.1rem);
-  }
-  :is(.post-row, .stories li):hover h3 a > span::before {
-    transform: none;
+  :is(.post-row, .stories li):hover h3 a {
+    text-decoration-color: currentColor;
   }
 }
 
@@ -3153,6 +3249,14 @@ pre {
   .contact {
     padding-block: 3rem;
   }
+  .pay__design .switches {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+  .pay__picture {
+    max-width: 50rem;
+  }
   .contact__inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3235,16 +3339,6 @@ pre {
   }
   .pay__head {
     padding-top: 2.75rem;
-  }
-  .pay__desk {
-    grid-template-columns: 19rem minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    row-gap: 1.25rem;
-    column-gap: clamp(2rem, 4.5vw, 4rem);
-  }
-  .pay__show {
-    grid-row: 1 / span 2;
-    grid-column: 2;
   }
   .pay__run ol {
     display: grid;
@@ -3394,6 +3488,25 @@ pre {
   }
 }
 
+@media (min-width: 72rem) {
+  /* Any narrower, and the words in the picture would be too small to read. */
+  .pay__desk {
+    grid-template-columns: 19rem minmax(0, 1fr);
+    column-gap: 4rem;
+  }
+  .pay__design .switches {
+    display: block;
+  }
+  .pay__ways {
+    grid-template-columns: 19rem minmax(0, 1fr);
+    column-gap: 4rem;
+  }
+  .pay__map {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}
+
 @media (min-width: 75rem) {
   .post__body {
     display: grid;
@@ -3468,6 +3581,21 @@ pre {
   .tape input::-moz-range-thumb {
     background: Highlight;
   }
+  .pager.is-ringing rect {
+    fill: Canvas;
+    stroke: Highlight;
+    stroke-width: 6;
+  }
+  .map text,
+  .pager.is-ringing text {
+    fill: CanvasText;
+  }
+  .node.is-current .node__box {
+    fill: Canvas;
+  }
+  .pay__run .is-now button {
+    border-left: 4px solid Highlight;
+  }
   .edge,
   .node__box {
     stroke: CanvasText;
@@ -3494,6 +3622,8 @@ pre {
   .demo__buttons,
   .claims__stops,
   .pay__buttons,
+  .offers button,
+  .pay__show-me,
   .stand__stage,
   .reel__stops,
   .contact__copy,

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { runs } from '../data/demos';
-import { isStill } from '../lib/motion';
+import { useActive } from '../lib/hooks';
+import { isStill, useMotion } from '../lib/motion';
 
 const START = 1;
 const SECONDS = 3.8;
@@ -46,43 +47,43 @@ export default function RewindDemo({ shown }: { shown: boolean }) {
   const [time, setTime] = useState<number>(() => (isStill() ? length : 0));
   const [playing, setPlaying] = useState(false);
   const frame = useRef(0);
+  const tape = useRef<HTMLDivElement>(null);
+  const active = useActive(tape, 0.2);
+  /** How long it has been playing for, the stops on the way included. */
+  const seconds = useRef(0);
+  const moving = useMotion();
 
-  const stop = useCallback(() => {
-    cancelAnimationFrame(frame.current);
-    setPlaying(false);
+  const stop = useCallback(() => setPlaying(false), []);
+  const play = useCallback((index: number, start = 0) => {
+    seconds.current = secondsAt(runs[index], start);
+    setTime(isStill() ? runs[index].length : start);
+    setPlaying(!isStill());
   }, []);
 
-  const play = useCallback(
-    (index: number, start = 0) => {
-      stop();
-      const total = runs[index].length;
-      if (isStill()) return setTime(total);
-      setTime(start);
-      let from = 0;
-      setPlaying(true);
-      const tick = (now: number) => {
-        // The switch in the header can be pressed halfway through.
-        if (isStill()) {
-          setTime(total);
-          return setPlaying(false);
-        }
-        from ||= now - secondsAt(runs[index], start) * 1000;
-        const at = timeAfter(runs[index], (now - from) / 1000);
-        setTime(at);
-        if (at === total) return setPlaying(false);
-        frame.current = requestAnimationFrame(tick);
-      };
-      frame.current = requestAnimationFrame(tick);
-    },
-    [stop]
-  );
-
+  // It plays while it can be seen, and waits where it is when it can't.
   useEffect(() => {
-    play(START);
+    if (!playing || !active) return;
+    const run = runs[chosen];
+    let before = 0;
+    frame.current = requestAnimationFrame(function tick(now) {
+      seconds.current += before && (now - before) / 1000;
+      before = now;
+      const at = timeAfter(run, seconds.current);
+      setTime(at);
+      if (at === run.length) return setPlaying(false);
+      frame.current = requestAnimationFrame(tick);
+    });
     return () => cancelAnimationFrame(frame.current);
-  }, [play]);
+  }, [active, chosen, playing]);
 
-  // It waits where it is while another project is open.
+  // The switch in the header can be pressed halfway through.
+  useEffect(() => {
+    if (playing && !moving) play(chosen);
+  }, [chosen, moving, play, playing]);
+
+  useEffect(() => play(START), [play]);
+
+  // Another project was opened.
   useEffect(() => {
     if (!shown) stop();
   }, [shown, stop]);
@@ -114,6 +115,7 @@ export default function RewindDemo({ shown }: { shown: boolean }) {
       </fieldset>
 
       <div
+        ref={tape}
         className={`demo__picture tape ${steps.length < 4 ? 'tape--roomy' : ''}`}
         style={{ '--at': Math.min(1, time / length) } as React.CSSProperties}
       >
@@ -186,15 +188,17 @@ export default function RewindDemo({ shown }: { shown: boolean }) {
           </div>
         )}
       </div>
-      <div className="demo__buttons">
-        <button
-          type="button"
-          className="button button--next"
-          onClick={() => (playing ? stop() : play(chosen, finished ? 0 : time))}
-        >
-          {playing ? 'Pause' : finished ? 'Play it again' : 'Play'}
-        </button>
-      </div>
+      {moving && (
+        <div className="demo__buttons">
+          <button
+            type="button"
+            className="button button--next"
+            onClick={() => (playing ? stop() : play(chosen, finished ? 0 : time))}
+          >
+            {playing ? 'Pause' : finished ? 'Play it again' : 'Play'}
+          </button>
+        </div>
+      )}
       <dl className="tape__said">
         {said
           .filter(({ at }) => at <= time)

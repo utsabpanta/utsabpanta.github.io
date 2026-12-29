@@ -7,12 +7,15 @@ export default function CopyButton({
   text,
   children = 'Copy',
   what,
+  otherwise = 'You can select the text instead.',
   className,
 }: {
   text: () => string;
   children?: ReactNode;
   /** The rest of the button's name, for anyone who can't see what it sits next to. */
   what?: string;
+  /** What to do when the browser doesn’t allow it. */
+  otherwise?: string;
   className?: string;
 }) {
   const [state, setState] = useState<State>('ready');
@@ -39,7 +42,7 @@ export default function CopyButton({
       </button>
       <span role="status" className="sr-only">
         {state === 'copied' && 'Copied'}
-        {state === 'failed' && 'Couldn’t copy. You can select the text instead.'}
+        {state === 'failed' && `Couldn’t copy. ${otherwise}`}
       </span>
     </>
   );

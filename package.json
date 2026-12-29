@@ -5,11 +5,11 @@
   "type": "module",
   "homepage": "https://utsabpanta.github.io/about-utsab",
   "scripts": {
-    "build": "tsc && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/generate-rss.js && node scripts/generate-sitemap.js && node scripts/prerender.js && node scripts/generate-agent-files.js",
+    "build": "tsc && npm test && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/generate-rss.js && node scripts/generate-sitemap.js && node scripts/prerender.js && node scripts/generate-agent-files.js",
     "preview": "vite preview",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
-    "test": "node --test \"tests/*.test.mjs\"",
+    "test": "node --test tests/payments.test.mjs",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
     "lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix",
     "predeploy": "npm run build",

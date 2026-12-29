@@ -1,25 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { stepIn, type Place } from '../data/calls';
 import { useKept } from '../lib/kept';
 
 const spots: { place: Place; name: string; what: string }[] = [
-  { place: 'out', name: 'Stay out', what: 'It’s theirs' },
-  { place: 'beside', name: 'Coach', what: 'Ask, don’t solve' },
+  { place: 'out', name: 'Stay out', what: 'Leave the work with them' },
+  { place: 'beside', name: 'Coach', what: 'Help them think it through' },
   { place: 'in', name: 'Join in', what: 'Do some of the work' },
 ];
 const nameOf = (place: Place) => spots.find((spot) => spot.place === place)!.name;
 
-const isPicks = (kept: Place[]) =>
-  Array.isArray(kept) &&
-  kept.length <= stepIn.length &&
-  kept.every((place) => spots.some((spot) => spot.place === place));
+interface Answers {
+  picks: Place[];
+  /** The one on screen. After the last comes the tally. */
+  at: number;
+}
+const NONE: Answers = { picks: [], at: 0 };
+const isAnswers = (kept: Answers) =>
+  Array.isArray(kept?.picks) &&
+  kept.picks.length <= stepIn.length &&
+  kept.picks.every((place) => spots.some((spot) => spot.place === place)) &&
+  Number.isInteger(kept.at) &&
+  kept.at >= 0 &&
+  kept.at <= kept.picks.length;
 
 /** Five moments in a lead’s week. The reader takes a place first, and then I take mine. */
 export default function Stand() {
-  const [picks, setPicks] = useKept<Place[]>('stand', [], isPicks);
-  /** The one on screen. After the last comes the tally. */
-  const [at, setAt] = useState(0);
+  const [{ picks, at }, setAnswers] = useKept('stand', NONE, isAnswers);
   const question = useRef<HTMLHeadingElement>(null);
   const asked = useRef(false);
 
@@ -27,9 +34,9 @@ export default function Stand() {
   const pick = picks[at];
   const agreed = picks.filter((place, i) => place === stepIn[i].place).length;
 
-  const go = (to: number) => {
+  const go = (next: Answers) => {
     asked.current = true;
-    setAt(to);
+    setAnswers(next);
   };
   // The button that was pressed is gone, so the keyboard goes on to the next question.
   useEffect(() => {
@@ -69,7 +76,7 @@ export default function Stand() {
                       type="radio"
                       name="stand"
                       checked={pick === place}
-                      onChange={() => setPicks([...picks.slice(0, at), place])}
+                      onChange={() => setAnswers({ picks: [...picks.slice(0, at), place], at })}
                     />
                     <span className="spots__box">
                       <strong>{name}</strong>
@@ -98,7 +105,7 @@ export default function Stand() {
                 type="button"
                 className="button button--next"
                 disabled={!pick}
-                onClick={() => go(at + 1)}
+                onClick={() => go({ picks, at: at + 1 })}
               >
                 {at + 1 < stepIn.length ? 'Next moment' : 'See where we agree'}
               </button>
@@ -109,22 +116,20 @@ export default function Stand() {
                 We agreed on {agreed} of {stepIn.length}.
               </h3>
               <ul className="stand__tally">
-                {stepIn.map(({ label, place }, i) => (
+                {stepIn.map(({ label, place, lead, reason }, i) => (
                   <li key={label} className={picks[i] === place ? 'is-same' : undefined}>
                     <strong>{label}</strong>
                     <span>You: {nameOf(picks[i])}</span>
                     <span>Me: {nameOf(place)}</span>
+                    {picks[i] !== place && (
+                      <p>
+                        {lead} {reason}
+                      </p>
+                    )}
                   </li>
                 ))}
               </ul>
-              <button
-                type="button"
-                className="button button--next"
-                onClick={() => {
-                  setPicks([]);
-                  go(0);
-                }}
-              >
+              <button type="button" className="button button--next" onClick={() => go(NONE)}>
                 Start again
               </button>
             </>
@@ -145,7 +150,7 @@ export default function Stand() {
           </dl>
         </details>
         <p className="stand__source">
-          The reasons are in{' '}
+          There’s more on this in{' '}
           <Link to="/blog/technically-sharp-engineering-manager">
             my post on staying technical as a manager
           </Link>

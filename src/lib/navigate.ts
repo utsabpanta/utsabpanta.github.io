@@ -12,9 +12,10 @@ const linksTo = (href: string) =>
 
 /** An address can end in anything, and not all of it can be decoded. */
 function targetOf(hash: string) {
-  if (!hash) return null;
   try {
-    return document.getElementById(decodeURIComponent(hash.slice(1)));
+    // Some addresses say more than which part of the page it is, as in #pay-1101.
+    const id = decodeURIComponent(hash.slice(1));
+    return document.getElementById(id) ?? document.getElementById(id.split('-')[0]);
   } catch {
     return null;
   }

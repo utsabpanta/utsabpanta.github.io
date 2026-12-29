@@ -1,14 +1,17 @@
 /**
  * Someone presses Pay for $125, hears nothing, and presses again. Can they be charged twice?
  *
- * This is a small model of that, checked in full: every order in which the two presses, the two
- * servers that answer them and one crash can happen. It leaves out what doesn't bear on the
- * question. What it takes for granted:
+ * This is a small model of that, checked in full: every order in which the presses, the servers
+ * that answer them and the crashes can happen. What it takes for granted:
  *
- * - The customer presses at most twice, and only while no answer has come.
- * - One server may die, at any moment. A lost message looks the same from outside.
- * - Nobody can tell a dead server from a slow one.
- * - The database keeps what it is given, and so does the processor's memory of keys.
+ * - The customer keeps pressing until an answer comes or they run out of presses: two, unless it's
+ *   told otherwise. Someone who gives up after one can be charged and never know.
+ * - As many servers may die as it's told, one if it isn't, each at any moment. Nobody can tell a
+ *   dead server from a slow one.
+ * - The database keeps what it is given, and the processor never forgets a key.
+ *
+ * What it leaves out: declined cards, a server that reports a failure that didn't happen, and a
+ * customer who reloads the page and comes back with a new key. A real system has to face those too.
  */
 
 export interface Design {
@@ -21,6 +24,12 @@ export interface Design {
   /** A server that finds a payment unfinished carries on with it. Otherwise it says to wait. */
   takeover: boolean;
 }
+
+export interface Limits {
+  presses: number;
+  crashes: number;
+}
+export const LIMITS: Limits = { presses: 2, crashes: 1 };
 
 export type Phase =
   | 'idle'
@@ -36,16 +45,17 @@ export type Phase =
 export type Entry = 'none' | 'started' | 'paid';
 
 export interface State {
-  servers: [Phase, Phase];
+  /** One for each press. */
+  servers: Phase[];
   /** What the database says about each key. With one key from the browser, only the first is used. */
-  entries: [Entry, Entry];
+  entries: Entry[];
   /** Whether the processor has seen each key. */
-  known: [boolean, boolean];
+  known: boolean[];
   charges: number;
   /** How often the processor knew the key and gave back the first charge. */
   repeats: number;
   answered: boolean;
-  crashed: boolean;
+  crashes: number;
 }
 
 export type Kind =
@@ -65,30 +75,30 @@ export type Kind =
 export interface Move {
   kind: Kind;
   /** The first press and the server that takes it are 0, the second are 1. */
-  who: 0 | 1;
+  who: number;
   next: State;
 }
 
-export const START: State = {
-  servers: ['idle', 'idle'],
-  entries: ['none', 'none'],
-  known: [false, false],
+export const startWith = ({ presses }: Limits): State => ({
+  servers: Array<Phase>(presses).fill('idle'),
+  entries: Array<Entry>(presses).fill('none'),
+  known: Array<boolean>(presses).fill(false),
   charges: 0,
   repeats: 0,
   answered: false,
-  crashed: false,
-};
+  crashes: 0,
+});
+export const START = startWith(LIMITS);
 
-const put = <T>(pair: [T, T], at: number, value: T): [T, T] =>
-  at === 0 ? [value, pair[1]] : [pair[0], value];
+const put = <T>(list: T[], at: number, value: T) =>
+  list.map((item, i) => (i === at ? value : item));
 
 /** Everything that could happen next. */
-export function movesFrom(design: Design, state: State): Move[] {
+export function movesFrom(design: Design, state: State, limits = LIMITS): Move[] {
   const moves: Move[] = [];
 
-  for (const who of [0, 1] as const) {
+  state.servers.forEach((phase, who) => {
     const key = design.browserKey ? 0 : who;
-    const phase = state.servers[who];
     const add = (kind: Kind, to: Phase, change: Partial<State> = {}) =>
       moves.push({
         kind,
@@ -96,7 +106,7 @@ export function movesFrom(design: Design, state: State): Move[] {
         next: { ...state, servers: put(state.servers, who, to), ...change },
       });
 
-    if (phase === 'idle' && !state.answered && (who === 0 || state.servers[0] !== 'idle')) {
+    if (phase === 'idle' && !state.answered && (who === 0 || state.servers[who - 1] !== 'idle')) {
       add('press', 'arrived');
     }
     if (phase === 'arrived') {
@@ -110,6 +120,7 @@ export function movesFrom(design: Design, state: State): Move[] {
       } else add('find-none', 'looked');
     }
     if (phase === 'looked') {
+      // A plain write, so it goes over whatever the other server wrote in the meantime.
       add('write', 'charging', { entries: put(state.entries, key, 'started') });
     }
     if (phase === 'charging') {
@@ -126,20 +137,22 @@ export function movesFrom(design: Design, state: State): Move[] {
     if (phase === 'answering') add('answer', 'done', { answered: true });
 
     const running = !['idle', 'done', 'refused', 'dead'].includes(phase);
-    if (running && !state.crashed) add('crash', 'dead', { crashed: true });
-  }
+    if (running && state.crashes < limits.crashes) {
+      add('crash', 'dead', { crashes: state.crashes + 1 });
+    }
+  });
   return moves;
 }
 
 export const isTwice = (state: State) => state.charges > 1;
 
 /** Nothing is left to happen, and the customer never got an answer. */
-export const isStuck = (design: Design, state: State) =>
-  !state.answered && movesFrom(design, state).length === 0;
+export const isStuck = (design: Design, state: State, limits = LIMITS) =>
+  !state.answered && movesFrom(design, state, limits).length === 0;
 
 /** A server died after charging, and the processor kept the second one from charging again. */
 const isSaved = (state: State) =>
-  state.crashed && state.answered && state.repeats > 0 && state.charges === 1;
+  state.crashes > 0 && state.answered && state.repeats > 0 && state.charges === 1;
 
 export interface Answer {
   /** The shortest way to each, or null when there is none. */
@@ -147,17 +160,21 @@ export interface Answer {
   stuck: Move[] | null;
   /** The closest call, to show for a design where nothing goes wrong. */
   saved: Move[] | null;
-  /** How many different ways the whole thing can play out. */
+  /** How many different ways the whole thing can play out, and in how many each goes wrong. */
   ways: number;
+  waysTwice: number;
+  waysStuck: number;
   /** How many different situations come up along the way. */
   situations: number;
 }
 
+export const idOf = (state: State) => JSON.stringify(state);
+
 /** Looks at every situation that can come up, nearest first, so the first find is the shortest. */
-export function check(design: Design): Answer {
-  const id = (state: State) => JSON.stringify(state);
-  const seen = new Map<string, { move: Move; from: string } | null>([[id(START), null]]);
-  const queue = [START];
+export function check(design: Design, limits = LIMITS): Answer {
+  const start = startWith(limits);
+  const seen = new Map<string, { move: Move; from: string } | null>([[idOf(start), null]]);
+  const queue = [start];
   const found: Record<'twice' | 'stuck' | 'saved', string | null> = {
     twice: null,
     stuck: null,
@@ -165,12 +182,12 @@ export function check(design: Design): Answer {
   };
 
   for (const state of queue) {
-    const here = id(state);
+    const here = idOf(state);
     if (isTwice(state)) found.twice ??= here;
-    if (isStuck(design, state)) found.stuck ??= here;
+    if (isStuck(design, state, limits)) found.stuck ??= here;
     if (isSaved(state)) found.saved ??= here;
-    for (const move of movesFrom(design, state)) {
-      const there = id(move.next);
+    for (const move of movesFrom(design, state, limits)) {
+      const there = idOf(move.next);
       if (seen.has(there)) continue;
       seen.set(there, { move, from: here });
       queue.push(move.next);
@@ -185,22 +202,28 @@ export function check(design: Design): Answer {
   };
 
   // Every move uses something up, so the ways never loop and can be counted from the end.
-  const counted = new Map<string, number>();
-  const count = (state: State): number => {
-    const here = id(state);
+  const counted = new Map<string, [all: number, twice: number, stuck: number]>();
+  const count = (state: State): [number, number, number] => {
+    const here = idOf(state);
     const known = counted.get(here);
-    if (known !== undefined) return known;
-    const moves = movesFrom(design, state);
-    const ways = moves.length ? moves.reduce((sum, { next }) => sum + count(next), 0) : 1;
+    if (known) return known;
+    const moves = movesFrom(design, state, limits);
+    const ways: [number, number, number] = moves.length
+      ? [0, 0, 0]
+      : [1, Number(isTwice(state)), Number(!state.answered)];
+    for (const { next } of moves) count(next).forEach((n, i) => (ways[i] += n));
     counted.set(here, ways);
     return ways;
   };
+  const [ways, waysTwice, waysStuck] = count(start);
 
   return {
     twice: wayTo(found.twice),
     stuck: wayTo(found.stuck),
     saved: wayTo(found.saved),
-    ways: count(START),
+    ways,
+    waysTwice,
+    waysStuck,
     situations: seen.size,
   };
 }

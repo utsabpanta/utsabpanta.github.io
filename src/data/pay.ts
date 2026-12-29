@@ -27,14 +27,21 @@ export const outcomeOf = (code: string): Outcome =>
 
 export const codes = Array.from({ length: 16 }, (_, i) => (15 - i).toString(2).padStart(4, '0'));
 
-/** What there is to learn from a design. The tests hold these to what the checker finds. */
-export function lessonOf({ browserKey, claim, processorKey, takeover }: Design): string {
+/**
+ * What there is to learn from a design. The tests hold these to what the checker finds. With two
+ * crashes, `third` is the number of ways there are when the customer may press a third time.
+ */
+export function lessonOf(design: Design, third?: string): string {
+  const { browserKey, claim, processorKey, takeover } = design;
   if (!browserKey)
     return 'Each press gets a key of its own, so nothing further on can tell that both are the same payment.';
-  if (processorKey && takeover)
+  if (processorKey && takeover) {
+    if (third)
+      return `Two crashes use up both presses. Let the customer press a third time and it’s safe again, in all ${third} ways.`;
     return claim
-      ? 'Safe, whatever happens. Now switch off “Claim it in one step” and see what changes.'
-      : 'Still safe. Claiming the key only saves work. What protects the customer is that the processor knows it too.';
+      ? 'Safe, as long as only one server dies. Now switch off “Claim it in one step” and see what changes.'
+      : 'Still safe. As far as the charge goes, claiming only saves work. What protects the customer is that the processor knows the key too.';
+  }
   if (processorKey)
     return 'Nobody pays twice. But when a server dies halfway, every retry is told to wait for it.';
   if (takeover)
@@ -46,7 +53,7 @@ export function lessonOf({ browserKey, claim, processorKey, takeover }: Design):
     : 'Both servers look, both find nothing, and both charge.';
 }
 
-const servers = ['The first server', 'The second server'] as const;
+const servers = ['The first server', 'The second server'];
 
 /** One line for each thing that happens. */
 export function say({ kind, who }: Pick<Move, 'kind' | 'who'>): string {
@@ -211,7 +218,7 @@ export const layouts: Record<
 
 export const lineNames = Object.keys(layouts.wide.lines) as Line[];
 
-const server = (who: 0 | 1): Part => (who === 0 ? 'first' : 'second');
+const server = (who: number): Part => (who === 0 ? 'first' : 'second');
 
 /** The parts that a request passes on its way. A crash goes nowhere. */
 export function routeOf({ kind, who }: Pick<Move, 'kind' | 'who'>): Part[] {
