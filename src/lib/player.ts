@@ -11,10 +11,20 @@ const REST = 280;
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
-/** Plays moves on the picture, one after the other, for as long as the picture can be seen. */
+/** Enough of the picture is on screen to follow what happens on it. */
+const SHARE = 0.4;
+const isInSight = (picture: HTMLElement) => {
+  const { top, bottom, height } = picture.getBoundingClientRect();
+  return Math.min(bottom, window.innerHeight) - Math.max(top, 0) >= height * SHARE;
+};
+
+/**
+ * Plays moves on the picture, one after the other. When the picture is out of sight there is
+ * nothing to follow, so they have happened at once.
+ */
 export function usePlayer(moves: Move[]) {
   const picture = useRef<HTMLDivElement>(null);
-  const active = useActive(picture);
+  const active = useActive(picture, SHARE);
   const moving = useMotion();
   /** How many moves have happened. */
   const [shown, setShown] = useState(0);
@@ -35,12 +45,13 @@ export function usePlayer(moves: Move[]) {
     setShown(to);
   }, []);
 
-  /** From one point in the run to its end. */
+  /** From one point in the run to its end. `coming` is for a picture that is being scrolled to. */
   const play = useCallback(
-    (from: number, end: number, speed = 1) => {
+    (from: number, end: number, speed = 1, coming = false) => {
+      const plays = !isStill() && (coming || isInSight(picture.current!));
       pace.current = speed;
-      goTo(isStill() ? end : from);
-      setPlaying(!isStill() && from < end);
+      goTo(plays ? from : end);
+      setPlaying(plays && from < end);
     },
     [goTo]
   );
@@ -49,6 +60,13 @@ export function usePlayer(moves: Move[]) {
   useEffect(() => {
     if (!moving && playing) goTo(moves.length);
   }, [goTo, moves, moving, playing]);
+
+  // Someone who scrolls away finds it finished. In another tab, it waits.
+  const wasActive = useRef(false);
+  useEffect(() => {
+    if (wasActive.current && !active && playing && !held && !document.hidden) goTo(moves.length);
+    wasActive.current = active;
+  }, [active, goTo, held, moves, playing]);
 
   useEffect(() => {
     if (!active || !move || held) return;

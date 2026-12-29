@@ -6,7 +6,7 @@ import { runnerImport } from 'vite';
 
 // Vite reads the TypeScript, since not every Node that builds the site can.
 const load = async (file) => (await runnerImport(file, { configFile: false })).module;
-const { check, idOf, isStuck, isTwice, movesFrom, START, startWith } =
+const { check, idOf, isLost, isStuck, isTwice, movesFrom, START, startWith } =
   await load('./src/lib/payments.ts');
 const { decode, encode, finish, lastChance, mapOf, replay, spotId } =
   await load('./src/lib/runs.ts');
@@ -43,17 +43,21 @@ for (const design of designs) {
       const all = [...histories(design, limits)];
       const twice = all.filter(({ state }) => isTwice(state));
       const stuck = all.filter(({ state }) => isStuck(design, state, limits));
+      const lost = all.filter(({ state }) => state.answered && !state.entries.includes('paid'));
 
       assert.equal(answer.ways, all.length);
       assert.equal(answer.waysTwice, twice.length);
       assert.equal(answer.waysStuck, stuck.length);
       assert.equal(answer.twice !== null, twice.length > 0);
       assert.equal(answer.stuck !== null, stuck.length > 0);
+      assert.equal(answer.waysLost, lost.length);
+      assert.equal(answer.lost !== null, lost.length > 0);
 
       // What it shows really happens, and no other way there is shorter.
       for (const [moves, isGoal] of [
         [answer.twice, isTwice],
         [answer.stuck, (state) => isStuck(design, state, limits)],
+        [answer.lost, (state) => isLost(design, state, limits)],
       ]) {
         if (!moves) continue;
         let state = START;
@@ -129,11 +133,22 @@ test('two crashes beat every design, and a third press makes the same two safe a
   );
 });
 
+test('a processor that was never sent a key has none to forget', () => {
+  for (const design of designs.filter(({ processorKey }) => !processorKey)) {
+    assert.deepEqual(check(design, FORGETFUL), check(design, ONE));
+  }
+});
+
+test('three decisions are the fewest that are safe', () => {
+  for (const code of codes) {
+    const isOn = [...code].filter((digit) => digit === '1').length;
+    if (isOn < 3) assert.notEqual(outcomeOf(code), 'safe', code);
+  }
+});
+
 test('without the claim, a paid order can be left as started, and with it, never', () => {
-  const left = (design) =>
-    [...histories(design)].filter(({ state }) => state.answered && state.entries[0] !== 'paid');
-  assert.equal(left(designOf('1111')).length, 0);
-  assert.ok(left(designOf('1011')).length > 0);
+  assert.equal(check(designOf('1111')).waysLost, 0);
+  assert.ok(check(designOf('1011')).waysLost > 0);
 });
 
 test('a run can be sent in an address, and tried on another design', () => {
@@ -167,7 +182,11 @@ test('an address says which design, how hard it is tested and which run', () => 
       );
     }
   }
-  assert.equal(readAddress('#pay-1101-0999').broken, true);
+  const whole = addressOf({ code: '1101', crashes: 1, forgets: 0 }, moves);
+  for (let end = '#pay-1101-'.length + 1; end < whole.length; end++) {
+    assert.equal(readAddress(whole.slice(0, end)).broken, true, whole.slice(0, end));
+  }
+  assert.equal(readAddress('#pay-1101-4-0999').broken, true);
   assert.equal(readAddress('#try-alarmdrill'), null);
 });
 

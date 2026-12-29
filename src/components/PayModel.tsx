@@ -17,6 +17,7 @@ import { addressOf, limitsOf, readAddress, type Test } from '../lib/address';
 import { keptHere, useBeforePaint, useKept } from '../lib/kept';
 import {
   check,
+  isLost,
   isStuck,
   isTwice,
   movesFrom,
@@ -38,21 +39,34 @@ const MODEL = `${GITHUB}/utsabpanta.github.io/blob/main/src/lib/payments.ts`;
 /** Once someone has seen a run at full length, the next ones are quicker. */
 const FASTER = 1.7;
 
-type Goal = 'twice' | 'stuck' | 'saved';
+/** Where they start from when it is their turn. */
+const NOTHING_ON = '0000';
+
+type Goal = 'twice' | 'stuck' | 'lost' | 'saved';
 const goalOf = ({ twice, stuck }: Answer): Goal => (twice ? 'twice' : stuck ? 'stuck' : 'saved');
 
 interface Setup extends Test {
   /** The visitor has had their go, and the design is theirs to change. */
   open: boolean;
+  /** They have found a design that is safe, so the rest of it can be shown. */
+  found: boolean;
   /** The attack so far, or the one that every design has to stand up to, as an address. */
   attack: string;
 }
-const BEFORE: Setup = { code: FIRST, crashes: 1, forgets: 0, open: false, attack: '' };
+const BEFORE: Setup = {
+  code: FIRST,
+  crashes: 1,
+  forgets: 0,
+  open: false,
+  found: false,
+  attack: '',
+};
 const isSetup = (kept: Setup) =>
   codes.includes(kept?.code) &&
   [1, 2].includes(kept.crashes) &&
   [0, 1].includes(kept.forgets) &&
   typeof kept.open === 'boolean' &&
+  typeof kept.found === 'boolean' &&
   typeof kept.attack === 'string';
 
 interface Run {
@@ -63,7 +77,7 @@ interface Run {
 }
 const own = (moves: Move[]): Run => ({ moves, title: 'What happened', driving: true });
 
-const inMoves = (moves: Move[]) => `in ${moves.length} moves`;
+const movesIn = ({ length }: Move[]) => (length === 1 ? 'one move' : `${length} moves`);
 
 /** The run that says the most about a design. */
 function tellingRun(answer: Answer, goal = goalOf(answer)): Run {
@@ -73,7 +87,7 @@ function tellingRun(answer: Answer, goal = goalOf(answer)): Run {
     title:
       goal === 'saved'
         ? 'The closest call: a server dies right after it charges'
-        : `The shortest way to it, ${inMoves(moves)}`,
+        : `The shortest way to it, in ${movesIn(moves)}`,
     driving: false,
   };
 }
@@ -94,7 +108,10 @@ function answerTo(test: Test, attack: Move[]): Run {
     return { moves, title: 'The same attack on this design', driving: false };
   }
   const better = tellingRun(answer);
-  return { ...better, title: `That attack fails here. This one doesn’t, ${inMoves(better.moves)}` };
+  return {
+    ...better,
+    title: `That attack fails here. This one doesn’t, in ${movesIn(better.moves)}`,
+  };
 }
 
 const outcomes: Record<Outcome, string> = {
@@ -110,27 +127,35 @@ function endOf(design: Design, { moves, driving }: Run, answer: Answer, limits: 
   const state = endIn(moves);
   if (isTwice(state)) {
     const least = answer.twice!.length;
+    const odds = `Of the ${count(answer.ways)} ways this could go, ${count(answer.waysTwice)} end like this.`;
     return {
       lead: 'They paid $250 for a $125 order.',
       text: !driving
         ? ''
         : moves.length > least
-          ? `It took you ${moves.length} moves. The shortest way takes ${least}.`
-          : `You did it in ${least} moves, and there is no shorter way.`,
+          ? `It took you ${moves.length} moves. The shortest way takes ${least}. ${odds}`
+          : `You did it in ${least} moves, and there is no shorter way. ${odds}`,
+      isGood: false,
     };
   }
-  if (movesFrom(design, state, limits).some(({ kind }) => kind !== 'forget' && kind !== 'crash'))
-    return null;
-  if (isStuck(design, state, { ...limits, forgets: state.forgets })) {
+  if (movesFrom(design, state, limits).length) return null;
+  if (!state.answered) {
     const told = state.servers.includes('refused');
     return {
       lead: 'They never get a real answer.',
       text: `${state.charges ? 'The card was charged' : 'Nothing was charged'}, and ${
         told ? 'all they were told is to wait' : 'nobody tells them'
       }.`,
+      isGood: false,
     };
   }
-  return { lead: 'They paid once, and they know it.', text: '' };
+  return {
+    lead: 'They paid once, and they know it.',
+    text: isLost(design, state, limits)
+      ? 'But the database still says “started”, and nobody is left to put it right.'
+      : '',
+    isGood: true,
+  };
 }
 
 /** The source of the checker itself, fetched when someone wants to read it. */
@@ -208,12 +233,12 @@ export default function PayModel() {
 
   /** Plays a run, from the first move that the reader hasn't just seen. */
   const start = useCallback(
-    (next: Run, before: Move[] = []) => {
+    (next: Run, before: Move[] = [], coming = false) => {
       const changed = next.moves.findIndex(
         ({ kind, who }, i) => before[i]?.kind !== kind || before[i].who !== who
       );
       setRun(next);
-      play(Math.max(0, changed), next.moves.length, seenOne.current ? FASTER : 1);
+      play(Math.max(0, changed), next.moves.length, seenOne.current ? FASTER : 1, coming);
       seenOne.current = true;
     },
     [play]
@@ -249,26 +274,35 @@ export default function PayModel() {
     const asked = readAddress(hash);
     if (!asked || cameBack) return;
     const attack = asked.moves.length ? addressOf(asked.test, asked.moves) : '';
-    const next = { ...asked.test, open: true, attack };
+    const found = check(designOf(asked.test.code), limitsOf(asked.test));
+    const next = {
+      ...asked.test,
+      open: true,
+      found: goalOf(found) === 'saved' || asked.test.crashes > 1 || asked.test.forgets > 0,
+      attack,
+    };
     settled.current = next;
     setSetup(next);
-    const telling = tellingRun(check(designOf(next.code), limitsOf(next)));
+    const telling = tellingRun(found);
     start(
       attack
         ? {
             moves: asked.moves,
-            title: `Someone sent you this run of ${asked.moves.length} moves`,
+            title: `Someone sent you this run of ${movesIn(asked.moves)}`,
             driving: false,
           }
         : asked.broken
-          ? { ...telling, title: 'That link was damaged, so this is the shortest way to it' }
-          : telling
+          ? { ...telling, title: 'That link was damaged, so this is another run' }
+          : telling,
+      [],
+      true
     );
   }, [hash, key, setSetup, start]);
 
   /** The design or the test has changed, and it has to answer for it. */
   const change = (part: Partial<Test>) => {
     const next = { ...setup, ...part };
+    next.found ||= goalOf(check(designOf(next.code), limitsOf(next))) === 'saved';
     settle(next);
     if (driving) {
       const same = replay(designOf(next.code), moves, limitsOf(next));
@@ -277,15 +311,16 @@ export default function PayModel() {
     } else start(answerTo(next, readAddress(next.attack)?.moves ?? []), moves);
   };
   const watch = (goal: Goal) => {
-    start(tellingRun(answer, goal));
+    start(tellingRun(answer, goal), [], true);
     // On a phone the picture is further down.
     picture.current?.scrollIntoView({ block: 'nearest', behavior: moving ? 'smooth' : 'auto' });
   };
 
   const title = useRef<HTMLHeadingElement>(null);
   const toTheDesign = () => {
-    settle({ ...setup, open: true, attack: addressOf(setup, moves) });
-    setRun({ ...run, title: driving ? 'Your attack' : run.title, driving: false });
+    const next = { ...setup, code: NOTHING_ON, open: true, attack: addressOf(setup, moves) };
+    settle(next);
+    start(answerTo(next, moves), moves);
   };
   // Most of what was here is gone, so the keyboard goes back to where it starts.
   const wasOpen = useRef(open);
@@ -334,6 +369,7 @@ export default function PayModel() {
   const verdicts = [
     { goal: 'twice', name: 'Charged twice', ways: answer.waysTwice },
     { goal: 'stuck', name: 'Left with no answer', ways: answer.waysStuck },
+    { goal: 'lost', name: 'Paid, but not recorded', ways: answer.waysLost },
   ] as const;
   const wrong = answer.waysTwice || answer.waysStuck;
   const lesson = useMemo(() => {
@@ -367,9 +403,7 @@ export default function PayModel() {
     </CopyButton>
   );
 
-  const possible = driving && !over ? movesFrom(design, last, limits) : [];
-  // Whether the processor forgets makes no difference once everyone is done.
-  const options = possible.some(({ kind }) => kind !== 'forget') ? possible : [];
+  const options = driving && !over ? movesFrom(design, last, limits) : [];
   const groups = [
     { name: 'Let it work', options: options.filter((option) => !isBadLuck(option)) },
     { name: 'Bad luck', options: options.filter(isBadLuck) },
@@ -381,7 +415,7 @@ export default function PayModel() {
         <p className="pay__end">
           <strong>{end.lead}</strong> {end.text}
           {driving &&
-            !over &&
+            end.isGood &&
             chance > 0 &&
             chance < moves.length &&
             ' This order was safe, but another isn’t.'}
@@ -469,7 +503,7 @@ export default function PayModel() {
           </h2>
           <p>
             {open
-              ? 'The customer has $125 to pay, and presses again when no answer comes. Change the design, and this page checks every way it could go.'
+              ? 'That design had three of the four protections below, and looked careful. Now they’re all off. Switch on as few as you can, and this page checks every way it could go.'
               : 'You’re the bad luck. The customer gets no answer and presses again. Servers are slow, and one of them may die.'}
           </p>
         </header>
@@ -481,15 +515,15 @@ export default function PayModel() {
         </noscript>
 
         {open && (
-          <div className="pay__desk">
+          <div className="pay__desk pay__desk--design">
+            <h3 className="pay__says">
+              {wrong
+                ? `${count(wrong)} of the ${count(answer.ways)} ways ${
+                    answer.waysTwice ? 'charge them twice.' : 'leave them waiting.'
+                  }`
+                : `All ${count(answer.ways)} ways end with one charge and an answer.`}
+            </h3>
             <div className="pay__ways">
-              <h3>
-                {wrong
-                  ? `${count(wrong)} of the ${count(answer.ways)} ways ${
-                      answer.waysTwice ? 'charge them twice.' : 'leave them waiting.'
-                    }`
-                  : `All ${count(answer.ways)} ways end with one charge and an answer.`}
-              </h3>
               <WayMap design={design} limits={limits} moves={moves} shown={shown} />
               <ul className="key" aria-hidden>
                 <li className="is-fine">One charge and an answer</li>
@@ -517,21 +551,25 @@ export default function PayModel() {
                   />
                 ))}
               </div>
-              <h3 id="pay-harder">Now make it harder:</h3>
-              <div className="switches" role="group" aria-labelledby="pay-harder">
-                <Switch
-                  on={crashes > 1}
-                  name="Both servers may die"
-                  what="And still only two presses"
-                  onClick={() => change({ crashes: crashes > 1 ? 1 : 2 })}
-                />
-                <Switch
-                  on={forgets > 0}
-                  name="The processor may forget"
-                  what="Real ones drop keys after a while"
-                  onClick={() => change({ forgets: forgets ? 0 : 1 })}
-                />
-              </div>
+              {setup.found && (
+                <>
+                  <h3 id="pay-harder">Now make it harder:</h3>
+                  <div className="switches" role="group" aria-labelledby="pay-harder">
+                    <Switch
+                      on={crashes > 1}
+                      name="Both servers may die"
+                      what="And still only two presses"
+                      onClick={() => change({ crashes: crashes > 1 ? 1 : 2 })}
+                    />
+                    <Switch
+                      on={forgets > 0}
+                      name="The processor may forget"
+                      what="Real ones drop keys after a while"
+                      onClick={() => change({ forgets: forgets ? 0 : 1 })}
+                    />
+                  </div>
+                </>
+              )}
               <p className="sr-only" role="status">
                 {verdicts
                   .map(({ name, ways }) => `${name}: ${ways ? `${count(ways)} ways` : 'never'}.`)
@@ -542,7 +580,11 @@ export default function PayModel() {
           </div>
         )}
 
-        <div className={open ? 'pay__desk pay__desk--open' : 'pay__desk'}>
+        <div
+          className={
+            open ? 'pay__desk pay__desk--play pay__desk--open' : 'pay__desk pay__desk--play'
+          }
+        >
           <div className="pay__attack">
             {amount}
             {open ? (
@@ -575,8 +617,10 @@ export default function PayModel() {
                     className="button button--plain"
                     onClick={() => {
                       if (driving) return start(answerTo(setup, moves));
-                      drive([]);
-                      goTo(0);
+                      // From where it stands, or from the start when it's over.
+                      const to = shown < moves.length ? shown : 0;
+                      drive(moves.slice(0, to));
+                      goTo(to);
                     }}
                   >
                     {driving ? 'Stop driving' : 'Drive it yourself'}
@@ -660,7 +704,7 @@ export default function PayModel() {
             <div className="pay__verdict">
               <dl className="verdict">
                 {verdicts.map(({ goal, name, ways }) => (
-                  <div key={goal} className={ways ? 'is-possible' : undefined}>
+                  <div key={goal} className={ways && goal !== 'lost' ? 'is-possible' : undefined}>
                     <dt>{name}</dt>
                     <dd>
                       {ways ? (
@@ -677,39 +721,45 @@ export default function PayModel() {
                   </div>
                 ))}
               </dl>
-              <fieldset className="designs">
-                <legend>
-                  Of all {codes.length} designs,{' '}
-                  <strong>{safeNow ? `${safeNow} are safe` : 'none is safe'}</strong>
-                  {!safeNow && ' from that'}.
-                </legend>
-                <div>
-                  {codes.map((item, n) => (
-                    <label key={item} className={`is-${outcomesNow[n]}`}>
-                      <input
-                        type="radio"
-                        name="design"
-                        value={item}
-                        checked={item === code}
-                        onChange={() => change({ code: item })}
-                      />
-                      <i aria-hidden />
-                      <span className="sr-only">
-                        {decisions
-                          .filter((_, i) => item[i] === '1')
-                          .map(({ name }) => name)
-                          .join(', ') || 'Nothing switched on'}
-                        : {outcomes[outcomesNow[n]]}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-                <ul className="key" aria-hidden>
-                  <li className="is-fine">Safe</li>
-                  <li className="is-waits">Can leave them waiting</li>
-                  <li className="is-twice">Can charge twice</li>
-                </ul>
-              </fieldset>
+              {setup.found ? (
+                <fieldset className="designs">
+                  <legend>
+                    Of all {codes.length} designs,{' '}
+                    <strong>{safeNow ? `${safeNow} are safe` : 'none is safe'}</strong>
+                    {!safeNow && ' from that'}.
+                  </legend>
+                  <div>
+                    {codes.map((item, n) => (
+                      <label key={item} className={`is-${outcomesNow[n]}`}>
+                        <input
+                          type="radio"
+                          name="design"
+                          value={item}
+                          checked={item === code}
+                          onChange={() => change({ code: item })}
+                        />
+                        <i aria-hidden />
+                        <span className="sr-only">
+                          {decisions
+                            .filter((_, i) => item[i] === '1')
+                            .map(({ name }) => name)
+                            .join(', ') || 'Nothing switched on'}
+                          : {outcomes[outcomesNow[n]]}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  <ul className="key" aria-hidden>
+                    <li className="is-fine">Safe</li>
+                    <li className="is-waits">Can leave them waiting</li>
+                    <li className="is-twice">Can charge twice</li>
+                  </ul>
+                </fieldset>
+              ) : (
+                <p className="designs">
+                  2 of the 16 designs are safe. Find one, and you’ll see them all.
+                </p>
+              )}
             </div>
           )}
         </div>

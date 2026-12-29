@@ -135,7 +135,8 @@ export function movesFrom(design: Design, state: State, limits = LIMITS): Move[]
       } else {
         add('charge', 'saving', {
           charges: state.charges + 1,
-          known: put(state.known, key, true),
+          // It can only know a key that it was sent.
+          known: design.processorKey ? put(state.known, key, true) : state.known,
         });
       }
     }
@@ -148,7 +149,8 @@ export function movesFrom(design: Design, state: State, limits = LIMITS): Move[]
     }
   });
 
-  if (state.known.includes(true) && state.forgets < limits.forgets) {
+  // Once everyone is done, it makes no difference any more.
+  if (moves.length && state.known.includes(true) && state.forgets < limits.forgets) {
     const next = { ...state, known: state.known.map(() => false), forgets: state.forgets + 1 };
     moves.push({ kind: 'forget', who: 0, next });
   }
@@ -161,6 +163,12 @@ export const isTwice = (state: State) => state.charges > 1;
 export const isStuck = (design: Design, state: State, limits = LIMITS) =>
   !state.answered && movesFrom(design, state, limits).length === 0;
 
+/** Nothing is left to happen, and an order that was paid isn't down as paid. */
+export const isLost = (design: Design, state: State, limits = LIMITS) =>
+  state.answered &&
+  !state.entries.includes('paid') &&
+  movesFrom(design, state, limits).length === 0;
+
 /** A server died after charging, and the processor kept the second one from charging again. */
 const isSaved = (state: State) =>
   state.crashes > 0 && state.answered && state.repeats > 0 && state.charges === 1;
@@ -169,12 +177,14 @@ export interface Answer {
   /** The shortest way to each, or null when there is none. */
   twice: Move[] | null;
   stuck: Move[] | null;
+  lost: Move[] | null;
   /** The closest call, to show for a design where nothing goes wrong. */
   saved: Move[] | null;
   /** How many different ways the whole thing can play out, and in how many each goes wrong. */
   ways: number;
   waysTwice: number;
   waysStuck: number;
+  waysLost: number;
   /** How many different situations come up along the way. */
   situations: number;
 }
@@ -186,9 +196,10 @@ export function check(design: Design, limits = LIMITS): Answer {
   const start = startWith(limits);
   const seen = new Map<string, { move: Move; from: string } | null>([[idOf(start), null]]);
   const queue = [start];
-  const found: Record<'twice' | 'stuck' | 'saved', string | null> = {
+  const found: Record<'twice' | 'stuck' | 'lost' | 'saved', string | null> = {
     twice: null,
     stuck: null,
+    lost: null,
     saved: null,
   };
 
@@ -196,6 +207,7 @@ export function check(design: Design, limits = LIMITS): Answer {
     const here = idOf(state);
     if (isTwice(state)) found.twice ??= here;
     if (isStuck(design, state, limits)) found.stuck ??= here;
+    if (isLost(design, state, limits)) found.lost ??= here;
     if (isSaved(state)) found.saved ??= here;
     for (const move of movesFrom(design, state, limits)) {
       const there = idOf(move.next);
@@ -213,28 +225,31 @@ export function check(design: Design, limits = LIMITS): Answer {
   };
 
   // Every move uses something up, so the ways never loop and can be counted from the end.
-  const counted = new Map<string, [all: number, twice: number, stuck: number]>();
-  const count = (state: State): [number, number, number] => {
+  type Ways = [all: number, twice: number, stuck: number, lost: number];
+  const counted = new Map<string, Ways>();
+  const count = (state: State): Ways => {
     const here = idOf(state);
     const known = counted.get(here);
     if (known) return known;
     const moves = movesFrom(design, state, limits);
-    const ways: [number, number, number] = moves.length
-      ? [0, 0, 0]
-      : [1, Number(isTwice(state)), Number(!state.answered)];
+    const ways: Ways = moves.length
+      ? [0, 0, 0, 0]
+      : [1, Number(isTwice(state)), Number(!state.answered), Number(isLost(design, state, limits))];
     for (const { next } of moves) count(next).forEach((n, i) => (ways[i] += n));
     counted.set(here, ways);
     return ways;
   };
-  const [ways, waysTwice, waysStuck] = count(start);
+  const [ways, waysTwice, waysStuck, waysLost] = count(start);
 
   return {
     twice: wayTo(found.twice),
     stuck: wayTo(found.stuck),
+    lost: wayTo(found.lost),
     saved: wayTo(found.saved),
     ways,
     waysTwice,
     waysStuck,
+    waysLost,
     situations: seen.size,
   };
 }

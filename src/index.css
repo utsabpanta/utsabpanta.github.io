@@ -1063,6 +1063,7 @@ main:has(.contact) + .colophon .wrap {
 }
 .pay__end strong {
   display: block;
+  text-wrap: balance;
   margin-bottom: 0.35rem;
   font-family: var(--display);
   font-size: 1.5rem;
@@ -1072,8 +1073,7 @@ main:has(.contact) + .colophon .wrap {
 }
 
 /* Everything that can happen, on one drawing. */
-.pay__ways h3 {
-  margin-bottom: 1rem;
+.pay__says {
   font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
   font-weight: 400;
   letter-spacing: -0.02em;
@@ -1109,7 +1109,7 @@ main:has(.contact) + .colophon .wrap {
 }
 .ways__line {
   stroke: var(--edge);
-  opacity: 0.4;
+  opacity: 0.6;
 }
 .ways path.is-twice {
   fill: none;
@@ -2896,7 +2896,8 @@ pre {
   .spots__who b {
     animation: step-up 0.45s ease-out backwards;
   }
-  .node.is-dead > g {
+  .node.is-dead > g,
+  .node.is-current.is-fault > g {
     animation: shake 0.45s linear;
   }
   .tape .is-hint .tape__track {
@@ -3477,6 +3478,36 @@ pre {
   }
 }
 
+/* On a narrow screen the picture comes right under the amount, and stays there while the buttons
+   below it change. What a design comes to stays in view while its switches are pressed. */
+@media (max-width: 71.99rem) {
+  .pay__desk--play {
+    gap: 0;
+  }
+  .pay__desk--play > .pay__attack,
+  .pay__desk--play > .pay__show {
+    display: contents;
+  }
+  .pay__desk--play .pay__amount,
+  .pay__desk--play .pay__picture {
+    order: -1;
+  }
+  .pay__desk--play .pay__picture {
+    margin-block: 1rem 0.5rem;
+  }
+  .pay__desk--play .pay__verdict {
+    margin-top: 2rem;
+  }
+  .pay__desk .pay__says {
+    position: sticky;
+    z-index: 1;
+    top: 3.75rem;
+    margin-inline: calc(-1 * var(--margin));
+    padding: 0.625rem var(--margin);
+    background: var(--band);
+  }
+}
+
 @media (min-width: 72rem) {
   /* Any narrower, and the words in the picture would be too small to read. */
   .pay__desk {
@@ -3498,9 +3529,19 @@ pre {
   .pay__show {
     grid-column: 2;
   }
-  .pay__ways,
-  .pay__design {
+  .pay__desk--design {
+    grid-template-rows: auto 1fr;
+    row-gap: 1rem;
+  }
+  .pay__says {
     grid-row: 1;
+    grid-column: 2;
+  }
+  .pay__ways {
+    grid-row: 2;
+  }
+  .pay__design {
+    grid-row: 1 / span 2;
   }
   .pay__desk--open {
     grid-template-rows: auto 1fr;

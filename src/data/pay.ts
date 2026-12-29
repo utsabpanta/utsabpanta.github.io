@@ -37,7 +37,7 @@ export function lessonOf(design: Design, limits: Limits, third = ''): string {
     return 'Each press gets a key of its own, so nothing further on can tell that both are the same payment.';
   if (processorKey && limits.forgets)
     return takeover
-      ? 'A key has to outlive every retry. Once the processor forgets it, a retry is a new payment.'
+      ? 'A key has to outlive every retry. Once the processor forgets it, a retry can be a new payment.'
       : claim
         ? 'Even a processor that forgets can’t charge twice here, because nobody ever asks it twice. The price is a customer left waiting.'
         : 'Both servers can get past the look, and a processor that forgets charges for each.';
@@ -45,8 +45,8 @@ export function lessonOf(design: Design, limits: Limits, third = ''): string {
     if (limits.crashes > 1)
       return `Two crashes use up both presses. Let the customer press a third time and it’s safe again, in all ${third} ways.`;
     return claim
-      ? 'Safe, as long as only one server dies. Now switch off “Claim it in one step” and see what changes.'
-      : 'Still safe for the customer. But without the claim, the database can end up saying “started” for an order that was paid.';
+      ? 'Safe, as long as only one server dies. But you don’t need all four. Which one can go?'
+      : 'Safe, and nothing less would be. The price is in the database, which can end up saying “started” for an order that was paid.';
   }
   if (processorKey)
     return 'Nobody pays twice. But when a server dies halfway, every retry is told to wait for it.';

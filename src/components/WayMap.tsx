@@ -37,14 +37,16 @@ export default function WayMap({
               : undefined,
         ])
     );
-    return Object.entries(sizes).map(([name, [width, height, box]]) => {
-      const gap = Math.min(25, (height - box) / (rows - 1));
+    return Object.entries(sizes).map(([name, [width, height, most]]) => {
+      const gap = Math.min(25, (height - most) / (rows - 1));
+      // However many there are in a column, they stay apart.
+      const box = Math.min(most, gap * 0.7);
       const places = new Map(
         columns.flatMap((column, i) =>
           column.map(({ id }, n): [string, Point] => [
             id,
             [
-              box + (i * (width - 2 * box)) / (columns.length - 1),
+              most + (i * (width - 2 * most)) / (columns.length - 1),
               height / 2 + (n - (column.length - 1) / 2) * gap,
             ],
           ])
@@ -54,7 +56,7 @@ export default function WayMap({
       return {
         name,
         size: `0 0 ${width} ${height}`,
-        box,
+        box: most,
         places,
         // What is drawn is told apart by its place, so that it stays and only its color changes.
         lines: links.map(([from, to], i) => (

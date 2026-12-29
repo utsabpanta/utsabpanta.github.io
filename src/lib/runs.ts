@@ -24,7 +24,7 @@ export function encode(design: Design, moves: Move[], limits: Limits) {
     .join('');
 }
 
-/** Null when the address was cut off or changed on the way. */
+/** Null when it asks for something that can't happen. */
 export function decode(design: Design, digits: string, limits: Limits): Move[] | null {
   const moves: Move[] = [];
   let state = startWith(limits);
