@@ -45,13 +45,14 @@ const Words = () => (
     <p className="intro__claim">{claims.top.claim}</p>
     <p className="intro__more">{claims.top.more}</p>
     <p className="intro__dare">
-      I care most about what happens when one part fails. Go on, break a part.
+      I care most about what happens when one part fails. Knock out a piece of this page, and the
+      rest keeps working.
     </p>
     <div className="actions">
       <a className="button" href={`mailto:${EMAIL}`} data-life="">
         Email me
       </a>
-      <BreakButton>Break this page</BreakButton>
+      <BreakButton>Knock out a piece</BreakButton>
       <span>
         <a href={LINKEDIN}>LinkedIn</a>
         <a href={GITHUB}>GitHub</a>

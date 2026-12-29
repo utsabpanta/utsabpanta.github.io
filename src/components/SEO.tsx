@@ -9,7 +9,7 @@ const NAME = '/social-name.png';
 const pictures: Record<string, string> = {
   [NAME]: SITE_NAME,
   '/social-home.png':
-    'You can break this page, by Utsab Pant. Words and pictures from the page lie in a heap at the bottom.',
+    'Knock out a piece of this page, by Utsab Pant. Words and pictures from the page lie in a heap at the bottom.',
   '/social.png':
     'Try to charge this customer twice, by Utsab Pant. A drawing of the 512 ways a payment can go. In 405 of them, the card is charged twice.',
 };

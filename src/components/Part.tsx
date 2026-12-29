@@ -9,7 +9,7 @@ class Broken extends Error {
 
 /** Throws while it is drawn, as a bug would. */
 function Fuse({ id, blown, children }: { id: PartId; blown: boolean; children: ReactNode }) {
-  if (blown) throw new Broken(`${parts[id][0]} went down. A visitor broke it.`);
+  if (blown) throw new Broken(`${parts[id][0]} went down. A visitor knocked it out.`);
   return children;
 }
 
@@ -79,7 +79,7 @@ export default function Part({
             <button
               type="button"
               className="part__hit"
-              aria-label={`Break ${parts[id][0].replace(/^The/, 'the')}`}
+              aria-label={`Knock out ${parts[id][0].replace(/^The/, 'the')}`}
               onClick={({ clientX, clientY, currentTarget, detail }) => {
                 if (detail === 0) {
                   const buttons = [...document.querySelectorAll<HTMLElement>('.part__hit')];

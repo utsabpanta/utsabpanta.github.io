@@ -24,11 +24,11 @@ function saysNow(day: Day) {
   const all = partsIn(day);
   if (phase === 'back') {
     return last.broke === all
-      ? `You broke all ${all} parts, and “Email me” never went away.`
-      : `You broke ${plural(last.broke)}, and the other ${all - last.broke} never noticed.`;
+      ? `You knocked out all ${all} parts, and “Email me” never went away.`
+      : `You knocked out ${plural(last.broke)}, and the other ${all - last.broke} kept working.`;
   }
   const id = down.at(-1);
-  if (!id) return `This page is ${all} separate parts. Press one to break it.`;
+  if (!id) return `This page is ${all} separate parts. Press one to knock it out.`;
   const left = all - down.length;
   if (!left) return 'Everything is down, except the way to reach me.';
   if (rest) return 'Taking down the rest…';
@@ -37,7 +37,7 @@ function saysNow(day: Day) {
     moved && id === 'intro'
       ? '“Email me” moved to a part that’s still up.'
       : home === 'intro'
-        ? `The other ${left} didn’t notice.`
+        ? `The other ${left} keep working.`
         : `${left === 1 ? 'One part is' : `${left} parts are`} still up, and so is “Email me”.`;
   return `${name} ${are} down. ${next}`;
 }
@@ -98,7 +98,7 @@ export default function BreakBar() {
 
   if (!on) return null;
   return (
-    <section className="breakbar" aria-label="Break this page" ref={bar}>
+    <section className="breakbar" aria-label="Knock out a piece of this page" ref={bar}>
       <div className="wrap">
         <ol className="breakbar__count" aria-hidden>
           {Object.keys(parts).map((id, i) => (
@@ -112,7 +112,7 @@ export default function BreakBar() {
           <div className="actions" onClickCapture={ignoreEarly}>
             {!rest && !allDown && (
               <button type="button" className="button button--line" onClick={breakRest}>
-                {down.length ? 'Break the rest' : 'Break everything'}
+                {down.length ? 'Knock out the rest' : 'Knock out everything'}
               </button>
             )}
             <button type="button" className="text-button" onClick={comeBack}>
@@ -133,7 +133,7 @@ export default function BreakBar() {
                 Email me
               </a>
               <button type="button" className="button button--line" onClick={() => startBreaking()}>
-                Break it again
+                Do it again
               </button>
               <button type="button" className="text-button" onClick={leave}>
                 Done
