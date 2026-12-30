@@ -1,0 +1,42 @@
+// The 3D map: a camera that hangs from a spot on the ground. Dragging moves the land under you; you can also turn, tilt, zoom and fly along the path.
+import { smooth } from './trail.js?v=ba86cfaa';
+const RAD = Math.PI / 180, turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+export const MIN = 260, MAX = 125000, EDGE = 47000;
+export function makeMap(pack, trail) {
+  const cur = { x: 0, z: 0, y: 0, h: 0, p: 50 * RAD, d: 6000 }, want = { ...cur }, eye = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, fov: .8, near: 2, s: 0 }, fly = { on: false, s: 0, off: 0 }, glide = { x: 0, z: 0 }; let size = [2, 1], leaving = false, still = false, free = false;
+  const lowest = (d) => (10 + 48 * smooth(9000, 80000, d)) * RAD, keep = () => { want.d = Math.min(MAX, Math.max(MIN, want.d)); want.p = Math.min(89.5 * RAD, Math.max(lowest(want.d), want.p)); want.x = Math.min(EDGE, Math.max(-EDGE, want.x)); want.z = Math.min(EDGE, Math.max(-EDGE, want.z)); };
+  // the way a spot on the screen looks, and the ground it lands on
+  const ray = (px, py) => { const [w, h] = size, t = Math.tan(eye.fov / 2), u = (px / w * 2 - 1) * t * w / h, v = (1 - py / h * 2) * t, sy = Math.sin(eye.yaw), cy = Math.cos(eye.yaw), sp = Math.sin(eye.pitch), cp = Math.cos(eye.pitch), f = [sy * cp, sp, -cy * cp], up = [-sy * sp, cp, cy * sp]; return [f[0] + cy * u + up[0] * v, f[1] + up[1] * v, f[2] + sy * u + up[2] * v]; };
+  const flat = (px, py) => { const r = ray(px, py), far = cur.d * 3.2; let k = r[1] < -1e-3 ? (cur.y - eye.y) / r[1] : 1e9; k = Math.min(k, far / Math.hypot(...r)); return [eye.x + r[0] * k, eye.z + r[2] * k]; };
+  const ground = (px, py) => { const r = ray(px, py), l = Math.hypot(...r), d = r.map((e) => e / l); let a = 0; for (let k = 40; k < 160000; k += Math.max(30, k * .012)) { const y = eye.y + d[1] * k, h = pack.height(eye.x + d[0] * k, eye.z + d[2] * k); if (Math.abs(eye.x + d[0] * k) > 61000 || Math.abs(eye.z + d[2] * k) > 61000) return null; if (y < h) { let lo = a, hi = k; for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (eye.y + d[1] * m < pack.height(eye.x + d[0] * m, eye.z + d[2] * m)) hi = m; else lo = m; } const x = eye.x + d[0] * hi, z = eye.z + d[2] * hi; return { x, z, y: pack.height(x, z) }; } a = k; } return null; };
+  const place = () => { const c = Math.cos(cur.p), ex = cur.x - Math.sin(cur.h) * c * cur.d, ez = cur.z + Math.cos(cur.h) * c * cur.d; let ey = cur.y + Math.sin(cur.p) * cur.d; const floor = pack.height(ex, ez) + Math.min(60, cur.d * .25); ey = Math.max(ey, floor); Object.assign(eye, { x: ex, y: ey, z: ez, yaw: cur.h, pitch: -Math.atan2(ey - cur.y, Math.max(1e-3, c * cur.d)), near: Math.max(cur.d < 60 ? .3 : 2, (ey - pack.height(ex, ez)) * .05) }); };
+  const M = {
+    cur, want, eye, fly, get size() { return size; }, screen(w, h) { size = [w, h]; eye.fov = h > w ? 1.0 : .85; },
+    jump() { keep(); Object.assign(cur, want); cur.y = pack.height(cur.x, cur.z); place(); },
+    // starts where the walker is and backs away into the air
+    openAt(p, h) { Object.assign(cur, { x: p.x, z: p.z, y: p.y + 1, h, p: 16 * RAD, d: 6 }); Object.assign(want, { x: p.x, z: p.z, h, p: 42 * RAD, d: 3200 }); leaving = false; free = true; fly.on = false; glide.x = glide.z = 0; },
+    leave(p, h) { Object.assign(want, { x: p.x, z: p.z, h, p: 16 * RAD, d: 6 }); leaving = true; fly.on = false; glide.x = glide.z = 0; },
+    // the whole path in the picture, clear of the buttons
+    whole(box = { l: .06, r: .06, t: .1, b: .24 }, h = 0) {
+      fly.on = false; const P = []; for (let s = 0; s <= trail.length; s += 500) { const q = trail.at(s, {}); P.push([q.x, q.y, q.z]); } const t = Math.tan(eye.fov / 2), asp = size[0] / size[1], p = (asp < 1 ? 74 : 58) * RAD, sy = Math.sin(h), cy = Math.cos(h), sp = Math.sin(-p), cp = Math.cos(p), f = [sy * cp, sp, -cy * cp], up = [-sy * sp, cp, cy * sp], xs = P.map((a) => a[0]), zs = P.map((a) => a[2]); let x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2, d = 30000;
+      for (let i = 0; i < 14; i++) { const y = pack.height(x, z), e = [x - f[0] * d, y - f[1] * d, z - f[2] * d]; let a = 9, b = -9, c = 9, g = -9; for (const q of P) { const v = [q[0] - e[0], q[1] - e[1], q[2] - e[2]], w = v[0] * f[0] + v[1] * f[1] + v[2] * f[2], X = (v[0] * cy + v[2] * sy) / w / t / asp, Y = (v[0] * up[0] + v[1] * up[1] + v[2] * up[2]) / w / t; a = Math.min(a, X); b = Math.max(b, X); c = Math.min(c, Y); g = Math.max(g, Y); } const k = Math.max((b - a) / (2 - 2 * (box.l + box.r)), (g - c) / (2 - 2 * (box.t + box.b))), ox = (a + b) / 2 - (box.l - box.r), oy = (c + g) / 2 - (box.b - box.t); x += (cy * ox * asp + sy * oy / Math.sin(p)) * t * d; z += (sy * ox * asp - cy * oy / Math.sin(p)) * t * d; d *= k; }
+      Object.assign(want, { x, z, h: cur.h + turn(h - cur.h), p, d }); leaving = false; glide.x = glide.z = 0; keep(); },
+    drag(x0, y0, x1, y1) { fly.on = false; const a = flat(x0, y0), b = flat(x1, y1), dx = a[0] - b[0], dz = a[1] - b[1]; for (const q of [cur, want]) { q.x += dx; q.z += dz; } glide.x = glide.x * .5 + dx * .5; glide.z = glide.z * .5 + dz * .5; keep(); cur.x = Math.min(EDGE, Math.max(-EDGE, cur.x)); cur.z = Math.min(EDGE, Math.max(-EDGE, cur.z)); place(); }, hold() { glide.x = glide.z = 0; }, free: () => free,
+    zoom(k, px, py, now) { const was = want.d; want.d *= k; keep(); if (px !== undefined && !fly.on) { const g = flat(px, py), q = 1 - want.d / was; want.x += (g[0] - want.x) * q; want.z += (g[1] - want.z) * q; keep(); } if (now) { cur.d = want.d; cur.x = want.x; cur.z = want.z; } },
+    turn(dh, dp, now) { want.h += dh; if (fly.on) fly.off += dh; want.p += dp; keep(); if (now) { cur.h = want.h; cur.p = want.p; } }, north() { want.h = cur.h - turn(cur.h); if (fly.on) { fly.on = false; } }, tilt() { want.p = want.p > 75 * RAD ? 40 * RAD : 89 * RAD; keep(); },
+    move(fx, fr) { fly.on = false; const c = Math.cos(cur.h), s = Math.sin(cur.h), k = want.d * .02; want.x += (s * fx + c * fr) * k; want.z += (-c * fx + s * fr) * k; keep(); },
+    goTo(x, z, d) { fly.on = false; glide.x = glide.z = 0; want.x = x; want.z = z; if (d) want.d = d; if (want.p > 70 * RAD || want.p < 25 * RAD) want.p = 42 * RAD; keep(); },
+    flyFrom(s) { fly.on = true; fly.s = s; fly.off = 0; want.d = Math.min(3600, Math.max(1500, want.d > 9000 ? 2300 : want.d)); want.p = 30 * RAD; leaving = false; glide.x = glide.z = 0; },
+    ground, set still(v) { still = v; },
+    // where on the path a spot on the screen is: the nearest point within r pixels
+    onPath(px, py, project, r) { let best = null; for (let s = 0; s <= trail.length; s += 40) { const q = trail.at(s, {}), a = project(q.x, q.y, q.z); if (!a) continue; const e = Math.hypot((a[0] + 1) / 2 * size[0] - px, (1 - a[1]) / 2 * size[1] - py); if (e < r && (!best || e < best.e - 2 || (e < best.e + 2 && a[2] < best.w))) best = { e, s, w: a[2] }; } return best && best.s; },
+    // moves on by dt seconds; says when it has come all the way back to the walker
+    step(dt) {
+      if (fly.on) { fly.s = Math.min(trail.length, fly.s + dt * Math.min(420, trail.length / 200) * Math.min(1.6, Math.max(.45, want.d / 2300))); const q = trail.at(fly.s, {}), a = trail.at(Math.max(0, Math.min(fly.s, trail.length - 900) - 500), {}), b = trail.at(Math.min(trail.length, fly.s + 1500), {}); const h = Math.atan2(b.x - a.x, -(b.z - a.z)) + fly.off; want.h += turn(h - want.h) * (1 - Math.exp(-dt * .55)); want.x = q.x; want.z = q.z; if (fly.s >= trail.length) fly.on = false; }
+      if (glide.x || glide.z) { const k = Math.exp(-dt * 5); if (!free) { /* a finger is down */ } else { for (const q of [cur, want]) { q.x += glide.x * dt * 40; q.z += glide.z * dt * 40; } glide.x *= k; glide.z *= k; if (Math.hypot(glide.x, glide.z) < cur.d * 1e-5) glide.x = glide.z = 0; keep(); } }
+      const k = still ? 1 : 1 - Math.exp(-dt * (leaving ? 3.4 : fly.on ? 2 : 4.2)), zoom = Math.log(want.d / cur.d); cur.d *= Math.exp(zoom * k); const far = Math.hypot(want.x - cur.x, want.z - cur.z); cur.x += (want.x - cur.x) * k; cur.z += (want.z - cur.z) * k; cur.h += (want.h - cur.h) * k; cur.p += (want.p - cur.p) * k; const g = pack.height(cur.x, cur.z); cur.y += (g - cur.y) * (still ? 1 : 1 - Math.exp(-dt * 5)); if (cur.d < 60) cur.y = Math.max(cur.y, g); place(); return leaving && cur.d < 9 && far < 4;
+    },
+    set held(v) { free = !v; if (v) glide.x = glide.z = 0; }, get far() { return cur.d; },
+  };
+  return M;
+}

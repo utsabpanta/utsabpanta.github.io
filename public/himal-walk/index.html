@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Himal Walk: trekking in Nepal</title>
+<meta name="description" content="Walk the whole Manaslu Circuit or up to Annapurna Base Camp in your browser, in 3D, along the real mapped path and the real shape of the Himalaya.">
+<link rel="canonical" href="https://utsabpant.com/himal-walk/">
+<meta property="og:type" content="website"><meta property="og:title" content="Himal Walk: trekking in Nepal"><meta property="og:description" content="Walk the whole Manaslu Circuit or up to Annapurna Base Camp in your browser, in 3D, along the real mapped path and the real shape of the Himalaya."><meta property="og:url" content="https://utsabpant.com/himal-walk/">
+<meta property="og:image" content="https://utsabpant.com/himal-walk/picture.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A trekker on the trail below snow mountains, with the words Himal Walk.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a101b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234a101b'/%3E%3Cpath d='M3 25 12 9l5 8 3-4 9 12z' fill='%23fff3dc'/%3E%3Ccircle cx='24' cy='8' r='3' fill='%23f2a516'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css?v=8b1f59c6">
+</head>
+<body>
+<canvas id="view" aria-label="The view from the trail"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div id="where"><b id="alt"></b><span id="here"></span><small id="next"></small></div>
+  <div id="tools">
+    <button id="bwalk" type="button" hidden>Back to walking</button>
+    <button id="bmap" type="button">3D map</button>
+    <button id="bplaces" type="button">Go to a place</button>
+    <button id="bview" type="button">Through my eyes</button>
+    <button id="bjournal" type="button">Journal and settings</button>
+    <button id="bjournal2" type="button" hidden>Journal and settings</button>
+    <button id="bsound" type="button" aria-pressed="false">Sound off</button>
+  </div>
+  <div id="mapctl" hidden>
+    <button id="zin" type="button" aria-label="Zoom in">+</button>
+    <button id="zout" type="button" aria-label="Zoom out">&minus;</button>
+    <button id="btilt" type="button" aria-label="Look straight down, or at a slant">2D</button>
+    <button id="bnorth" type="button" aria-label="Turn north to the top"><svg id="needle" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 1 17 12H7z" fill="#f2a516"/><path d="M12 23 7 12h10z" fill="#fff3dc"/></svg></button>
+  </div>
+  <button id="ahead" type="button" hidden>Look ahead</button>
+  <div id="deck">
+    <div id="spot" role="status" hidden><b id="spotname"></b><span id="spotline"></span><p id="spottext"></p><div><button id="spotwalk" type="button">Walk from here</button><button id="spotno" type="button">Close</button></div></div>
+    <div id="maprow" hidden><button id="bfly" type="button">Fly the route</button><button id="bwhole" type="button">Whole route</button></div>
+    <div id="walkrow">
+      <button id="walk" type="button">Walk</button>
+      <div id="paces" role="radiogroup" aria-label="Pace"></div>
+    </div>
+    <div id="strip"><canvas id="profile" tabindex="0" role="slider" aria-label="Your place on the trek" aria-valuemin="0"></canvas><span id="tip" hidden></span></div>
+  </div>
+</div>
+
+<div id="note" role="status" hidden><p id="notetext"></p><button id="notego" type="button" hidden></button><button id="noteno" type="button">Close</button></div>
+
+<section id="title">
+  <div>
+    <h1>Himal Walk</h1>
+    <p id="meaning"><i lang="ne">हिमाल</i> <b>Himal</b> is Nepali for a mountain that keeps its snow.</p>
+    <div id="treks" role="radiogroup" aria-label="Trek"></div>
+    <p id="lead"></p>
+    <p id="figs"></p>
+    <div id="go"><button id="start" type="button" disabled>Loading the mountains</button><button id="pickmap" type="button" hidden>3D map</button><button id="pickplace" type="button" hidden>Go to a place</button></div>
+    <progress id="bar" max="1" value="0"></progress>
+    <p id="fail" hidden></p>
+    <p id="foot"><button id="babout" type="button" class="link">What is real here</button><a class="link" href="https://utsabpant.com/">Made by Utsab Pant</a></p>
+  </div>
+</section>
+
+<dialog id="places" aria-labelledby="pt">
+  <header><h2 id="pt">Go to a place</h2><button type="button" data-close>Close</button></header>
+  <form id="findform"><label for="find">Find a village, viewpoint or pass</label><input id="find" type="search" autocomplete="off" placeholder=""></form>
+  <p id="nofind" hidden>No place on this trek has that name.</p>
+  <div id="placelist"></div>
+</dialog>
+
+<dialog id="journal" aria-labelledby="jt">
+  <header><h2 id="jt">Journal</h2><button type="button" data-close>Close</button></header>
+  <p id="jsum"></p>
+  <button id="backtotitle" type="button"></button>
+  <div class="set" id="seasonset"><label for="season">Season</label><select id="season"><option value="autumn">Autumn, late October</option><option value="winter">Winter, February</option></select>
+  <label for="ice" class="winter" hidden>Ice on the trail</label><input id="ice" class="winter" type="checkbox" checked hidden>
+  <label for="flakes" class="winter" hidden>Falling snow up high</label><input id="flakes" class="winter" type="checkbox" checked hidden>
+  <p id="seasonnote" role="status"></p></div>
+  <ol id="days"></ol>
+  <form id="log"><h3>Add a real walk</h3><p>Went for a walk today? Add it and move that far along the trail.</p>
+    <div class="row"><label for="amount">How far</label><input id="amount" type="number" inputmode="decimal" min="0" step="any" placeholder="3"><select id="unit" aria-label="Unit"><option value="km">km</option><option value="mi">miles</option><option value="steps">steps</option></select><button type="submit">Add walk</button></div>
+    <p id="logged"></p><button id="undo" type="button" class="link" hidden>Take back the last one</button></form>
+  <h3>Settings</h3>
+  <div class="set"><label for="others">Other trekkers on the trail</label><input id="others" type="checkbox" checked><label for="light">Time of day</label><select id="light"><option value="auto">Follow the walk</option><option value="6.35">Sunrise</option><option value="9">Morning</option><option value="12">Midday</option><option value="16.4">Late afternoon</option><option value="17.45">Sunset</option><option value="21">Night</option></select>
+  <label for="names">Names of peaks and places</label><input id="names" type="checkbox" checked>
+  <label for="sway">Sway with each step</label><input id="sway" type="checkbox" checked>
+  <label for="detail">Detail</label><select id="detail"><option value="auto">Automatic</option><option value="low">Low</option><option value="mid">Medium</option><option value="high">High</option></select></div>
+  <p class="keys">Keys: W or the up arrow walks, space keeps you walking, S turns back, drag or A and D look around, scroll zooms, 1 to 3 set the pace, V changes the view, X opens the 3D map, G goes to a place. On the map: W, A, S and D move, Q and E turn, plus and minus zoom, N turns north to the top, space flies the route.</p>
+  <button type="button" class="link" id="babout2">What is real here</button>
+</dialog>
+
+<dialog id="about" aria-labelledby="at">
+  <header><h2 id="at">What is real here</h2><button type="button" data-close>Close</button></header>
+  <h3>The name</h3>
+  <p>Himal, <span lang="ne" class="deva">हिमाल</span>, is the Nepali word for a high mountain covered in snow, or a whole range of them, like Manaslu Himal. It comes from the old Sanskrit word for snow, hima. The same word is in Himalaya, the home of snow. So Himal Walk is a walk among the snow mountains.</p>
+  <h3>Real, from open data</h3>
+  <ul>
+    <li><b>The path.</b> <span id="apath"></span></li>
+    <li><b>The shape of the land.</b> Satellite heights, 30 m apart along the trail and wider further off, for every mountain you can see.</li>
+    <li><b>The colours of the land.</b> A Sentinel-2 satellite photo taken on 26 October 2025, in trekking season.</li>
+    <li><b>Winter.</b> A second photo, from 10 February 2020. Snow lies on the land and the path where that photo shows it, <span id="asnow"></span>. Other winters have more or less.</li>
+    <li><b>Villages, rivers, bridges and peaks.</b> Where they stand, and their names, from the map. Houses have their mapped size and direction.</li>
+    <li><b>Where forest grows,</b> from a 2021 land-cover map, and <b>where the sun is</b> at each hour of a late-October day.</li>
+  </ul>
+  <h3>Made up</h3>
+  <ul>
+    <li>Every single tree, tuft of grass and stone, and the look of every house and bridge.</li>
+    <li>The walker, the other trekkers and the birds. Ice on the path is my guess at where it would form, and falling snow is for the mood.</li>
+    <li>Prayer flags, clouds and all sounds. Nothing here is filmed or recorded.</li>
+    <li>The path's surface and width, and small bumps in the ground between the 30 m heights.</li>
+  </ul>
+  <h3>Where the data falls short</h3>
+  <ul id="agaps">
+    <li>The path's height is evened out over about 80 m, so short steps up and down are missing.</li>
+    <li>Trails move after landslides. Don't use this to find your way on a real trek, or to judge snow and ice.</li>
+  </ul>
+  <h3>Credits</h3>
+  <p>Path, rivers, places and most buildings: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, by way of <a href="https://docs.overturemaps.org/attribution" target="_blank" rel="noopener">Overture Maps Foundation</a>. Other buildings: Microsoft Global ML Building Footprints, and Google Open Buildings (CC BY 4.0). This map data, as reshaped in the app's trek file, is available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>.</p>
+  <p>Heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The heights are provided as they are, with no liability on their makers, and changed here to fit the path and rivers.</p>
+  <p>Photo: contains modified Copernicus Sentinel data 2020 and 2025.</p>
+  <p>Forest: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+  <p>Letters: Khand and Mukta, SIL Open Font License.</p>
+</dialog>
+<script type="module" src="src/main.js?v=f7a5b67b"></script>
+</body>
+</html>
