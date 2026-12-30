@@ -77,7 +77,7 @@ export const sunlap: OpenProject = {
   name: 'sunlap',
   title: 'Sunlap',
   href: `${GITHUB}/sunlap`,
-  live: `${SITE_URL}/car-race/`,
+  live: `${SITE_URL}/sunlap/`,
   kind: 'Racing game',
   verb: 'Race a lap',
   text: 'Every race is one day long. It starts at sunrise, and the last lap is driven at night with the headlights on.',
