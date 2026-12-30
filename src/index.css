@@ -3532,7 +3532,7 @@ pre {
     min-height: 12.5rem;
     align-content: start;
   }
-  /* Wide, narrow, then narrow, wide. The pictures in a row are equally tall. */
+  /* A full row, then wide, narrow, and narrow, wide. The pictures in a row are equally tall. */
   .open__list {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 3rem 2.5rem;
@@ -3540,8 +3540,20 @@ pre {
   .open__list li {
     grid-column: span 5;
   }
-  .open__list li:is(:first-child, :last-child) {
+  .open__list li:is(:nth-child(2), :last-child) {
     grid-column: span 7;
+  }
+  /* The first has the row to itself, with its words beside the picture. */
+  .open__list li:first-child {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+  .open__list li:first-child .reel {
+    grid-column: span 7;
+  }
+  .open__list li:first-child .open__words {
+    grid-column: span 5;
   }
   .open__list .reel__picture {
     height: clamp(17rem, 26vw, 23rem);

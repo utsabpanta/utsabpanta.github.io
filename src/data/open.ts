@@ -8,6 +8,10 @@ import bellPass from '../assets/open/stormbell-pass.webp';
 import bellTown from '../assets/open/stormbell-town.webp';
 import bellWood from '../assets/open/stormbell-wood.webp';
 import bellWorks from '../assets/open/stormbell-works.webp';
+import himalAnnapurna from '../assets/open/himal-annapurna.webp';
+import himalLarkya from '../assets/open/himal-larkya.webp';
+import himalMap from '../assets/open/himal-map.webp';
+import himalSamagaon from '../assets/open/himal-samagaon.webp';
 import lapMorning from '../assets/open/sunlap-morning.webp';
 import lapNight from '../assets/open/sunlap-night.webp';
 import lapSunrise from '../assets/open/sunlap-sunrise.webp';
@@ -33,6 +37,41 @@ export interface OpenProject extends Project {
   /** Pictures of the real thing. News has a drawing instead, since its headlines change. */
   frames: Frame[];
 }
+
+export const himalWalk: OpenProject = {
+  name: 'himal-walk',
+  title: 'Himal Walk',
+  href: `${GITHUB}/himal-walk`,
+  live: `${SITE_URL}/himal-walk/`,
+  kind: 'Virtual trek in Nepal',
+  verb: 'Start the trek',
+  text: 'Walk the Manaslu Circuit, or up to Annapurna Base Camp, along the real trails. A 3D map lets you explore them without walking.',
+  built:
+    'The mountains are real satellite heights and photos, and the trails come from OpenStreetMap. It draws them without a 3D engine.',
+  stack: ['JavaScript', 'WebGL'],
+  frames: [
+    {
+      src: himalSamagaon,
+      name: 'Samagaon',
+      says: 'A trekker with a backpack and poles walks toward a stone village with prayer flags, below snow mountains.',
+    },
+    {
+      src: himalLarkya,
+      name: 'Larkya La',
+      says: 'The trekker crosses deep snow toward the prayer flags at the top of a high pass.',
+    },
+    {
+      src: himalAnnapurna,
+      name: 'Near Annapurna Base Camp',
+      says: 'The trekker follows a stone path past a small lake, with a wall of snow mountains ahead.',
+    },
+    {
+      src: himalMap,
+      name: 'The 3D map',
+      says: 'The Manaslu Circuit from above, as a line over green valleys and snow, with its villages and peaks named.',
+    },
+  ],
+};
 
 export const sunlap: OpenProject = {
   name: 'sunlap',
@@ -158,5 +197,5 @@ export const learning: OpenProject = {
   ],
 };
 
-/** In the order of the home page: wide, narrow, narrow, wide. */
-export const openProjects = [sunlap, stormbell, news, learning];
+/** In the order of the home page: a full row, then wide, narrow, narrow, wide. */
+export const openProjects = [himalWalk, sunlap, stormbell, news, learning];

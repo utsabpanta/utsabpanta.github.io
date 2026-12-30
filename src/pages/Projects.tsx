@@ -28,7 +28,7 @@ export default function Projects() {
     <>
       <SEO
         title="Projects"
-        description="Open-source projects by Utsab Pant: an AWS system design reference, a runnable multi-tenant architecture, two browser games, a learning app for kids, a news page, and tools for testing and for working with agents."
+        description="Open-source projects by Utsab Pant: an AWS system design reference, a runnable multi-tenant architecture, a virtual trek in Nepal, two browser games, a learning app for kids, a news page, and tools for testing and for working with agents."
         path="/projects"
       />
       <PageHead mark="system-design-prototypes">

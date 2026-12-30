@@ -12,8 +12,8 @@ export default function Open() {
         <h2 id="projects-title">Things anyone can try</h2>
         <Link to="/projects">All {projectCount} projects</Link>
         <p>
-          Two games, a learning app for kids and a news page. They open in your browser, with no
-          sign-up and no ads.
+          A trek in Nepal, two games, a learning app for kids and a news page. They open in your
+          browser, with no sign-up and no ads.
         </p>
       </header>
       <ul className="open__list">

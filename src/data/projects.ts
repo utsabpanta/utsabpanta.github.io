@@ -1,4 +1,4 @@
-import { learning, news, stormbell, sunlap } from './open';
+import { himalWalk, learning, news, stormbell, sunlap } from './open';
 import { GITHUB } from './site';
 
 export interface Project {
@@ -113,7 +113,7 @@ export const projectGroups: { title: string; projects: Project[] }[] = [
   },
   {
     title: 'For everyone',
-    projects: [sunlap, stormbell, learning, news],
+    projects: [himalWalk, sunlap, stormbell, learning, news],
   },
   {
     title: 'Learning',

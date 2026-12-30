@@ -127,6 +127,12 @@ const marks: Record<string, Mark> = {
     boxes: [[5, 7, 32, 18]],
     on: [[18, 32, 33, 17]],
   },
+  // Up one side of a mountain, over the top and down.
+  'himal-walk': {
+    way: 'M4 46L18 24L25 32L36 14L52 46',
+    lines: 'M3 50H53',
+    on: [[30, 8, 12, 12]],
+  },
   // The sun’s way over a day.
   sunlap: {
     way: 'M5 44V36H14V22H42V36H51V44',
