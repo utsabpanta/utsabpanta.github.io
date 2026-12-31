@@ -45,7 +45,7 @@ export const himalWalk: OpenProject = {
   live: `${SITE_URL}/himal-walk/`,
   kind: 'Virtual trek in Nepal',
   verb: 'Start the trek',
-  text: 'Walk the Manaslu Circuit, up to Annapurna Base Camp or along the Mardi Himal ridge, on the real trails. A 3D map lets you explore them without walking.',
+  text: 'Walk to Everest Base Camp, Annapurna Base Camp or Mardi Himal, or around the Manaslu Circuit, on the real trails. A 3D map lets you explore them without walking.',
   built:
     'The mountains are real satellite heights and photos, and the trails come from OpenStreetMap. It draws them without a 3D engine.',
   stack: ['JavaScript', 'WebGL'],
